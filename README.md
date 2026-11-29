@@ -19,19 +19,32 @@ Built in Go with [mygo](https://github.com/egoist/mygo), KoiSide uses GPU-render
 
 ## Features
 
-- **Inspect and prepare IPA files.** Check metadata, architectures, FairPlay encryption, provisioning information, extensions, and Watch components. Preview display-name or Bundle ID changes and export a new copy while preserving the input file. Inspection and export work offline.
-- **Choose how to sideload.** Hand off an IPA over USB to SideStore or LiveContainer where file sharing is available, or use desktop signing and USB installation. Free Personal Team accounts are supported for development signing.
-- **Set up your device.** Check connected iPhones and installed apps, prepare pairing files, and follow setup instructions for SideStore, LocalDevVPN, and LiveContainer.
-- **Set up iPhone shortcuts.** Export a signed shortcut for SideStore refresh or to launch a specific LiveContainer app from the Home Screen.
-- **Manage Apple accounts.** Use a shared account interface for App Store and developer services, with service-specific sessions and signing credentials. App Store search and downloads depend on Apple's services and account region.
-- **Use KoiSide in your language.** Switch between Simplified Chinese, English, Russian, and Japanese.
-- **Use the CLI or MCP server.** Inspect files, query devices, and automate supported operations from the same executable.
+- **Pure Go architecture with zero external dependencies.** All iOS device protocols (usbmuxd, lockdown, AFC, house_arrest, installation_proxy, AMFI, and misagent), Apple GrandSlam SRP authentication, and Mach-O code signing run natively within the app. No iTunes, Homebrew, or external command-line utilities required.
+- **Inspect, modify, and prepare IPA files.** Inspect bundle structure, minimum OS versions, component trees, architectures, and FairPlay encryption flags. Modify display names or Bundle IDs with before-and-after diff previews while preserving the original file. Inspection and export work fully offline.
+- **App Store search, version history, and SINF direct install.** Search the App Store across regions, inspect version identifiers, download official IPAs, and install FairPlay SINF packages over USB without re-signing.
+- **Fast profile renewal via misagent.** Renew active provisioning profiles directly on the device in seconds without re-signing binaries or re-uploading large IPA archives.
+- **App extension management for free App ID quotas.** Automatically inspect and register application extensions or exclude unneeded extensions to stay within Apple's 10 App ID rolling limit.
+- **On-device pairing automation.** Generate and inject Lockdown and RemotePairing (RPPairing) credentials into SideStore, LiveContainer, AltStore, and other pairing-aware apps over USB. Automatically configure SideStore preferences for immediate remote pairing.
+- **Bypass the 3-app limit with LiveContainer.** Install standalone or combined LiveContainer editions. Inspect container-guest states (Shared, Multitask, and isolated data containers) and export signed iOS Shortcuts for one-tap launch.
+- **Keychain security model.** Apple ID session tokens, developer keys, and machine credentials are stored in macOS Keychain. Passwords remain in memory only during authentication and are never written to disk.
+- **Headless CLI and Model Context Protocol (MCP) server.** Drive device queries, IPA inspection, and sideloading operations from the terminal or connect AI coding agents via standard stdio MCP tools.
+- **Multilingual interface.** Native support for Simplified Chinese, English, Japanese, and Russian.
 
 ## Screenshots
 
 | Device & pairing | Sideload help & tools |
 | --- | --- |
 | <img src="docs/screenshots/device.webp" alt="Connected iPhone, sideloading tools, and pairing options" width="400" /> | <img src="docs/screenshots/help.webp" alt="Sideloading routes and contextual setup guides" width="400" /> |
+
+## Free Apple Account Limits and Solutions
+
+Apple enforces specific restrictions on free Personal Team accounts:
+
+| Apple restriction | Impact | KoiSide solution |
+| :--- | :--- | :--- |
+| **7-day signature expiry** | Apps stop opening after 7 days | **Misagent fast renewal:** Renew profiles in seconds over USB without re-signing.<br>**On-device refresh:** Export a signed iOS Shortcut paired with LocalDevVPN for daily automated background refresh. |
+| **3 active sideloaded apps** | SpringBoard refuses a fourth app | **LiveContainer integration:** Run multiple containerized apps within a single signed host slot without consuming additional SpringBoard slots. |
+| **10 App IDs per 7 days** | Apps with extensions consume multiple IDs | **Extension pruning:** Choose whether to register extensions or install the main app alone, keeping App ID usage predictable. |
 
 ## Install
 
@@ -45,19 +58,44 @@ For an ad-hoc signed build that macOS blocks, review the app's source and follow
 
 ### Sideloading requirements
 
-- Use an IPA suitable for your chosen installation route. App Store downloads can retain FairPlay encryption and require a different, sideloadable build for re-signing.
-- Free Personal Team provisioning profiles expire after seven days. Refresh before expiry through your chosen workflow. KoiSide's guides explain when to use SideStore, LocalDevVPN, Wi-Fi, and iOS Developer Mode.
-- USB file transfer and installation have separate results. After a SideStore handoff, complete the installation on your iPhone. LiveContainer runs imported apps inside its container, with compatibility depending on the app and configuration.
+- Free Personal Team provisioning profiles expire after seven days. Refresh before expiry through KoiSide's USB renewal or the on-device Shortcuts workflow.
+- USB file transfer and installation have separate outcomes. USB transfer stages the IPA into the app's document container; the target tool completes installation on the device.
+- In-container apps run under LiveContainer's sandbox. Compatibility varies depending on app architectures and system APIs.
 
-### Shortcuts and expired LiveContainer installs
+### Core workflows
 
-1. Open **Sideload Help → iPhone Shortcuts** and choose the refresh or Home Screen guide. For refresh, connect and unlock the iPhone so KoiSide can identify the installed SideStore or LiveContainer + SideStore edition.
-2. For a Home Screen shortcut, choose a detected app. To target a specific data container or an app outside the list, copy its launch URL from LiveContainer and paste it into KoiSide.
-3. After exporting, click **Next**. Use **AirDrop** to choose the iPhone or **Show in Finder** to locate the file. Open the file on the iPhone and add it to Shortcuts. The final step shows how to test refresh, set up an optional daily automation, or add an app to the Home Screen.
+#### 1. Direct desktop sign and USB install
+1. Select an IPA file in KoiSide or choose an official build from **Device → Install Tools**.
+2. Connect and unlock your iPhone over USB, then confirm **Trust** on the device.
+3. Sign in to your Apple Account under **Apple Account → Apple Account (Developer)**.
+4. Click **Sign & Install Directly via USB**. If the IPA includes extensions, choose whether to register App IDs for all extensions or install the main app only.
+5. On the iPhone, enable Developer Mode (**Settings → Privacy & Security → Developer Mode**), restart when prompted, and trust your certificate in **Settings → General → VPN & Device Management**.
 
-Connect to Wi-Fi and LocalDevVPN before running the refresh shortcut. LiveContainer + SideStore requires the **LiveProcess** extension for its refresh action. To schedule refreshes, add **Set VPN** before the refresh action, select your LocalDevVPN profile, and create a daily **Time of Day** personal automation that runs the shortcut. Check **My Apps** after the first run. If the displayed days and iOS disagree, verify the profile installed on the phone. [Combined edition setup](https://livecontainer.github.io/docs/installation/lc_sidestore#auto-refresh-shortcut) · [Profile verification](https://livecontainer.github.io/docs/guides/refresh-verification)
+#### 2. On-device refresh and pairing setup
+1. Install SideStore or the LiveContainer + SideStore combined edition from **Device**.
+2. Click **Generate & Place Pairing Files** to write pairing files and configure RemoteRP preferences automatically.
+3. Open **Sideload Help → iPhone Shortcuts** and export the **Refresh App Signatures** shortcut.
+4. AirDrop the shortcut to your iPhone, add it in the Shortcuts app, connect LocalDevVPN, and test running it. To automate, create a daily **Time of Day** personal automation.
 
-If iOS says LiveContainer is no longer available after expiry, keep the existing app on the phone. Open **Sideload Help → App expiring soon or refresh failed** and choose **Refresh and recover expired apps** in the first step. Use **Recover LiveContainer + SideStore** with the original Apple Account and developer team. KoiSide checks the installed Bundle ID before updating it over USB. If the original installer used a different Bundle ID, use that installer and its original signing settings. After LiveContainer opens, connect LocalDevVPN and refresh in the built-in SideStore. [LiveContainer + SideStore setup](https://livecontainer.github.io/docs/installation/lc_sidestore#setup-after-installing)
+#### 3. LiveContainer Home Screen shortcuts and multitasking
+1. Open LiveContainer on your iPhone, import your apps, and test that they launch.
+2. Hold an app card, select **Settings**, and tap **Convert to Shared App**. Set **Multitask** to **Yes** if you want the app to stay active when switching back to the launcher.
+3. In KoiSide, open **Sideload Help → iPhone Shortcuts → Launch App from Home Screen**.
+4. Select the detected app and its data container, then export the signed shortcut to place an icon directly on your Home Screen.
+
+#### 4. App Store search and official package installation
+1. Sign in to your App Store account under **Apple Account → App Store Account**.
+2. Open **Store**, search for an app, and select **Version History** to pick a specific release.
+3. Download the official package and click **Install IPA** to install the genuine SINF package directly over USB without re-signing.
+
+### Recovering expired apps without data loss
+
+If an installed app expires before renewal, do not delete it from your iPhone. Deleting the app removes its sandbox data.
+
+1. Connect your iPhone to your Mac over USB and open KoiSide.
+2. Go to **Device** or **Sideload Help → Refresh and recover expired apps**.
+3. Re-install or recover the app using the same Apple Account and developer team. KoiSide verifies the bundle identifier and updates the existing installation in place, preserving container documents and user settings.
+4. Once restored, open the app on your phone and resume your regular refresh schedule.
 
 ## Build from source
 
