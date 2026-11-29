@@ -136,24 +136,9 @@ go run ./cmd/koiside device status --json
 go run ./cmd/koiside mcp
 ```
 
-### HTTP profile renewal
+### KoiSide Server
 
-On macOS, run `koiside-server -records /path/to/installed_records.json` as the user who signed in to KoiSide. Send a `POST` request to `/api/v1/devices/{udid}/apps/{bundle}/renew` with the server token in the `Authorization: Bearer` header. Use the installed bundle ID from the record. The iPhone must be visible to usbmuxd over USB or Wi-Fi.
-
-### Sync an Apple developer session to KoiSide Server
-
-Configure TLS with a certificate trusted by the desktop Mac. Set `KOISIDE_SERVER_TOKEN` to a private API token and `KOISIDE_SERVER_SESSION_KEY` to a persistent 32-byte key encoded as 64 hex characters. Generate each secret independently with `openssl rand -hex 32`. Keep the encryption key separate from the session file.
-
-```sh
-koiside-server -addr 127.0.0.1:8443 \
-  -tls-cert /path/to/cert.pem -tls-key /path/to/key.pem \
-  -session-vault /path/to/developer-session.enc \
-  -records /path/to/installed_records.json
-```
-
-Create the vault's parent directory before starting the server. Use a LAN address in `-addr` when the desktop runs on another host, and match the desktop URL to the certificate. In KoiSide, open **Settings → KoiSide Server**, enter the HTTPS URL and token, then select **Connect**. Once signed in to the Apple developer account, select **Sync developer session**. The server checks the session against Apple before saving it. It can then use the encrypted copy for profile renewal with the matching install record and a reachable device.
-
-Sync transfers the active developer session and its Anisette state. Apple passwords, App Store sessions, signing keys, device pairing files, and installation records stay on the desktop. Sync again after signing back in if Apple invalidates the session. To remove the server's copy, stop the server and delete the configured vault file.
+Run KoiSide Server natively on macOS or in Docker on Linux. The server accepts encrypted Apple developer session sync from the desktop and renews provisioning profiles for apps on a reachable iPhone. See the [server deployment guide](docs/server.md) for setup, device connectivity, and API usage.
 
 KoiSide stores Apple account sessions, developer keys, and pairing material in macOS Keychain; it does not fall back to plaintext files. The MCP server uses local stdio and does not open a network listener. A configured MCP client can still invoke KoiSide tools with the current user's access, including reading device/account details, installing apps, deleting files in supported app containers, and placing pairing credentials. Only connect trusted clients, review requested actions, and do not export or share pairing files.
 
