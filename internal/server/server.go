@@ -8,24 +8,32 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"koiside/pkg/account"
+	"koiside/pkg/installer"
 )
 
 // Config configures the HTTP service.
 type Config struct {
 	// Token is the bearer token every API request must present.
 	// An empty token rejects every API request.
-	Token string
+	Token    string
+	Accounts account.Manager
+	Records  *installer.RecordStore
 }
 
 // Server serves the KoiSide HTTP API.
 type Server struct {
-	token   string
-	started time.Time
+	token    string
+	started  time.Time
+	accounts account.Manager
+	records  *installer.RecordStore
+	renewing chan struct{}
 }
 
 // New creates a server with the given configuration.
 func New(cfg Config) *Server {
-	return &Server{token: cfg.Token, started: time.Now()}
+	return &Server{token: cfg.Token, started: time.Now(), accounts: cfg.Accounts, records: cfg.Records, renewing: make(chan struct{}, 1)}
 }
 
 // Handler returns the HTTP routes. /healthz is public; everything under
@@ -34,6 +42,7 @@ func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", s.health)
 	mux.HandleFunc("GET /api/v1/status", s.requireToken(s.status))
+	mux.HandleFunc("POST /api/v1/devices/{udid}/apps/{bundle}/renew", s.requireToken(s.renew))
 	return mux
 }
 

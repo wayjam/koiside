@@ -13,6 +13,8 @@ import (
 	"time"
 
 	"koiside/internal/server"
+	"koiside/pkg/account"
+	"koiside/pkg/installer"
 )
 
 func main() {
@@ -20,6 +22,7 @@ func main() {
 		"listen address; use 0.0.0.0:8080 for LAN access")
 	token := flag.String("token", os.Getenv("KOISIDE_SERVER_TOKEN"),
 		"bearer token for API requests")
+	recordsPath := flag.String("records", os.Getenv("KOISIDE_SERVER_RECORDS"), "path to KoiSide installed_records.json")
 	flag.Parse()
 
 	if *token == "" {
@@ -31,9 +34,15 @@ func main() {
 		log.Printf("KOISIDE_SERVER_TOKEN is empty; generated token: %s", *token)
 	}
 
+	cfg := server.Config{Token: *token}
+	if *recordsPath != "" {
+		cfg.Records = installer.NewRecordStore(*recordsPath)
+		cfg.Accounts = account.NewLocalManager(nil)
+	}
+
 	srv := &http.Server{
 		Addr:              *addr,
-		Handler:           server.New(server.Config{Token: *token}).Handler(),
+		Handler:           server.New(cfg).Handler(),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 

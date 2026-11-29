@@ -54,3 +54,20 @@ func TestEmptyTokenRejectsEverything(t *testing.T) {
 		t.Fatalf("empty token status = %d, want 401", rec.Code)
 	}
 }
+
+func TestRenewRequiresAuthorizationAndConfiguration(t *testing.T) {
+	h := New(Config{Token: "secret"}).Handler()
+	const path = "/api/v1/devices/phone/apps/com.example.app/renew"
+	for _, tc := range []struct {
+		token string
+		want  int
+	}{{"", http.StatusUnauthorized}, {"Bearer secret", http.StatusServiceUnavailable}} {
+		req := httptest.NewRequest(http.MethodPost, path, nil)
+		req.Header.Set("Authorization", tc.token)
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != tc.want {
+			t.Errorf("renew status = %d, want %d", rec.Code, tc.want)
+		}
+	}
+}

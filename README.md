@@ -136,6 +136,10 @@ go run ./cmd/koiside device status --json
 go run ./cmd/koiside mcp
 ```
 
+### HTTP profile renewal
+
+On macOS, run `koiside-server -records /path/to/installed_records.json` as the user who signed in to KoiSide. Send a `POST` request to `/api/v1/devices/{udid}/apps/{bundle}/renew` with the server token in the `Authorization: Bearer` header. Use the installed bundle ID from the record. The iPhone must be visible to usbmuxd over USB or Wi-Fi.
+
 KoiSide stores Apple account sessions, developer keys, and pairing material in macOS Keychain; it does not fall back to plaintext files. The MCP server uses local stdio and does not open a network listener. A configured MCP client can still invoke KoiSide tools with the current user's access, including reading device/account details, installing apps, deleting files in supported app containers, and placing pairing credentials. Only connect trusted clients, review requested actions, and do not export or share pairing files.
 
 ## Development
