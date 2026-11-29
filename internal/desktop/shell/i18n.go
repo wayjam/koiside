@@ -8,7 +8,7 @@ import (
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 
-	"koiside/internal/ipa"
+	"koiside/pkg/ipa"
 	"koiside/locales"
 )
 

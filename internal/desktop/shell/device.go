@@ -12,9 +12,9 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"koiside/internal/device"
-	"koiside/internal/installer"
-	"koiside/internal/signing"
+	"koiside/pkg/device"
+	"koiside/pkg/installer"
+	"koiside/pkg/signing"
 	"koiside/locales"
 )
 

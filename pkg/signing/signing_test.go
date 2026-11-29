@@ -17,7 +17,7 @@ import (
 
 	"howett.net/plist"
 
-	"koiside/internal/devportal"
+	"koiside/pkg/devportal"
 )
 
 func TestSignAppBundleProducesValidCMSSignatureVerifiedByCodesign(t *testing.T) {

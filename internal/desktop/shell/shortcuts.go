@@ -10,8 +10,8 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"koiside/internal/device"
-	"koiside/internal/shortcuts"
+	"koiside/pkg/device"
+	"koiside/internal/desktop/shortcuts"
 	"koiside/locales"
 )
 

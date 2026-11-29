@@ -16,7 +16,7 @@ import (
 
 	"howett.net/plist"
 
-	"koiside/internal/appleauth"
+	"koiside/pkg/appleauth"
 )
 
 type staticAnisette struct{}

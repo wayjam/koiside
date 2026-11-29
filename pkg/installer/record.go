@@ -11,10 +11,10 @@ import (
 	"sync"
 	"time"
 
-	"koiside/internal/account"
-	"koiside/internal/device"
-	"koiside/internal/devportal"
-	"koiside/internal/signing"
+	"koiside/pkg/account"
+	"koiside/pkg/device"
+	"koiside/pkg/devportal"
+	"koiside/pkg/signing"
 )
 
 // Record tracks a signed app installed by KoiSide on a device.

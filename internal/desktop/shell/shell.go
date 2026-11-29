@@ -13,12 +13,12 @@ import (
 	"sync"
 	"time"
 
-	app "koiside/internal/app"
-	"koiside/internal/appleauth"
-	"koiside/internal/appstore"
-	"koiside/internal/device"
-	"koiside/internal/devportal"
-	"koiside/internal/installer"
+	app "koiside/internal/desktop/app"
+	"koiside/pkg/appleauth"
+	"koiside/pkg/appstore"
+	"koiside/pkg/device"
+	"koiside/pkg/devportal"
+	"koiside/pkg/installer"
 	"koiside/locales"
 )
 

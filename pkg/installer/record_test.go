@@ -19,10 +19,10 @@ import (
 
 	"howett.net/plist"
 
-	"koiside/internal/account"
-	"koiside/internal/appleauth"
-	"koiside/internal/device"
-	"koiside/internal/devportal"
+	"koiside/pkg/account"
+	"koiside/pkg/appleauth"
+	"koiside/pkg/device"
+	"koiside/pkg/devportal"
 )
 
 func TestRecordStoreCRUD(t *testing.T) {

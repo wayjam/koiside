@@ -16,7 +16,7 @@ import (
 
 	"howett.net/plist"
 
-	"koiside/internal/appstore/sap"
+	"koiside/pkg/appstore/sap"
 )
 
 const (

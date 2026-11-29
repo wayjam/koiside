@@ -10,8 +10,8 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"koiside/internal/appstore"
-	"koiside/internal/installer"
+	"koiside/pkg/appstore"
+	"koiside/pkg/installer"
 	"koiside/locales"
 )
 

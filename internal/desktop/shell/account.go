@@ -8,8 +8,8 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
-	"koiside/internal/appleauth"
-	"koiside/internal/devportal"
+	"koiside/pkg/appleauth"
+	"koiside/pkg/devportal"
 	"koiside/locales"
 )
 

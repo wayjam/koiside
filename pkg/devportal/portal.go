@@ -24,7 +24,7 @@ import (
 	"howett.net/plist"
 	"software.sslmate.com/src/go-pkcs12"
 
-	"koiside/internal/appleauth"
+	"koiside/pkg/appleauth"
 )
 
 const (

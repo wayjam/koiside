@@ -10,14 +10,14 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"koiside/internal/account"
-	app "koiside/internal/app"
-	"koiside/internal/appleauth"
-	"koiside/internal/appstore"
-	"koiside/internal/device"
-	"koiside/internal/devportal"
-	"koiside/internal/installer"
-	"koiside/internal/ipa"
+	"koiside/pkg/account"
+	app "koiside/internal/desktop/app"
+	"koiside/pkg/appleauth"
+	"koiside/pkg/appstore"
+	"koiside/pkg/device"
+	"koiside/pkg/devportal"
+	"koiside/pkg/installer"
+	"koiside/pkg/ipa"
 	"koiside/locales"
 )
 

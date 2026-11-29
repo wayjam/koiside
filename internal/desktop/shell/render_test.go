@@ -8,9 +8,9 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	app "koiside/internal/app"
-	"koiside/internal/device"
-	"koiside/internal/ipa"
+	app "koiside/internal/desktop/app"
+	"koiside/pkg/device"
+	"koiside/pkg/ipa"
 )
 
 func TestRenderScreenshots(t *testing.T) {

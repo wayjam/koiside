@@ -20,7 +20,7 @@ import (
 	"time"
 
 	"howett.net/plist"
-	"koiside/internal/appstore/sap"
+	"koiside/pkg/appstore/sap"
 )
 
 func TestBagNormalizationAndFallback(t *testing.T) {

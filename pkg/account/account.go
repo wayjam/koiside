@@ -10,9 +10,9 @@ import (
 	"strings"
 	"sync"
 
-	"koiside/internal/appleauth"
-	"koiside/internal/appstore"
-	"koiside/internal/devportal"
+	"koiside/pkg/appleauth"
+	"koiside/pkg/appstore"
+	"koiside/pkg/devportal"
 )
 
 // Manager is the single place the app asks which service is signed in and triggers login/logout.

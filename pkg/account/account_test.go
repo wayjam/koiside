@@ -13,8 +13,8 @@ import (
 
 	"howett.net/plist"
 
-	"koiside/internal/appleauth"
-	"koiside/internal/appstore"
+	"koiside/pkg/appleauth"
+	"koiside/pkg/appstore"
 )
 
 func TestUnavailableIsSignedOut(t *testing.T) {

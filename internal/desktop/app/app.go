@@ -3,8 +3,8 @@
 package app
 
 import (
-	"koiside/internal/account"
-	"koiside/internal/signing"
+	"koiside/pkg/account"
+	"koiside/pkg/signing"
 )
 
 // Services are the capabilities the window can use.

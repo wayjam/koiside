@@ -13,7 +13,7 @@ import (
 
 	"howett.net/plist"
 
-	"koiside/internal/task"
+	"koiside/pkg/task"
 )
 
 // Preview returns the differences an export would make. It writes nothing.

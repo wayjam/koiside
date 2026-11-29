@@ -7,8 +7,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"koiside/internal/device"
-	"koiside/internal/shortcuts"
+	"koiside/pkg/device"
+	"koiside/internal/desktop/shortcuts"
 )
 
 func TestShortcutPasteUniversalClipboard(t *testing.T) {

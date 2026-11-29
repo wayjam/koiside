@@ -15,11 +15,11 @@ import (
 	"strings"
 	"time"
 
-	"koiside/internal/account"
-	"koiside/internal/appleauth"
-	"koiside/internal/device"
-	"koiside/internal/devportal"
-	"koiside/internal/signing"
+	"koiside/pkg/account"
+	"koiside/pkg/appleauth"
+	"koiside/pkg/device"
+	"koiside/pkg/devportal"
+	"koiside/pkg/signing"
 )
 
 // ToolTarget identifies a supported ecosystem app to install on iPhone.

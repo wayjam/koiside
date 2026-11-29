@@ -17,8 +17,8 @@ import (
 
 	"howett.net/plist"
 
-	"koiside/internal/devportal"
-	"koiside/internal/ipa"
+	"koiside/pkg/devportal"
+	"koiside/pkg/ipa"
 )
 
 // Request is what a later signer needs. It carries no private key.

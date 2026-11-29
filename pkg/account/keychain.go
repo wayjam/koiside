@@ -10,7 +10,7 @@ import (
 	"strings"
 	"sync"
 
-	"koiside/internal/appleauth"
+	"koiside/pkg/appleauth"
 )
 
 const (
