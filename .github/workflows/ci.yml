@@ -20,6 +20,21 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      - name: Check package boundary disciplines
+        run: |
+          # 1. Public pkg/* must stay importable: never depend on internal/* or UI framework
+          if violations=$(go list -deps ./pkg/... 2>&1 | grep -E 'koiside/internal/|github\.com/egoist/mygo'); then
+            echo "::error::pkg/... imports internal packages or mygo:"
+            echo "$violations"
+            exit 1
+          fi
+
+          # 2. Server must stay headless: never depend on desktop UI or locales
+          if violations=$(go list -deps ./internal/server ./cmd/koiside-server 2>&1 | grep -E 'github\.com/egoist/mygo|koiside/internal/desktop|koiside/locales'); then
+            echo "::error::server imports UI, desktop, or locales:"
+            echo "$violations"
+            exit 1
+          fi
       - name: Lint (revive)
         run: go tool revive -config revive.toml ./...
 

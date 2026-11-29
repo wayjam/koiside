@@ -9,10 +9,10 @@ import (
 
 	"github.com/egoist/mygo"
 
-	app "koiside/internal/app"
+	app "koiside/internal/desktop/app"
 	"koiside/internal/cli"
 	"koiside/internal/mcp"
-	"koiside/internal/ui/shell"
+	"koiside/internal/desktop/shell"
 	"koiside/locales"
 )
 

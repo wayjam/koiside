@@ -8,13 +8,13 @@ import (
 	"path/filepath"
 	"strings"
 
-	"koiside/internal/account"
-	"koiside/internal/appleauth"
-	"koiside/internal/device"
-	"koiside/internal/devportal"
-	"koiside/internal/installer"
-	"koiside/internal/ipa"
-	"koiside/internal/task"
+	"koiside/pkg/account"
+	"koiside/pkg/appleauth"
+	"koiside/pkg/device"
+	"koiside/pkg/devportal"
+	"koiside/pkg/installer"
+	"koiside/pkg/ipa"
+	"koiside/pkg/task"
 )
 
 // Exit codes for the CLI.

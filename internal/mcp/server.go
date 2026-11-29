@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"koiside/internal/appstore"
+	"koiside/pkg/appstore"
 	"koiside/internal/cli"
 	"strings"
 	"sync"

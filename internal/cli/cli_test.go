@@ -14,11 +14,11 @@ import (
 
 	"howett.net/plist"
 
-	"koiside/internal/account"
-	"koiside/internal/appleauth"
-	"koiside/internal/appstore"
-	"koiside/internal/appstore/sap"
-	"koiside/internal/device"
+	"koiside/pkg/account"
+	"koiside/pkg/appleauth"
+	"koiside/pkg/appstore"
+	"koiside/pkg/appstore/sap"
+	"koiside/pkg/device"
 )
 
 func writeSampleIPA(t *testing.T, dir string) string {

@@ -9,9 +9,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"koiside/internal/account"
-	"koiside/internal/appstore"
-	"koiside/internal/installer"
+	"koiside/pkg/account"
+	"koiside/pkg/appstore"
+	"koiside/pkg/installer"
 )
 
 // StoreStatusResult summarizes the active and saved App Store accounts.

@@ -28,6 +28,8 @@ Built in Go with [mygo](https://github.com/egoist/mygo), KoiSide uses GPU-render
 - **Bypass the 3-app limit with LiveContainer.** Install standalone or combined LiveContainer editions. Inspect container-guest states (Shared, Multitask, and isolated data containers) and export signed iOS Shortcuts for one-tap launch.
 - **Keychain security model.** Apple ID session tokens, developer keys, and machine credentials are stored in macOS Keychain. Passwords remain in memory only during authentication and are never written to disk.
 - **Headless CLI and Model Context Protocol (MCP) server.** Drive device queries, IPA inspection, and sideloading operations from the terminal or connect AI coding agents via standard stdio MCP tools.
+- **Importable core packages under `pkg/`.** Core sideloading capabilities (device lockdown/AFC/misagent, Apple authentication, Developer Portal, App Store downloader, and pure-Go Mach-O code signing) live under `pkg/` with zero internal dependencies and can be imported directly into other Go projects.
+- **Headless server binary.** `cmd/koiside-server` ships as a compact, headless service (~9 MB) with no desktop UI, GPU, or font dependencies, designed for local background automation and Linux/NAS home servers.
 - **Multilingual interface.** Native support for Simplified Chinese, English, Japanese, and Russian.
 
 ## Screenshots

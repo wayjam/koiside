@@ -13,7 +13,7 @@ import (
 
 	"golang.org/x/term"
 
-	"koiside/internal/appstore"
+	"koiside/pkg/appstore"
 )
 
 type stringSliceFlag []string

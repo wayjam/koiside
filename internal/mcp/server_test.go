@@ -12,9 +12,9 @@ import (
 
 	"howett.net/plist"
 
-	"koiside/internal/account"
+	"koiside/pkg/account"
 	"koiside/internal/cli"
-	"koiside/internal/device"
+	"koiside/pkg/device"
 )
 
 func makeTestIPA(t *testing.T) string {
