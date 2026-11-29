@@ -15,8 +15,8 @@ import (
 //go:embed *.json
 var files embed.FS
 
-// Catalog holds the messages in zh-Hans, the source language, and en, ja
-// and ru. It is registered with package i18n, which makes its languages the
+// Catalog holds the messages in zh-Hans, the source language, and en, es,
+// ja and ru. It is registered with package i18n, which makes its languages the
 // app's.
 var Catalog *i18n.Catalog
 
@@ -2154,6 +2154,16 @@ func SettingsLangJa() string { return In(i18n.Locale()).SettingsLangJa() }
 // in the language of msgs.
 func (msgs Messages) SettingsLangJa() string {
 	return Catalog.Format(msgs.locale, "settingsLangJa", nil)
+}
+
+// SettingsLangEs says "Español"
+// in the language the app shows.
+func SettingsLangEs() string { return In(i18n.Locale()).SettingsLangEs() }
+
+// SettingsLangEs says "Español"
+// in the language of msgs.
+func (msgs Messages) SettingsLangEs() string {
+	return Catalog.Format(msgs.locale, "settingsLangEs", nil)
 }
 
 // SidebarExpand says "展开侧栏"

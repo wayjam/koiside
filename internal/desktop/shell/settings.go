@@ -57,6 +57,8 @@ func (m *Model) settingsView(c *ui.Context, msg locales.Messages) {
 			langIdx = 3
 		case langJa:
 			langIdx = 4
+		case langEs:
+			langIdx = 5
 		}
 		ui.Row(c).FillWidth().Padding(14, 18).AlignItems(ui.Center).Gap(12).Children(func() {
 			ui.Icon(c, phGlobe).Width(18).Height(18).TextColor(accentInk(t))
@@ -70,9 +72,10 @@ func (m *Model) settingsView(c *ui.Context, msg locales.Messages) {
 				msg.SettingsLangEn(),
 				msg.SettingsLangRu(),
 				msg.SettingsLangJa(),
+				msg.SettingsLangEs(),
 			).Cursor(ui.CursorPointer).Label(msg.SettingsLanguage())
 			if seg.Changed() {
-				langs := []string{langSystem, langZhHans, langEn, langRu, langJa}
+				langs := []string{langSystem, langZhHans, langEn, langRu, langJa, langEs}
 				m.SetLanguage(langs[langIdx])
 				c.Invalidate()
 			}

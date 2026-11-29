@@ -36,7 +36,7 @@ Calibrate light and dark appearances independently. Separate **solid control fil
 
 ## Typography
 
-- **System sans-serif:** Follow the system UI font stack. Support runtime switching between Simplified Chinese (`zh-Hans`), English (`en`), Russian (`ru`), and Japanese (`ja`). Use 26–28pt bold page titles, 15–18pt bold card headings, 13–14pt body text and labels, and 11–12pt supporting text.
+- **System sans-serif:** Follow the system UI font stack. Support runtime switching between Simplified Chinese (`zh-Hans`), English (`en`), Russian (`ru`), Japanese (`ja`), and Spanish (`es`). Use 26–28pt bold page titles, 15–18pt bold card headings, 13–14pt body text and labels, and 11–12pt supporting text.
 - **Technical text:** Use `Font("monospace")` and `FontFeatures("tnum")` for bundle identifiers, SHA-256 hashes, architectures such as `arm64`, versions, file sizes, paths, and redacted diagnostic logs. Keep ordinary explanations in the body font.
 - **Localization:** Leave room for translated labels and controls. Navigation, groups, and actions must remain readable without clipping or overflow when switching languages.
 

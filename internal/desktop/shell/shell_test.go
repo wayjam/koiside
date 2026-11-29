@@ -252,10 +252,24 @@ func TestSettingsViewAllowsThemeAndLanguageToggle(t *testing.T) {
 		t.Fatalf("english home missing: %q", tt.Texts())
 	}
 
-	// Switch back to Chinese
-	if err := tt.Click("Settings"); err != nil {
+	// Switch language to Spanish live
+	if err := tt.Click("Ajustes"); err != nil {
+		// From Home (English), open Settings first
+		if err := tt.Click("Settings"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := tt.Click("Español"); err != nil {
 		t.Fatal(err)
 	}
+	if m.currentLanguage() != "es" {
+		t.Fatalf("expected es language, got %s", m.currentLanguage())
+	}
+	if !tt.HasText("Ajustes") || !tt.HasText("Apariencia") || !tt.HasText("Los registros permanecen en este Mac") {
+		t.Fatalf("spanish settings missing: %q", tt.Texts())
+	}
+
+	// Switch back to Chinese
 	if err := tt.Click("简体中文"); err != nil {
 		t.Fatal(err)
 	}
@@ -269,6 +283,10 @@ func TestTesterLocaleFollowsSystemWhenUnset(t *testing.T) {
 	tt.SetLocale("en")
 	if !tt.HasText("Install your own app on iPhone") || !tt.HasText("Sideload Task") {
 		t.Fatalf("expected English via Tester.SetLocale, got %q", tt.Texts())
+	}
+	tt.SetLocale("es")
+	if !tt.HasText("Instala tu propia app en iPhone") || !tt.HasText("Tarea de sideload") {
+		t.Fatalf("expected Spanish via Tester.SetLocale, got %q", tt.Texts())
 	}
 	tt.SetLocale("zh-Hans")
 	if !tt.HasText("把想用的 App 装到 iPhone") || !tt.HasText("侧载任务") {

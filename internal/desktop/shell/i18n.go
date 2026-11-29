@@ -18,6 +18,7 @@ const (
 	langEn     = "en"
 	langRu     = "ru"
 	langJa     = "ja"
+	langEs     = "es"
 )
 
 // effectiveLocale resolves the active BCP 47 tag for rendering.
@@ -59,7 +60,7 @@ func progressStageLabel(msg locales.Messages, stage string) string {
 		return msg.ProgressStageUSBInstall()
 	case "pairing":
 		return msg.ProgressStagePairing()
-	case "complete", "готово", "完了":
+	case "complete", "готово", "完了", "completado":
 		return msg.ProgressStageComplete()
 	case "connecting to afc":
 		return msg.ProgressStageConnectAFC()
