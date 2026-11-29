@@ -71,7 +71,7 @@ func TestClientRejectsUnsafeConfigAndResponses(t *testing.T) {
 	mux.HandleFunc("GET /api/v1/auth/developer", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/elsewhere", http.StatusFound)
 	})
-	mux.HandleFunc("PUT /api/v1/auth/developer", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("PUT /api/v1/auth/developer", func(w http.ResponseWriter, _ *http.Request) {
 		http.Error(w, "rejected", http.StatusUnprocessableEntity)
 	})
 	ts := httptest.NewTLSServer(mux)
