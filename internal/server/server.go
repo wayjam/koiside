@@ -20,6 +20,7 @@ type Config struct {
 	Token    string
 	Accounts account.Manager
 	Records  *installer.RecordStore
+	Vault    *SessionVault
 }
 
 // Server serves the KoiSide HTTP API.
@@ -29,11 +30,15 @@ type Server struct {
 	accounts account.Manager
 	records  *installer.RecordStore
 	renewing chan struct{}
+	vault    *SessionVault
 }
 
 // New creates a server with the given configuration.
 func New(cfg Config) *Server {
-	return &Server{token: cfg.Token, started: time.Now(), accounts: cfg.Accounts, records: cfg.Records, renewing: make(chan struct{}, 1)}
+	return &Server{
+		token: cfg.Token, started: time.Now(), accounts: cfg.Accounts, records: cfg.Records,
+		renewing: make(chan struct{}, 1), vault: cfg.Vault,
+	}
 }
 
 // Handler returns the HTTP routes. /healthz is public; everything under
@@ -43,6 +48,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /healthz", s.health)
 	mux.HandleFunc("GET /api/v1/status", s.requireToken(s.status))
 	mux.HandleFunc("POST /api/v1/devices/{udid}/apps/{bundle}/renew", s.requireToken(s.renew))
+	mux.HandleFunc("GET /api/v1/auth/developer", s.requireToken(s.developerAuthStatus))
+	mux.HandleFunc("PUT /api/v1/auth/developer", s.requireToken(s.syncDeveloperAuth))
 	return mux
 }
 

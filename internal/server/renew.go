@@ -10,7 +10,7 @@ import (
 )
 
 func (s *Server) renew(w http.ResponseWriter, r *http.Request) {
-	if s.accounts == nil || s.records == nil {
+	if s.records == nil || (s.accounts == nil && (s.vault == nil || !s.vault.present.Load())) {
 		http.Error(w, "renewal requires an account and install records", http.StatusServiceUnavailable)
 		return
 	}
@@ -63,13 +63,12 @@ func (s *Server) renew(w http.ResponseWriter, r *http.Request) {
 	}
 	for _, app := range apps {
 		if app.BundleID == record.InstalledID && app.TeamID == record.TeamID {
-			if !s.accounts.Developer().SignedIn() {
-				if err := s.accounts.RestoreDeveloperSession(r.Context()); err != nil {
-					renewError(w, err)
-					return
-				}
+			accounts, err := s.renewalAccount(r.Context(), record.TeamID)
+			if err != nil {
+				renewError(w, err)
+				return
 			}
-			result, err := installer.RefreshProfiles(r.Context(), selected, nil, s.accounts, record, s.records, nil)
+			result, err := installer.RefreshProfiles(r.Context(), selected, nil, accounts, record, s.records, nil)
 			if err != nil {
 				renewError(w, err)
 				return

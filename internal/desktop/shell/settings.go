@@ -108,6 +108,9 @@ func (m *Model) settingsView(c *ui.Context, msg locales.Messages) {
 			}
 		})
 	})
+
+	m.serverSettings(c, msg)
+
 	ui.Text(c, msg.SettingsPrivacy()).Bold().FontSize(13).TextColor(t.TextMuted)
 	insetGroup(c, "settings-privacy-group", func() {
 		ui.Row(c).FillWidth().Padding(14, 18).AlignItems(ui.Center).Gap(12).Children(func() {

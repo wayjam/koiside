@@ -333,6 +333,15 @@ func (m *LocalManager) RestoreDeveloperSession(ctx context.Context) error {
 	if err != nil || len(raw) == 0 {
 		return nil
 	}
+	return m.restoreDeveloperSession(ctx, raw)
+}
+
+func (m *LocalManager) restoreDeveloperSession(ctx context.Context, raw []byte) error {
+	acc, err := appleauth.RestoreSession(raw, m.anisette, nil)
+	if err != nil {
+		_ = m.storage.Delete("active_dev_session")
+		return err
+	}
 	info, err := m.anisette.GetClientInfo(ctx)
 	if err != nil {
 		return err
@@ -344,11 +353,7 @@ func (m *LocalManager) RestoreDeveloperSession(ctx context.Context) error {
 	if err := gs.EnsureBag(ctx); err != nil {
 		return err
 	}
-	acc, err := appleauth.RestoreSession(raw, m.anisette, gs)
-	if err != nil {
-		_ = m.storage.Delete("active_dev_session")
-		return err
-	}
+	acc.GrandSlam = gs
 	devSess, err := devportal.NewSession(ctx, acc)
 	if err != nil {
 		return err

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"crypto/rand"
+	"crypto/tls"
 	"encoding/hex"
 	"flag"
 	"log"
@@ -23,7 +24,16 @@ func main() {
 	token := flag.String("token", os.Getenv("KOISIDE_SERVER_TOKEN"),
 		"bearer token for API requests")
 	recordsPath := flag.String("records", os.Getenv("KOISIDE_SERVER_RECORDS"), "path to KoiSide installed_records.json")
+	sessionPath := flag.String("session-vault", os.Getenv("KOISIDE_SERVER_SESSION_VAULT"), "encrypted Apple developer session file")
+	tlsCert := flag.String("tls-cert", os.Getenv("KOISIDE_SERVER_TLS_CERT"), "TLS certificate PEM")
+	tlsKey := flag.String("tls-key", os.Getenv("KOISIDE_SERVER_TLS_KEY"), "TLS private key PEM")
 	flag.Parse()
+	if (*tlsCert == "") != (*tlsKey == "") {
+		log.Fatal("-tls-cert and -tls-key must be used together")
+	}
+	if *sessionPath != "" && (*tlsCert == "" || *token == "") {
+		log.Fatal("-session-vault requires TLS and an explicit server token")
+	}
 
 	if *token == "" {
 		var raw [32]byte
@@ -37,13 +47,24 @@ func main() {
 	cfg := server.Config{Token: *token}
 	if *recordsPath != "" {
 		cfg.Records = installer.NewRecordStore(*recordsPath)
-		cfg.Accounts = account.NewLocalManager(nil)
+		if *sessionPath == "" {
+			cfg.Accounts = account.NewLocalManager(nil)
+		}
+	}
+	if *sessionPath != "" {
+		vault, err := server.OpenSessionVault(*sessionPath, os.Getenv("KOISIDE_SERVER_SESSION_KEY"))
+		if err != nil {
+			log.Fatalf("open session vault: %v", err)
+		}
+		cfg.Vault = vault
 	}
 
 	srv := &http.Server{
 		Addr:              *addr,
 		Handler:           server.New(cfg).Handler(),
 		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		TLSConfig:         &tls.Config{MinVersion: tls.VersionTLS12},
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -56,7 +77,11 @@ func main() {
 	}()
 
 	log.Printf("koiside-server listening on %s", *addr)
-	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+	listen := srv.ListenAndServe
+	if *tlsCert != "" {
+		listen = func() error { return srv.ListenAndServeTLS(*tlsCert, *tlsKey) }
+	}
+	if err := listen(); err != nil && err != http.ErrServerClosed {
 		log.Fatal(err)
 	}
 }

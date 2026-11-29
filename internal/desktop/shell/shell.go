@@ -67,6 +67,8 @@ type Model struct {
 	guideStep         int
 	settingsSection   string
 
+	serverSettingsState serverSettingsState
+
 	helpTopic               string
 	helpStep                int
 	helpFileError           string

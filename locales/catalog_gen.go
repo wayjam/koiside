@@ -2408,6 +2408,190 @@ func (msgs Messages) SettingsSupport() string {
 	return Catalog.Format(msgs.locale, "settingsSupport", nil)
 }
 
+// SettingsServer says "KoiSide 服务端"
+// in the language the app shows.
+func SettingsServer() string { return In(i18n.Locale()).SettingsServer() }
+
+// SettingsServer says "KoiSide 服务端"
+// in the language of msgs.
+func (msgs Messages) SettingsServer() string {
+	return Catalog.Format(msgs.locale, "settingsServer", nil)
+}
+
+// SettingsServerURL says "服务端地址"
+// in the language the app shows.
+func SettingsServerURL() string { return In(i18n.Locale()).SettingsServerURL() }
+
+// SettingsServerURL says "服务端地址"
+// in the language of msgs.
+func (msgs Messages) SettingsServerURL() string {
+	return Catalog.Format(msgs.locale, "settingsServerURL", nil)
+}
+
+// SettingsServerToken says "服务端令牌"
+// in the language the app shows.
+func SettingsServerToken() string { return In(i18n.Locale()).SettingsServerToken() }
+
+// SettingsServerToken says "服务端令牌"
+// in the language of msgs.
+func (msgs Messages) SettingsServerToken() string {
+	return Catalog.Format(msgs.locale, "settingsServerToken", nil)
+}
+
+// SettingsServerCheck says "连接"
+// in the language the app shows.
+func SettingsServerCheck() string { return In(i18n.Locale()).SettingsServerCheck() }
+
+// SettingsServerCheck says "连接"
+// in the language of msgs.
+func (msgs Messages) SettingsServerCheck() string {
+	return Catalog.Format(msgs.locale, "settingsServerCheck", nil)
+}
+
+// SettingsServerRecheck says "检查连接"
+// in the language the app shows.
+func SettingsServerRecheck() string { return In(i18n.Locale()).SettingsServerRecheck() }
+
+// SettingsServerRecheck says "检查连接"
+// in the language of msgs.
+func (msgs Messages) SettingsServerRecheck() string {
+	return Catalog.Format(msgs.locale, "settingsServerRecheck", nil)
+}
+
+// SettingsServerChecking says "正在检查服务端连接…"
+// in the language the app shows.
+func SettingsServerChecking() string { return In(i18n.Locale()).SettingsServerChecking() }
+
+// SettingsServerChecking says "正在检查服务端连接…"
+// in the language of msgs.
+func (msgs Messages) SettingsServerChecking() string {
+	return Catalog.Format(msgs.locale, "settingsServerChecking", nil)
+}
+
+// SettingsServerReady says "已连接 · 可以同步"
+// in the language the app shows.
+func SettingsServerReady() string { return In(i18n.Locale()).SettingsServerReady() }
+
+// SettingsServerReady says "已连接 · 可以同步"
+// in the language of msgs.
+func (msgs Messages) SettingsServerReady() string {
+	return Catalog.Format(msgs.locale, "settingsServerReady", nil)
+}
+
+// SettingsServerStored says "已连接 · 服务端已保存开发者会话"
+// in the language the app shows.
+func SettingsServerStored() string { return In(i18n.Locale()).SettingsServerStored() }
+
+// SettingsServerStored says "已连接 · 服务端已保存开发者会话"
+// in the language of msgs.
+func (msgs Messages) SettingsServerStored() string {
+	return Catalog.Format(msgs.locale, "settingsServerStored", nil)
+}
+
+// SettingsServerDisabled says "已连接 · 服务端未启用会话同步"
+// in the language the app shows.
+func SettingsServerDisabled() string { return In(i18n.Locale()).SettingsServerDisabled() }
+
+// SettingsServerDisabled says "已连接 · 服务端未启用会话同步"
+// in the language of msgs.
+func (msgs Messages) SettingsServerDisabled() string {
+	return Catalog.Format(msgs.locale, "settingsServerDisabled", nil)
+}
+
+// SettingsServerSignin says "请先登录 Apple 开发者账号，再同步会话。"
+// in the language the app shows.
+func SettingsServerSignin() string { return In(i18n.Locale()).SettingsServerSignin() }
+
+// SettingsServerSignin says "请先登录 Apple 开发者账号，再同步会话。"
+// in the language of msgs.
+func (msgs Messages) SettingsServerSignin() string {
+	return Catalog.Format(msgs.locale, "settingsServerSignin", nil)
+}
+
+// SettingsServerSync says "同步开发者会话"
+// in the language the app shows.
+func SettingsServerSync() string { return In(i18n.Locale()).SettingsServerSync() }
+
+// SettingsServerSync says "同步开发者会话"
+// in the language of msgs.
+func (msgs Messages) SettingsServerSync() string {
+	return Catalog.Format(msgs.locale, "settingsServerSync", nil)
+}
+
+// SettingsServerSyncing says "正在同步开发者会话…"
+// in the language the app shows.
+func SettingsServerSyncing() string { return In(i18n.Locale()).SettingsServerSyncing() }
+
+// SettingsServerSyncing says "正在同步开发者会话…"
+// in the language of msgs.
+func (msgs Messages) SettingsServerSyncing() string {
+	return Catalog.Format(msgs.locale, "settingsServerSyncing", nil)
+}
+
+// SettingsServerDetails says "通过 HTTPS 发送当前开发者会话，由服务端加密保存。"
+// in the language the app shows.
+func SettingsServerDetails() string { return In(i18n.Locale()).SettingsServerDetails() }
+
+// SettingsServerDetails says "通过 HTTPS 发送当前开发者会话，由服务端加密保存。"
+// in the language of msgs.
+func (msgs Messages) SettingsServerDetails() string {
+	return Catalog.Format(msgs.locale, "settingsServerDetails", nil)
+}
+
+// SettingsServerConnectError says "连接失败。请检查 HTTPS 地址、证书和令牌。{detail}"
+// in the language the app shows.
+func SettingsServerConnectError(detail string) string {
+	return In(i18n.Locale()).SettingsServerConnectError(detail)
+}
+
+// SettingsServerConnectError says "连接失败。请检查 HTTPS 地址、证书和令牌。{detail}"
+// in the language of msgs.
+func (msgs Messages) SettingsServerConnectError(detail string) string {
+	return Catalog.Format(msgs.locale, "settingsServerConnectError", map[string]any{"detail": detail})
+}
+
+// SettingsServerSyncError says "同步失败。{detail}"
+// in the language the app shows.
+func SettingsServerSyncError(detail string) string {
+	return In(i18n.Locale()).SettingsServerSyncError(detail)
+}
+
+// SettingsServerSyncError says "同步失败。{detail}"
+// in the language of msgs.
+func (msgs Messages) SettingsServerSyncError(detail string) string {
+	return Catalog.Format(msgs.locale, "settingsServerSyncError", map[string]any{"detail": detail})
+}
+
+// SettingsServerSessionError says "无法读取开发者会话或其设备认证状态。请重新登录后重试。"
+// in the language the app shows.
+func SettingsServerSessionError() string { return In(i18n.Locale()).SettingsServerSessionError() }
+
+// SettingsServerSessionError says "无法读取开发者会话或其设备认证状态。请重新登录后重试。"
+// in the language of msgs.
+func (msgs Messages) SettingsServerSessionError() string {
+	return Catalog.Format(msgs.locale, "settingsServerSessionError", nil)
+}
+
+// SettingsServerSaveError says "无法将服务端连接保存到钥匙串。"
+// in the language the app shows.
+func SettingsServerSaveError() string { return In(i18n.Locale()).SettingsServerSaveError() }
+
+// SettingsServerSaveError says "无法将服务端连接保存到钥匙串。"
+// in the language of msgs.
+func (msgs Messages) SettingsServerSaveError() string {
+	return Catalog.Format(msgs.locale, "settingsServerSaveError", nil)
+}
+
+// SettingsServerRejected says "服务端未能通过 Apple 验证会话。请重新登录，或检查服务端能否访问 Apple 和 Anisette。"
+// in the language the app shows.
+func SettingsServerRejected() string { return In(i18n.Locale()).SettingsServerRejected() }
+
+// SettingsServerRejected says "服务端未能通过 Apple 验证会话。请重新登录，或检查服务端能否访问 Apple 和 Anisette。"
+// in the language of msgs.
+func (msgs Messages) SettingsServerRejected() string {
+	return Catalog.Format(msgs.locale, "settingsServerRejected", nil)
+}
+
 // SettingsSupportDesc says "重新打开首次引导不会清除已导入的文件、设备状态或偏好设置。"
 // in the language the app shows.
 func SettingsSupportDesc() string { return In(i18n.Locale()).SettingsSupportDesc() }
