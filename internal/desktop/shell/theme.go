@@ -2,8 +2,6 @@ package shell
 
 import (
 	"bytes"
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
 	"sync"
 	"time"
@@ -288,25 +286,42 @@ func statusDot(c *ui.Context, key string, size float32, target ui.Color, connect
 	return dot
 }
 
+type bitmapKey struct {
+	size int
+	hash uint64
+}
+
 var bitmapCache = struct {
-	mu    sync.Mutex
-	items map[string]*ui.Bitmap
+	mu    sync.RWMutex
+	items map[bitmapKey]*ui.Bitmap
 }{
-	items: map[string]*ui.Bitmap{},
+	items: map[bitmapKey]*ui.Bitmap{},
+}
+
+func fnv1a64(data []byte) uint64 {
+	const (
+		offset64 = 14695981039346656037
+		prime64  = 1099511628211
+	)
+	var h uint64 = offset64
+	for _, b := range data {
+		h ^= uint64(b)
+		h *= prime64
+	}
+	return h
 }
 
 func cachedBitmap(pngData []byte) *ui.Bitmap {
 	if len(pngData) == 0 {
 		return nil
 	}
-	sum := sha256.Sum256(pngData)
-	key := hex.EncodeToString(sum[:12])
-	bitmapCache.mu.Lock()
-	if bm, ok := bitmapCache.items[key]; ok {
-		bitmapCache.mu.Unlock()
+	key := bitmapKey{size: len(pngData), hash: fnv1a64(pngData)}
+	bitmapCache.mu.RLock()
+	bm, ok := bitmapCache.items[key]
+	bitmapCache.mu.RUnlock()
+	if ok {
 		return bm
 	}
-	bitmapCache.mu.Unlock()
 
 	bm, err := ui.DecodeBitmap(pngData)
 	if err != nil {
@@ -314,14 +329,19 @@ func cachedBitmap(pngData []byte) *ui.Bitmap {
 	}
 	bitmapCache.mu.Lock()
 	if len(bitmapCache.items) > 64 {
-		bitmapCache.items = map[string]*ui.Bitmap{}
+		bitmapCache.items = map[bitmapKey]*ui.Bitmap{}
 	}
 	bitmapCache.items[key] = bm
 	bitmapCache.mu.Unlock()
 	return bm
 }
 
-func applyShellTheme(c *ui.Context, dark bool) {
+var (
+	shellDarkTheme  = buildShellTheme(true)
+	shellLightTheme = buildShellTheme(false)
+)
+
+func buildShellTheme(dark bool) *ui.Theme {
 	base := ui.LightTheme()
 	if dark {
 		base = ui.DarkTheme()
@@ -363,7 +383,15 @@ func applyShellTheme(c *ui.Context, dark bool) {
 		base.InverseText = ui.Hex("#FFFFFF")
 		base.Scrollbar = ui.RGBA(15, 23, 42, 0.28)
 	}
-	c.SetTheme(base)
+	return base
+}
+
+func applyShellTheme(c *ui.Context, dark bool) {
+	if dark {
+		c.SetTheme(shellDarkTheme)
+	} else {
+		c.SetTheme(shellLightTheme)
+	}
 }
 
 

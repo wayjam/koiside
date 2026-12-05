@@ -108,6 +108,11 @@ type Model struct {
 	deviceErr          string
 	deviceApps         []device.InstalledApp
 	appsQueried        bool
+	deviceAppsGen      uint64
+	sideloadedCacheGen uint64
+	cachedSideloaded   []device.InstalledApp
+	cachedManagedMap   map[string]installer.Record
+	managedMapCachedAt time.Time
 	sideStoreApp       *device.InstalledApp
 	sideStoreEmbedded  bool
 	vpnApp             *device.InstalledApp

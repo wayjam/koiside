@@ -17,6 +17,10 @@ import (
 func BuildCodeResources(bundleDir, mainExecutable string) ([]byte, error) {
 	files := map[string]any{}
 	files2 := map[string]any{}
+	h1 := sha1.New()
+	h2 := sha256.New()
+	mw := io.MultiWriter(h1, h2)
+	copyBuf := make([]byte, 64*1024)
 
 	err := filepath.WalkDir(bundleDir, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
@@ -76,11 +80,9 @@ func BuildCodeResources(bundleDir, mainExecutable string) ([]byte, error) {
 			if openErr != nil {
 				return openErr
 			}
-			h1 := sha1.New()
-			h2 := sha256.New()
-			mw := io.MultiWriter(h1, h2)
-			buf := make([]byte, 64*1024)
-			_, copyErr := io.CopyBuffer(mw, f, buf)
+			h1.Reset()
+			h2.Reset()
+			_, copyErr := io.CopyBuffer(mw, f, copyBuf)
 			_ = f.Close()
 			if copyErr != nil {
 				return copyErr

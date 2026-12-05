@@ -26,14 +26,19 @@ func (m *Model) hasConnectedDevice() bool {
 
 func (m *Model) sideloadedApps() []device.InstalledApp {
 	m.mu.Lock()
-	apps := append([]device.InstalledApp(nil), m.deviceApps...)
-	side := m.sideStoreApp
-	lc := m.lcApp
-	queried := m.appsQueried
-	m.mu.Unlock()
-	if !queried {
+	if !m.appsQueried {
+		m.mu.Unlock()
 		return nil
 	}
+	if m.deviceAppsGen != 0 && m.sideloadedCacheGen == m.deviceAppsGen {
+		out := m.cachedSideloaded
+		m.mu.Unlock()
+		return out
+	}
+	apps := m.deviceApps
+	side := m.sideStoreApp
+	lc := m.lcApp
+	gen := m.deviceAppsGen
 	var out []device.InstalledApp
 	for _, a := range apps {
 		isDev := strings.Contains(a.Signer, "Developer") || strings.Contains(a.Signer, "Development")
@@ -43,10 +48,22 @@ func (m *Model) sideloadedApps() []device.InstalledApp {
 			out = append(out, a)
 		}
 	}
+	if gen != 0 {
+		m.cachedSideloaded = out
+		m.sideloadedCacheGen = gen
+	}
+	m.mu.Unlock()
 	return out
 }
 
 func (m *Model) managedRecordsMap() map[string]installer.Record {
+	m.mu.Lock()
+	if m.cachedManagedMap != nil && time.Since(m.managedMapCachedAt) < 250*time.Millisecond {
+		cached := m.cachedManagedMap
+		m.mu.Unlock()
+		return cached
+	}
+	m.mu.Unlock()
 	store := m.recordStore()
 	if store == nil {
 		return nil
@@ -56,6 +73,10 @@ func (m *Model) managedRecordsMap() map[string]installer.Record {
 	for _, r := range records {
 		out[r.InstalledID] = r
 	}
+	m.mu.Lock()
+	m.cachedManagedMap = out
+	m.managedMapCachedAt = time.Now()
+	m.mu.Unlock()
 	return out
 }
 
@@ -260,6 +281,7 @@ func (m *Model) SetSnapshot(snap device.Snapshot, err error) {
 			m.transferrer = nil
 		}
 	}
+	m.deviceAppsGen++
 	m.mu.Unlock()
 
 	if err != nil {
@@ -433,13 +455,17 @@ func (m *Model) handoffSelected() {
 
 func (m *Model) filteredDeviceApps() []device.InstalledApp {
 	sideloaded := m.sideloadedApps()
+	managedMap := m.managedRecordsMap()
+	return m.filterDeviceAppsWith(sideloaded, managedMap)
+}
+
+func (m *Model) filterDeviceAppsWith(sideloaded []device.InstalledApp, managedMap map[string]installer.Record) []device.InstalledApp {
 	m.mu.Lock()
-	all := append([]device.InstalledApp(nil), m.deviceApps...)
+	all := m.deviceApps
 	filter := m.appFilter
 	q := strings.ToLower(strings.TrimSpace(m.appQuery))
 	m.mu.Unlock()
 
-	managedMap := m.managedRecordsMap()
 	source := all
 	switch filter {
 	case 2:
@@ -872,6 +898,7 @@ func (m *Model) renderDeviceApps(c *ui.Context, msg locales.Messages) {
 	t := c.Theme()
 	insetGroup(c, "device-installed-apps-group", func() {
 		sideloaded := m.sideloadedApps()
+		managedMap := m.managedRecordsMap()
 		ui.Column(c).FillWidth().Padding(16, 18).Gap(8).Children(func() {
 			ui.Text(c, msg.DeviceInstalledAppsTitle()).Bold().FontSize(15)
 			ui.Text(c, msg.DeviceInstalledAppsDesc()).FontSize(12).TextColor(t.TextMuted)
@@ -886,7 +913,6 @@ func (m *Model) renderDeviceApps(c *ui.Context, msg locales.Messages) {
 							Placeholder(msg.DeviceAppsSearchPlaceholder()).
 							FillWidth().Label(msg.DeviceAppsSearchPlaceholder())
 					})
-					managedMap := m.managedRecordsMap()
 					managedCount := 0
 					for _, a := range sideloaded {
 						if _, ok := managedMap[a.BundleID]; ok {
@@ -902,19 +928,19 @@ func (m *Model) renderDeviceApps(c *ui.Context, msg locales.Messages) {
 			}
 		})
 		if m.appsQueried {
-			shown := m.filteredDeviceApps()
+			shown := m.filterDeviceAppsWith(sideloaded, managedMap)
 			ui.Divider(c)
 			if len(shown) == 0 {
 				ui.Row(c).FillWidth().Padding(14, 18).Children(func() {
 					ui.Text(c, msg.DeviceAppsNoMatch()).FontSize(12).TextColor(t.TextMuted)
 				})
 			} else {
+				now := time.Now().UTC()
 				ui.Scroll(c.Key("device-apps-scroll")).FillWidth().MaxHeight(360).Children(func() {
 					for idx, a := range shown {
 						if idx > 0 {
 							ui.Divider(c)
 						}
-						managedMap := m.managedRecordsMap()
 						rec, isManaged := managedMap[a.BundleID]
 						ui.Row(c.Key(fmt.Sprintf("app-row-%d-%s", idx, a.BundleID))).FillWidth().Padding(10, 18).AlignItems(ui.Center).Gap(10).Children(func() {
 							ui.Column(c).Width(156).Gap(1).Children(func() {
@@ -925,7 +951,6 @@ func (m *Model) renderDeviceApps(c *ui.Context, msg locales.Messages) {
 							})
 							monoText(c, a.BundleID).FontSize(11).TextColor(t.TextMuted).Grow(1)
 							if isManaged && !rec.ProfileExpiry.IsZero() {
-								now := time.Now().UTC()
 								if rec.ProfileExpiry.Before(now) {
 									ui.Text(c, msg.DeviceAppsExpired()).FontSize(11).Bold().TextColor(ui.Hex("#EF4444"))
 								} else {

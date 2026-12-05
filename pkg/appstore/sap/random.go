@@ -18,7 +18,7 @@ func (r *Random) Word() uint32 {
 		}
 		r.Words[index] = r.Words[(index+397)%624] ^ (value >> 1) ^ twist
 	}
-	if r.Cursor >= 624 {
+	if r.Cursor < 0 || r.Cursor >= 624 {
 		r.Cursor = 0
 	}
 	value := r.Words[r.Cursor]
@@ -31,8 +31,16 @@ func (r *Random) Word() uint32 {
 
 // Fill produces count non-zero whitened bytes using the PRNG stream.
 func (r *Random) Fill(seed, address uint32, table *[256]byte, mask byte, count int) []byte {
+	if count <= 0 {
+		return []byte{}
+	}
 	output := make([]byte, count)
-	remaining := count
+	r.fillInto(seed, address, table, mask, output)
+	return output
+}
+
+func (r *Random) fillInto(seed, address uint32, table *[256]byte, mask byte, output []byte) {
+	remaining := len(output)
 	for remaining > 0 {
 		word := r.Word()
 		for shift := uint(0); shift < 32 && remaining > 0; shift += 8 {
@@ -47,7 +55,6 @@ func (r *Random) Fill(seed, address uint32, table *[256]byte, mask byte, count i
 			}
 		}
 	}
-	return output
 }
 
 // Initialize seeds the PRNG from entropy and timestamp and returns the 128-word state pool.
@@ -97,29 +104,31 @@ func (r *Random) Initialize(entropy [3]uint32, seconds, microseconds uint32, tab
 	for step := 0; step < 64; step += 4 {
 		pool[step] |= (^pool[pool[step]&62]) << 16
 	}
-	r.Fill(pool[12], 0x7ff9b0, &tables.raw.InitializeWhiten, 0x35, 1024)
+	var initScratch [1024]byte
+	r.fillInto(pool[12], 0x7ff9b0, &tables.raw.InitializeWhiten, 0x35, initScratch[:])
 	return pool, nil
 }
 
 // F1 derives the 256-byte F1 block for the SAP signature blob.
 func (r *Random) F1(seed, address uint32, tables *Tables) []byte {
-	m1 := r.Fill(seed, address, &tables.raw.F1Whiten, 0x27, 60)
-	m2 := r.Fill(seed, address+0xaa, &tables.raw.F1Whiten, 0x27, 18)
+	var m1 [60]byte
+	var m2 [18]byte
+	r.fillInto(seed, address, &tables.raw.F1Whiten, 0x27, m1[:])
+	r.fillInto(seed, address+0xaa, &tables.raw.F1Whiten, 0x27, m2[:])
 
 	var pre [256]byte
 	copy(pre[:], tables.raw.F1Template[:])
-	copy(pre[68:128], m1)
-	copy(pre[238:256], m2)
+	copy(pre[68:128], m1[:])
+	copy(pre[238:256], m2[:])
 
 	output := make([]byte, 256)
+	var low, high, next [64]byte
 	for half := range 2 {
-		low := make([]byte, 64)
-		high := make([]byte, 64)
-		copy(low, pre[half*128:half*128+64])
-		copy(high, pre[half*128+64:half*128+128])
+		copy(low[:], pre[half*128:half*128+64])
+		copy(high[:], pre[half*128+64:half*128+128])
 		for range 7 {
 			var state [80]byte
-			copy(state[:64], high)
+			copy(state[:64], high[:])
 			copy(state[64:], tables.raw.F1RC[:])
 			for i := range 80 {
 				state[i] = (state[i] ^ 0x2d) + byte(i)
@@ -137,7 +146,6 @@ func (r *Random) F1(seed, address uint32, tables *Tables) []byte {
 			for i := range 80 {
 				state[i] = tables.raw.F1G[3][state[i]] + 0xc4 + byte(i)
 			}
-			next := make([]byte, 64)
 			for i := range 64 {
 				next[i] = low[i] ^ state[i]
 			}

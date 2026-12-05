@@ -270,7 +270,11 @@ func (g *GrandSlamClient) PlistRequest(ctx context.Context, targetURL string, pa
 func formatGrandSlamHTTPError(statusCode int, body []byte, afterRetries bool) error {
 	preview := strings.TrimSpace(string(body))
 	if len(preview) > 200 {
-		preview = preview[:200]
+		cut := 200
+		for cut > 0 && (preview[cut]&0xc0) == 0x80 {
+			cut--
+		}
+		preview = preview[:cut]
 	}
 	suffix := ""
 	if afterRetries {
