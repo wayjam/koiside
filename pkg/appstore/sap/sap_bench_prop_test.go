@@ -153,7 +153,7 @@ func FuzzSAPHandshakeComplete(f *testing.F) {
 		f.Fatalf("CreateHandshake: %v", err)
 	}
 
-	f.Fuzz(func(t *testing.T, reply []byte) {
+	f.Fuzz(func(_ *testing.T, reply []byte) {
 		_, _ = hs.Complete(reply)
 	})
 }
