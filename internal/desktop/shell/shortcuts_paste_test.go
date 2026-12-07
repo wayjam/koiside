@@ -7,8 +7,8 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"koiside/pkg/device"
 	"koiside/internal/desktop/shortcuts"
+	"koiside/pkg/device"
 )
 
 func TestShortcutPasteUniversalClipboard(t *testing.T) {
@@ -23,11 +23,12 @@ func TestShortcutPasteUniversalClipboard(t *testing.T) {
 	if err := tt.Click("粘贴启动链接"); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(m.shortcutLaunchURL, "Demo.app") {
-		t.Fatalf("expected clipboard text to be set in input, got %q", m.shortcutLaunchURL)
+	launchURL := m.shortcutLaunchURL.Peek()
+	if !strings.Contains(launchURL, "Demo.app") {
+		t.Fatalf("expected clipboard text to be set in input, got %q", launchURL)
 	}
-	if !shortcuts.ValidLaunchURL(m.shortcutLaunchURL) {
-		t.Fatalf("expected valid launch URL from pasted clipboard, got %q", m.shortcutLaunchURL)
+	if !shortcuts.ValidLaunchURL(launchURL) {
+		t.Fatalf("expected valid launch URL from pasted clipboard, got %q", launchURL)
 	}
 	if _, ok := tt.AccessByRole(ui.RoleButton, "已粘贴"); !ok {
 		t.Fatal("paste did not confirm on the button")
@@ -39,9 +40,9 @@ func TestShortcutPasteUniversalClipboard(t *testing.T) {
 }
 func TestShortcutLaunchExportRendersLCSharedAndContainerOptions(t *testing.T) {
 	m, tt := newTest(t, false)
-	msg := m.msg(nil)
-	m.lcApp = &device.InstalledApp{BundleID: "com.kdt.livecontainer", TeamID: "TEAM"}
-	m.lcApps = []device.LiveContainerApp{
+	msg := m.msgPeek()
+	m.lcApp.Set(&device.InstalledApp{BundleID: "com.kdt.livecontainer", TeamID: "TEAM"})
+	m.lcApps.Set([]device.LiveContainerApp{
 		{
 			Folder:    "PiliPlus.app",
 			Name:      "PiliPlus",
@@ -56,7 +57,7 @@ func TestShortcutLaunchExportRendersLCSharedAndContainerOptions(t *testing.T) {
 				{FolderName: "DATA-2", Name: "分身数据"},
 			},
 		},
-	}
+	})
 	for _, label := range []string{"侧载帮助", msg.HelpGuideLaunchShortcut()} {
 		if err := tt.Click(label); err != nil {
 			t.Fatal(err)
@@ -73,18 +74,18 @@ func TestShortcutLaunchExportRendersLCSharedAndContainerOptions(t *testing.T) {
 
 func TestRefreshShortcutConfirmationAndDisclosure(t *testing.T) {
 	m, tt := newTest(t, false)
-	msg := m.msg(nil)
-	m.sideStoreApp = &device.InstalledApp{BundleID: "com.SideStore.SideStore", TeamID: "TEAM"}
-	m.lcApp = &device.InstalledApp{BundleID: "com.kdt.livecontainer", TeamID: "TEAM"}
-	m.sideStoreEmbedded = true
+	msg := m.msgPeek()
+	m.sideStoreApp.Set(&device.InstalledApp{BundleID: "com.SideStore.SideStore", TeamID: "TEAM"})
+	m.lcApp.Set(&device.InstalledApp{BundleID: "com.kdt.livecontainer", TeamID: "TEAM"})
+	m.sideStoreEmbedded.Set(true)
 	for _, label := range []string{"侧载帮助", msg.HelpGuideRefreshShortcut()} {
 		if err := tt.Click(label); err != nil {
 			t.Fatal(err)
 		}
 	}
-	m.shortcutResults = map[string]shortcutResult{helpShortcutRefresh: {
-		path: "refresh.shortcut", button: "shortcut-refresh-sidestore", confirmedUntil: tt.Now().Add(shortcutConfirmationDuration),
-	}}
+	m.shortcutResults.Set(map[string]shortcutResult{helpShortcutRefresh: {
+		path: "refresh.shortcut", button: "shortcut-refresh-sidestore", confirmedUntil: time.Now().Add(shortcutConfirmationDuration),
+	}})
 	tt.Frame()
 	if _, ok := tt.AccessByRole(ui.RoleButton, msg.HelpGuideExportDone()); !ok {
 		t.Fatal("successful export did not update its button")
@@ -119,7 +120,7 @@ func TestLCLaunchTargetUsesPickedContainer(t *testing.T) {
 	if got := shortcuts.LaunchURL(m.lcLaunchTarget(app)); strings.Contains(got, "container-folder-name") {
 		t.Fatalf("the default container must not be addressed explicitly, got %q", got)
 	}
-	m.lcContainerPick = map[string]string{"PiliPlus.app": "DATA-2"}
+	m.lcContainerPick.Set(map[string]string{"PiliPlus.app": "DATA-2"})
 	got := shortcuts.LaunchURL(m.lcLaunchTarget(app))
 	if !strings.Contains(got, "container-folder-name=DATA-2") {
 		t.Fatalf("picked container missing from %q", got)

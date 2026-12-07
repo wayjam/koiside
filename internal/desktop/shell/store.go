@@ -7,224 +7,281 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/egoist/mygo"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
-	"koiside/pkg/appstore"
-	"koiside/pkg/installer"
 	"koiside/locales"
+	"koiside/pkg/appstore"
+	"koiside/pkg/device"
+	"koiside/pkg/installer"
 )
 
 var storeRegionPresets = []string{"US", "CN", "JP", "HK", "TW", "GB", "SG"}
 
-func (m *Model) storeView(c *ui.Context, msg locales.Messages, compact bool) {
-	t := c.Theme()
-	ui.Column(c).FillWidth().Gap(4).Children(func() {
-		ui.Text(c, msg.StoreTitle()).FontSize(26).Bold()
-		ui.Text(c, msg.StoreSubtitle()).TextColor(t.TextMuted)
+func (m *Model) storeView(msg locales.Messages, compact bool) {
+	c := ui.Current()
+	ui.Column().Style(s.Width(s.Fill), s.Gap(4)).Children(func() {
+		ui.Text(msg.StoreTitle()).Style(s.FontSize(26), s.FontWeight(s.Bold))
+		ui.Text(msg.StoreSubtitle()).Style(s.TextColor(s.Palette.TextMuted))
 	})
 
 	mgr := m.services.Accounts
-	storeSess := mgr.Store()
 
-	m.mu.Lock()
-	restoring := m.storeRestoring
-	searching := m.storeSearching
-	searchErr := m.storeSearchErr
-	results := append([]appstore.Software(nil), m.storeResults...)
-	selIdx := m.storeSelected
-	narrowDetail := m.storeNarrowDetail
-	m.mu.Unlock()
-
-	// Compact Store account status bar
-	insetGroup(c, "store-account-banner", func() {
-		if restoring {
-			ui.Column(c).FillWidth().Padding(10, 14).Children(func() {
-				loginLoading(c, "store-restoring-session", msg.StoreAccountRestoringSession())
-			})
-			return
+	restoring := func() bool { return m.storeRestoring.Get() }
+	searching := func() bool { return m.storeSearching.Get() }
+	signedIn := func() bool {
+		_ = m.accountsTick.Get()
+		sess := mgr.Store()
+		return sess != nil && sess.SignedIn()
+	}
+	activeCountry := func() string {
+		if cc := m.storeCountry.Get(); cc != "" {
+			return cc
 		}
-		ui.Row(c).FillWidth().Padding(10, 14).Gap(10).AlignItems(ui.Center).Children(func() {
-			ui.Icon(c, phAccount).Width(18).Height(18).TextColor(accentInk(t))
-			if storeSess.SignedIn() {
-				ui.Column(c).Grow(1).MinWidth(0).Gap(1).Children(func() {
-					ui.Text(c.Key("store-active-email"), msg.StoreAccountSignedIn(storeSess.Email())).Bold().FontSize(12).SingleLine()
-					country := storeSess.CountryCode()
-					if country == "" {
-						country = "—"
-					}
-					monoText(c, msg.StoreAccountRegion(country, storeSess.StoreFront())).FontSize(11).TextColor(t.TextMuted).SingleLine()
-				})
-				if uiBtn(c, "store-switch-account-link", msg.StoreAccountSwitchBtn()).Clicked() {
-					m.accountTab = accountTabStore
-					m.section = "账号"
-				}
-			} else {
-				ui.Column(c).Grow(1).MinWidth(0).Gap(1).Children(func() {
-					ui.Text(c, msg.StoreAccountNeedTitle()).Bold().FontSize(12).SingleLine()
-					ui.Text(c, msg.StoreAccountNeedDesc()).FontSize(11).TextColor(t.TextMuted).SingleLine()
-				})
-				if uiBtn(c, "store-goto-account", msg.StoreAccountOpenBtn()).Clicked() {
-					m.accountTab = accountTabStore
-					m.section = "账号"
+		_ = m.accountsTick.Get()
+		if !m.storeRestoring.Get() {
+			if sess := mgr.Store(); sess != nil {
+				if cc := sess.CountryCode(); cc != "" {
+					return cc
 				}
 			}
+		}
+		return "US"
+	}
+
+	// Compact Store account status bar
+	insetGroup("store-account-banner", func() {
+		ui.Show(restoring, func() {
+			ui.Column().Style(s.Width(s.Fill), s.Padding(10, 14)).Children(func() {
+				loginLoading("store-restoring-session", msg.StoreAccountRestoringSession())
+			})
+		}, func() {
+			ui.Row().Style(s.Width(s.Fill), s.Padding(10, 14), s.Gap(10), s.Align(s.Center)).Children(func() {
+				ui.Icon(phAccount).Style(s.Width(18), s.Height(18), s.TextColor(accentInkColor))
+				ui.Show(signedIn, func() {
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(1)).Children(func() {
+						ui.Text(func() string {
+							_ = m.accountsTick.Get()
+							if sess := mgr.Store(); sess != nil {
+								return msg.StoreAccountSignedIn(sess.Email())
+							}
+							return ""
+						}).Key("store-active-email").Style(s.FontWeight(s.Bold), s.FontSize(12), s.SingleLine(true))
+						monoText(func() string {
+							_ = m.accountsTick.Get()
+							sess := mgr.Store()
+							if sess == nil {
+								return ""
+							}
+							country := sess.CountryCode()
+							if country == "" {
+								country = "—"
+							}
+							return msg.StoreAccountRegion(country, sess.StoreFront())
+						}).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted), s.SingleLine(true))
+					})
+					uiBtn("store-switch-account-link", msg.StoreAccountSwitchBtn()).OnClick(func() {
+						m.accountTab.Set(accountTabStore)
+						m.section.Set("账号")
+					})
+				}, func() {
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(1)).Children(func() {
+						ui.Text(msg.StoreAccountNeedTitle()).Style(s.FontWeight(s.Bold), s.FontSize(12), s.SingleLine(true))
+						ui.Text(msg.StoreAccountNeedDesc()).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted), s.SingleLine(true))
+					})
+					uiBtn("store-goto-account", msg.StoreAccountOpenBtn()).OnClick(func() {
+						m.accountTab.Set(accountTabStore)
+						m.section.Set("账号")
+					})
+				})
+			})
 		})
 	})
 
 	// Region selector + search bar (hidden when drilled into compact detail view)
-	if !(compact && narrowDetail) {
-		if m.storeCountry == "" && !restoring {
-			if cc := storeSess.CountryCode(); cc != "" {
-				m.storeCountry = cc
-			} else {
-				m.storeCountry = "US"
+	ui.Show(func() bool { return !(compact && m.storeNarrowDetail.Get()) }, func() {
+		surfaceCard("store-search-card").Style(s.Padding(12, 14), s.Gap(8)).Children(func() {
+			doSearch := func() {
+				if !m.storeSearching.Peek() && strings.TrimSpace(m.storeQuery.Peek()) != "" {
+					cc := m.storeCountry.Peek()
+					if cc == "" {
+						if sess := mgr.Store(); sess != nil {
+							cc = sess.CountryCode()
+						}
+						if cc == "" {
+							cc = "US"
+						}
+					}
+					m.searchAppStore(cc)
+				}
 			}
-		}
-		country := m.storeCountry
-		if country == "" {
-			country = "US"
-		}
+			ui.Row().Style(s.Width(s.Fill), s.Gap(8), s.Align(s.Center)).Children(func() {
+				ui.TextInput(m.storeQuery).
+					Placeholder(msg.StoreSearchPlaceholder()).
+					OnSubmit(doSearch).
+					Key("store-search-input").
+					Style(s.Grow(1)).
+					Label(msg.StoreSearchBtn())
 
-		surfaceCard(c, "store-search-card").Padding(12, 14).Gap(8).Children(func() {
-			ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-				input := ui.TextInput(c.Key("store-search-input"), &m.storeQuery).
-					Placeholder(msg.StoreSearchPlaceholder()).Grow(1).Label(msg.StoreSearchBtn())
-				trySearch := input.Submitted()
-
-				sBtn := uiPrimaryBtn(c, "store-search-btn", msg.StoreSearchBtn())
-				if searching || strings.TrimSpace(m.storeQuery) == "" {
-					sBtn.Disabled(true)
-				}
-				if sBtn.Clicked() {
-					trySearch = true
-				}
-				if trySearch && !searching && strings.TrimSpace(m.storeQuery) != "" {
-					m.searchAppStore(country)
-				}
+				uiPrimaryBtn("store-search-btn", msg.StoreSearchBtn()).
+					Disabled(func() bool { return searching() || strings.TrimSpace(m.storeQuery.Get()) == "" }).
+					OnClick(doSearch)
 			})
 
-			ui.Row(c).FillWidth().Gap(6).Wrap().AlignItems(ui.Center).Children(func() {
-				ui.Text(c, msg.StoreCountryLabel()).FontSize(12).TextColor(t.TextMuted)
+			ui.Row().Style(s.Width(s.Fill), s.Gap(6), s.Wrap(true), s.Align(s.Center)).Children(func() {
+				ui.Text(msg.StoreCountryLabel()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 				for _, cc := range storeRegionPresets {
 					cc := cc
-					selected := strings.EqualFold(country, cc)
-					btn := ui.ButtonBase(c.Key("store-cc-"+cc)).Padding(3, 9).Radius(6).Label(cc).
-						Cursor(ui.CursorPointer).Transition(colorTransition)
-					if selected {
-						btn.Background(t.Selection).Border(1, accentInk(t).Alpha(0.55))
-					} else {
-						btn.Background(t.Background).Border(1, t.Border)
-						if btn.Hovered() {
-							btn.Background(t.SurfaceHover)
-						}
-					}
-					applyPressPose(btn, 0.96)
+					selected := func() bool { return strings.EqualFold(activeCountry(), cc) }
+					btn := ui.ButtonBase().Key("store-cc-"+cc).Style(
+						s.Padding(3, 9),
+						s.Radius(6),
+						s.Cursor(s.CursorPointer),
+						s.BorderWidth(1),
+						s.Dynamic(func() s.Attr {
+							if selected() {
+								return s.Of(s.Background(s.Palette.Selection), s.BorderColor(accentInkColor.Alpha(0.55)))
+							}
+							return s.Of(
+								s.Background(s.Palette.Background),
+								s.BorderColor(s.Palette.Border),
+								s.Hover(s.Background(s.Palette.SurfaceHover)),
+							)
+						}),
+						pressPoseAttr(0.96),
+					).Label(cc)
 					btn.Children(func() {
-						txt := ui.Text(c, cc).FontSize(11)
-						if selected {
-							txt.Bold().TextColor(accentInk(t))
-						}
+						ui.Text(cc).Style(
+							s.FontSize(11),
+							s.When(selected, s.FontWeight(s.Bold), s.TextColor(accentInkColor)),
+						)
 					})
-					if btn.Clicked() {
-						m.storeCountry = cc
-					}
+					btn.OnClick(func() {
+						m.storeCountry.Set(cc)
+					})
 				}
 			})
 		})
-	}
+	})
 
-	if searching {
-		ui.Row(c).FillWidth().Padding(14, 16).Gap(10).AlignItems(ui.Center).Children(func() {
-			ui.Spinner(c).Label(msg.StoreSearching())
-			ui.Text(c, msg.StoreSearching()).FontSize(13).TextColor(accentInk(t))
+	ui.Show(searching, func() {
+		ui.Row().Style(s.Width(s.Fill), s.Padding(14, 16), s.Gap(10), s.Align(s.Center)).Children(func() {
+			ui.Spinner().Label(msg.StoreSearching())
+			ui.Text(msg.StoreSearching()).Style(s.FontSize(13), s.TextColor(accentInkColor))
 		})
-		return
-	}
-	if searchErr != "" {
-		ui.Text(c, friendlyError(msg, searchErr)).FontSize(12).TextColor(ui.Hex("#EF4444"))
-	}
+	}, func() {
+		ui.Show(func() bool { return m.storeSearchErr.Get() != "" }, func() {
+			ui.Text(func() string { return friendlyError(msg, m.storeSearchErr.Get()) }).Style(s.FontSize(12), s.TextColor(s.Hex("#EF4444")))
+		})
 
-	if len(results) == 0 {
-		if searchErr == "" {
-			surfaceCard(c, "store-empty-card").Padding(24, 22).AlignItems(ui.Center).Gap(8).Children(func() {
-				ui.Image(c, phMagnifyingGlassDuotone).Width(42).Height(42).TextColor(t.TextMuted)
-				ui.Text(c, msg.StoreSearchEmpty()).FontSize(12).TextColor(t.TextMuted)
+		ui.Dynamic(func() {
+			results := m.storeResults.Get()
+			if len(results) == 0 {
+				if m.storeSearchErr.Get() == "" {
+					surfaceCard("store-empty-card").Style(s.Padding(24, 22), s.Align(s.Center), s.Gap(8)).Children(func() {
+						ui.Image(phMagnifyingGlassDuotone).Style(s.Width(42), s.Height(42), s.TextColor(s.Palette.TextMuted))
+						ui.Text(msg.StoreSearchEmpty()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+					})
+				}
+				return
+			}
+
+			selectedIdxFn := func() int {
+				idx := m.storeSelected.Get()
+				if idx < 0 || idx >= len(results) {
+					idx = 0
+				}
+				return idx
+			}
+
+			if compact {
+				ui.Show(m.storeNarrowDetail, func() {
+					ui.DynamicOn(selectedIdxFn, func(idx int) {
+						m.storeDetailCard(msg, results[idx], signedIn)
+					})
+				}, func() {
+					m.storeResultsList(results, true, nil)
+				})
+				return
+			}
+
+			winSize := c.Size()
+			listWidth := func() s.Length {
+				w := winSize.Get().Width
+				if w > 0 && w < mediumWidth {
+					return s.Px(224)
+				}
+				return s.Px(264)
+			}
+			listMaxH := func() s.Length {
+				h := winSize.Get().Height
+				if h <= 0 {
+					return s.Px(360)
+				}
+				avail := h - 270
+				if avail < 220 {
+					avail = 220
+				} else if avail > 540 {
+					avail = 540
+				}
+				return s.Px(avail)
+			}
+
+			ui.Row().Style(s.Width(s.Fill), s.Gap(16), s.Align(s.Start)).Children(func() {
+				ui.Column().Style(s.Width(listWidth), s.NoShrink(true)).Children(func() {
+					m.storeResultsList(results, false, listMaxH)
+				})
+				ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
+					ui.DynamicOn(selectedIdxFn, func(idx int) {
+						m.storeDetailCard(msg, results[idx], signedIn)
+					})
+				})
 			})
-		}
-		return
-	}
-
-	if selIdx < 0 || selIdx >= len(results) {
-		selIdx = 0
-	}
-	selectedApp := results[selIdx]
-
-	if compact {
-		if narrowDetail {
-			m.storeDetailCard(c, msg, selectedApp, storeSess.SignedIn())
-			return
-		}
-		m.storeResultsList(c, results, selIdx, true, 0)
-		return
-	}
-
-	winW, winH := c.Size()
-	listWidth := float32(264)
-	if winW > 0 && winW < mediumWidth {
-		listWidth = 224
-	}
-	listMaxH := float32(360)
-	if winH > 0 {
-		avail := winH - 270
-		if avail < 220 {
-			avail = 220
-		} else if avail > 540 {
-			avail = 540
-		}
-		listMaxH = avail
-	}
-
-	ui.Row(c).FillWidth().Gap(16).AlignItems(ui.Start).Children(func() {
-		ui.Column(c).Width(listWidth).Shrink(0).Children(func() {
-			m.storeResultsList(c, results, selIdx, false, listMaxH)
-		})
-		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-			m.storeDetailCard(c, msg, selectedApp, storeSess.SignedIn())
 		})
 	})
 }
-func (m *Model) storeResultsList(c *ui.Context, results []appstore.Software, selIdx int, compact bool, maxHeight float32) {
-	t := c.Theme()
-	insetGroup(c, "store-results-group", func() {
+
+func (m *Model) storeResultsList(results []appstore.Software, compact bool, maxHeight func() s.Length) {
+	insetGroup("store-results-group", func() {
 		renderRows := func() {
 			for i, sw := range results {
 				i, sw := i, sw
 				if i > 0 {
-					ui.Divider(c)
+					ui.Divider()
 				}
-				selected := i == selIdx
-				bg := t.Surface
-				if selected {
-					bg = t.Selection
+				selected := func() bool {
+					idx := m.storeSelected.Get()
+					if idx < 0 || idx >= len(results) {
+						idx = 0
+					}
+					return i == idx
 				}
-				row := ui.ButtonBase(c.Key(fmt.Sprintf("store-res-%d", i))).FillWidth().Padding(10, 12).
-					Background(bg).Label(sw.Name).Cursor(ui.CursorPointer).Transition(colorTransition)
-				if !selected && row.Hovered() {
-					row.Background(t.SurfaceHover)
-				}
-				applyPressPose(row, 0.992)
+				row := ui.ButtonBase().Key(fmt.Sprintf("store-res-%d", i)).Style(
+					s.Width(s.Fill),
+					s.Padding(10, 12),
+					s.Cursor(s.CursorPointer),
+					s.Dynamic(func() s.Attr {
+						if selected() {
+							return s.Background(s.Palette.Selection)
+						}
+						return s.Of(s.Background(s.Palette.Surface), s.Hover(s.Background(s.Palette.SurfaceHover)))
+					}),
+					pressPoseAttr(0.992),
+				).Label(sw.Name)
 				row.Children(func() {
-					ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-						ui.Column(c).Grow(1).MinWidth(0).Gap(2).Children(func() {
-							ui.Row(c).FillWidth().Gap(6).AlignItems(ui.Center).Children(func() {
-								nameTxt := ui.Text(c, sw.Name).Bold().FontSize(13).SingleLine().Grow(1)
-								if selected {
-									nameTxt.TextColor(accentInk(t))
-								}
+					ui.Row().Style(s.Width(s.Fill), s.Gap(8), s.Align(s.Center)).Children(func() {
+						ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(2)).Children(func() {
+							ui.Row().Style(s.Width(s.Fill), s.Gap(6), s.Align(s.Center)).Children(func() {
+								ui.Text(sw.Name).Style(
+									s.FontWeight(s.Bold),
+									s.FontSize(13),
+									s.SingleLine(true),
+									s.Grow(1),
+									s.When(selected, s.TextColor(accentInkColor)),
+								)
 								if sw.FormattedPrice != "" {
-									ui.Row(c).Shrink(0).Padding(1, 6).Radius(5).Background(t.Background).Children(func() {
-										ui.Text(c, sw.FormattedPrice).FontSize(10).TextColor(t.TextMuted).SingleLine()
+									ui.Row().Style(s.NoShrink(true), s.Padding(1, 6), s.Radius(5), s.Background(s.Palette.Background)).Children(func() {
+										ui.Text(sw.FormattedPrice).Style(s.FontSize(10), s.TextColor(s.Palette.TextMuted), s.SingleLine(true))
 									})
 								}
 							})
@@ -235,66 +292,51 @@ func (m *Model) storeResultsList(c *ui.Context, results []appstore.Software, sel
 							if sw.BundleID != "" {
 								meta += " · " + sw.BundleID
 							}
-							monoText(c, meta).FontSize(11).TextColor(t.TextMuted).SingleLine()
+							monoText(meta).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted), s.SingleLine(true))
 						})
-						if selected {
-							ui.Icon(c, phCaretRight).Width(13).Height(13).TextColor(accentInk(t))
-						}
+						ui.Show(selected, func() {
+							ui.Icon(phCaretRight).Style(s.Width(13), s.Height(13), s.TextColor(accentInkColor))
+						})
 					})
 				})
-				if row.Clicked() {
-					m.mu.Lock()
-					m.storeSelected = i
-					m.storeVersions = nil
-					m.storeSelectedVer = ""
-					m.storeVersionsErr = ""
-					m.storeDownloadErr = ""
-					m.storeDownloadMsg = ""
+				row.OnClick(func() {
+					m.storeSelected.Set(i)
+					m.storeVersions.Set(nil)
+					m.storeSelectedVer.Set("")
+					m.storeVersionsErr.Set("")
+					m.storeDownloadErr.Set("")
+					m.storeDownloadMsg.Set("")
 					if compact {
-						m.storeNarrowDetail = true
+						m.storeNarrowDetail.Set(true)
 					}
-					m.mu.Unlock()
-				}
+				})
 			}
 		}
 
-		if maxHeight > 0 {
-			ui.Scroll(c.Key("store-results-scroll")).FillWidth().MaxHeight(maxHeight).Children(renderRows)
+		if maxHeight != nil {
+			ui.ScrollView().Key("store-results-scroll").Style(s.Width(s.Fill), s.MaxHeight(maxHeight)).Children(renderRows)
 		} else {
 			renderRows()
 		}
 	})
 }
 
-func (m *Model) storeDetailCard(c *ui.Context, msg locales.Messages, sw appstore.Software, signedIn bool) {
-	t := c.Theme()
-
-	m.mu.Lock()
-	verLoading := m.storeVersionsBusy
-	verErr := m.storeVersionsErr
-	versions := append([]string(nil), m.storeVersions...)
-	selVer := m.storeSelectedVer
-	dlBusy := m.storeDownloadBusy
-	dlPct := m.storeDownloadPct
-	dlErr := m.storeDownloadErr
-	dlMsg := m.storeDownloadMsg
-	dlPath := m.storeDownloadedIPA
-	m.mu.Unlock()
-	surfaceCard(c, "store-detail-card").Padding(18, 20).Gap(14).Children(func() {
+func (m *Model) storeDetailCard(msg locales.Messages, sw appstore.Software, signedIn func() bool) {
+	surfaceCard("store-detail-card").Style(s.Padding(18, 20), s.Gap(14)).Children(func() {
 		// App identity header
-		ui.Column(c).FillWidth().Gap(3).Children(func() {
-			ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, sw.Name).FontSize(18).Bold().Grow(1)
+		ui.Column().Style(s.Width(s.Fill), s.Gap(3)).Children(func() {
+			ui.Row().Style(s.Width(s.Fill), s.Gap(8), s.Align(s.Center)).Children(func() {
+				ui.Text(sw.Name).Style(s.FontSize(18), s.FontWeight(s.Bold), s.Grow(1))
 				if sw.FormattedPrice != "" {
-					ui.Row(c).Shrink(0).Padding(2, 8).Radius(6).Background(t.Selection).Children(func() {
-						ui.Text(c, sw.FormattedPrice).FontSize(11).Bold().TextColor(accentInk(t)).SingleLine()
+					ui.Row().Style(s.NoShrink(true), s.Padding(2, 8), s.Radius(6), s.Background(s.Palette.Selection)).Children(func() {
+						ui.Text(sw.FormattedPrice).Style(s.FontSize(11), s.FontWeight(s.Bold), s.TextColor(accentInkColor), s.SingleLine(true))
 					})
 				}
 			})
 			if sw.ArtistName != "" {
-				ui.Text(c, sw.ArtistName).FontSize(12).TextColor(t.TextMuted).SingleLine()
+				ui.Text(sw.ArtistName).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted), s.SingleLine(true))
 			}
-			monoText(c, sw.BundleID).FontSize(11).TextColor(t.TextMuted)
+			monoText(sw.BundleID).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
 		})
 
 		// Compact metadata facts strip (borderless pills to avoid nested-card clutter)
@@ -312,79 +354,88 @@ func (m *Model) storeDetailCard(c *ui.Context, msg locales.Messages, sw appstore
 			facts = append(facts, sw.PrimaryGenreName)
 		}
 		if len(facts) > 0 {
-			ui.Row(c).FillWidth().Wrap().Gap(6).Children(func() {
+			ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(6)).Children(func() {
 				for idx, fact := range facts {
-					ui.Row(c.Key(fmt.Sprintf("store-fact-%d", idx))).Padding(3, 8).Radius(6).
-						Background(t.Background).Children(func() {
-						monoText(c, fact).FontSize(11).TextColor(t.TextMuted).SingleLine()
+					ui.Row().Key(fmt.Sprintf("store-fact-%d", idx)).Style(s.Padding(3, 8), s.Radius(6), s.Background(s.Palette.Background)).Children(func() {
+						monoText(fact).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted), s.SingleLine(true))
 					})
 				}
 			})
 		}
-		ui.Divider(c)
+		ui.Divider()
 
 		// Actions row
-		ui.Row(c).FillWidth().Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-			noDev := !m.hasConnectedDevice()
-			instDis := dlBusy || !signedIn || noDev
-			instTip := ""
-			if noDev {
-				instTip = msg.ToolInstallNeedDevice()
-			} else if !signedIn {
-				instTip = msg.ToolInstallNeedLogin()
+		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(8), s.Align(s.Center)).Children(func() {
+			instDis := func() bool { return m.storeDownloadBusy.Get() || !signedIn() || !m.hasConnectedDevice() }
+			instTip := func() string {
+				if !m.hasConnectedDevice() {
+					return msg.ToolInstallNeedDevice()
+				}
+				if !signedIn() {
+					return msg.ToolInstallNeedLogin()
+				}
+				return ""
 			}
-			instBtn := uiPrimaryBtnWithTip(c, "store-download-install", msg.StoreDownloadInstallBtn(), instDis, instTip)
-			if instBtn.Clicked() {
-				m.downloadStoreIPA(sw, selVer, true)
-			}
+			uiPrimaryBtnWithTip("store-download-install", msg.StoreDownloadInstallBtn(), instDis, instTip).OnClick(func() {
+				m.downloadStoreIPA(sw, m.storeSelectedVer.Peek(), true)
+			})
 
-			dlDis := dlBusy || !signedIn
-			dlTip := ""
-			if !signedIn {
-				dlTip = msg.ToolInstallNeedLogin()
+			dlDis := func() bool { return m.storeDownloadBusy.Get() || !signedIn() }
+			dlTip := func() string {
+				if !signedIn() {
+					return msg.ToolInstallNeedLogin()
+				}
+				return ""
 			}
-			dlBtn := uiBtnWithTip(c, "store-download-only", msg.StoreDownloadBtn(), dlDis, dlTip)
-			if dlBtn.Clicked() {
-				m.downloadStoreIPA(sw, selVer, false)
-			}
+			uiBtnWithTip("store-download-only", msg.StoreDownloadBtn(), dlDis, dlTip).OnClick(func() {
+				m.downloadStoreIPA(sw, m.storeSelectedVer.Peek(), false)
+			})
 
-			verDis := verLoading || !signedIn
-			verTip := ""
-			if !signedIn {
-				verTip = msg.ToolInstallNeedLogin()
-			}
-			verBtn := uiBtnWithTip(c, "store-fetch-versions", msg.StoreVersionsBtn(), verDis, verTip)
-			if verBtn.Clicked() {
+			verDis := func() bool { return m.storeVersionsBusy.Get() || !signedIn() }
+			uiBtnWithTip("store-fetch-versions", msg.StoreVersionsBtn(), verDis, dlTip).OnClick(func() {
 				m.fetchStoreVersions(sw)
-			}
+			})
 		})
 
-		if verLoading {
-			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Spinner(c).Label(msg.StoreVersionsLoading())
-				ui.Text(c, msg.StoreVersionsLoading()).FontSize(12).TextColor(t.TextMuted)
-			})
-		} else if verErr != "" {
-			ui.Text(c, friendlyError(msg, verErr)).FontSize(12).TextColor(ui.Hex("#EF4444"))
-		} else if len(versions) > 0 {
-			ui.Row(c).FillWidth().Wrap().Gap(6).AlignItems(ui.Center).Children(func() {
-				latestBtn := ui.ButtonBase(c.Key("store-ver-latest")).Padding(3, 8).Radius(6).
-					Label(msg.StoreVersionLatest()).Cursor(ui.CursorPointer).Transition(colorTransition)
-				if selVer == "" {
-					latestBtn.Background(t.Selection).Border(1, accentInk(t).Alpha(0.55))
-				} else {
-					latestBtn.Background(t.Background).Border(1, t.Border)
-					if latestBtn.Hovered() {
-						latestBtn.Background(t.SurfaceHover)
-					}
-				}
-				applyPressPose(latestBtn, 0.96)
-				latestBtn.Children(func() { ui.Text(c, msg.StoreVersionLatest()).FontSize(11) })
-				if latestBtn.Clicked() {
-					m.mu.Lock()
-					m.storeSelectedVer = ""
-					m.mu.Unlock()
-				}
+		ui.Dynamic(func() {
+			if m.storeVersionsBusy.Get() {
+				ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+					ui.Spinner().Label(msg.StoreVersionsLoading())
+					ui.Text(msg.StoreVersionsLoading()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+				})
+				return
+			}
+			if verErr := m.storeVersionsErr.Get(); verErr != "" {
+				ui.Text(friendlyError(msg, verErr)).Style(s.FontSize(12), s.TextColor(s.Hex("#EF4444")))
+				return
+			}
+			versions := m.storeVersions.Get()
+			if len(versions) == 0 {
+				return
+			}
+			ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(6), s.Align(s.Center)).Children(func() {
+				latestSel := func() bool { return m.storeSelectedVer.Get() == "" }
+				latestBtn := ui.ButtonBase().Key("store-ver-latest").Style(
+					s.Padding(3, 8),
+					s.Radius(6),
+					s.Cursor(s.CursorPointer),
+					s.BorderWidth(1),
+					s.Dynamic(func() s.Attr {
+						if latestSel() {
+							return s.Of(s.Background(s.Palette.Selection), s.BorderColor(accentInkColor.Alpha(0.55)))
+						}
+						return s.Of(
+							s.Background(s.Palette.Background),
+							s.BorderColor(s.Palette.Border),
+							s.Hover(s.Background(s.Palette.SurfaceHover)),
+						)
+					}),
+					pressPoseAttr(0.96),
+				).Label(msg.StoreVersionLatest())
+				latestBtn.Children(func() { ui.Text(msg.StoreVersionLatest()).Style(s.FontSize(11)) })
+				latestBtn.OnClick(func() {
+					m.storeSelectedVer.Set("")
+				})
 
 				limit := len(versions)
 				if limit > 8 {
@@ -392,85 +443,88 @@ func (m *Model) storeDetailCard(c *ui.Context, msg locales.Messages, sw appstore
 				}
 				for _, vid := range versions[:limit] {
 					vid := vid
-					btn := ui.ButtonBase(c.Key("store-ver-"+vid)).Padding(3, 8).Radius(6).
-						Label(vid).Cursor(ui.CursorPointer).Transition(colorTransition)
-					if selVer == vid {
-						btn.Background(t.Selection).Border(1, accentInk(t).Alpha(0.55))
-					} else {
-						btn.Background(t.Background).Border(1, t.Border)
-						if btn.Hovered() {
-							btn.Background(t.SurfaceHover)
-						}
-					}
-					applyPressPose(btn, 0.96)
-					btn.Children(func() { monoText(c, vid).FontSize(11) })
-					if btn.Clicked() {
-						m.mu.Lock()
-						m.storeSelectedVer = vid
-						m.mu.Unlock()
-					}
+					sel := func() bool { return m.storeSelectedVer.Get() == vid }
+					btn := ui.ButtonBase().Key("store-ver-"+vid).Style(
+						s.Padding(3, 8),
+						s.Radius(6),
+						s.Cursor(s.CursorPointer),
+						s.BorderWidth(1),
+						s.Dynamic(func() s.Attr {
+							if sel() {
+								return s.Of(s.Background(s.Palette.Selection), s.BorderColor(accentInkColor.Alpha(0.55)))
+							}
+							return s.Of(
+								s.Background(s.Palette.Background),
+								s.BorderColor(s.Palette.Border),
+								s.Hover(s.Background(s.Palette.SurfaceHover)),
+							)
+						}),
+						pressPoseAttr(0.96),
+					).Label(vid)
+					btn.Children(func() { monoText(vid).Style(s.FontSize(11)) })
+					btn.OnClick(func() {
+						m.storeSelectedVer.Set(vid)
+					})
 				}
 			})
-		}
+		})
 
-		if dlBusy {
-			smoothProgress(c, "store-download-progress", float64(dlPct)/100.0, msg.StoreDownloading(dlPct)).FillWidth()
-			ui.Text(c, msg.StoreDownloading(dlPct)).FontSize(12).TextColor(accentInk(t))
-		}
-		if dlErr != "" {
-			ui.Text(c.Key("store-dl-err"), friendlyError(msg, dlErr)).FontSize(12).TextColor(ui.Hex("#EF4444")).
-				Transition(feedbackBannerTransition)
-		}
-		if dlMsg != "" {
-			ui.Row(c.Key("store-dl-done")).FillWidth().Gap(10).AlignItems(ui.Center).Transition(feedbackBannerTransition).Children(func() {
-				ui.Text(c, dlMsg).FontSize(12).TextColor(ui.Hex("#10B981")).Grow(1)
-				if dlPath != "" {
-					if uiBtn(c, "store-open-workbench", msg.StoreInspectBtn()).Clicked() {
-						m.OpenPaths([]string{dlPath})
-					}
-				}
+		ui.Show(m.storeDownloadBusy, func() {
+			smoothProgress("store-download-progress",
+				func() float64 { return float64(m.storeDownloadPct.Get()) / 100.0 },
+				func() string { return msg.StoreDownloading(m.storeDownloadPct.Get()) },
+			).Style(s.Width(s.Fill))
+			ui.Text(func() string { return msg.StoreDownloading(m.storeDownloadPct.Get()) }).Style(s.FontSize(12), s.TextColor(accentInkColor))
+		})
+		ui.Show(func() bool { return m.storeDownloadErr.Get() != "" }, func() {
+			ui.Text(func() string { return friendlyError(msg, m.storeDownloadErr.Get()) }).Key("store-dl-err").Style(s.FontSize(12), s.TextColor(s.Hex("#EF4444")), feedbackBannerAttr)
+		})
+		ui.Show(func() bool { return m.storeDownloadMsg.Get() != "" }, func() {
+			ui.Row().Key("store-dl-done").Style(s.Width(s.Fill), s.Gap(10), s.Align(s.Center), feedbackBannerAttr).Children(func() {
+				ui.Text(m.storeDownloadMsg).Style(s.FontSize(12), s.TextColor(s.Hex("#10B981")), s.Grow(1))
+				ui.Show(func() bool { return m.storeDownloadedIPA.Get() != "" }, func() {
+					uiBtn("store-open-workbench", msg.StoreInspectBtn()).OnClick(func() {
+						if p := m.storeDownloadedIPA.Peek(); p != "" {
+							m.OpenPaths([]string{p})
+						}
+					})
+				})
 			})
-		}
+		})
 
 		if desc := strings.TrimSpace(sw.Description); desc != "" {
 			if len([]rune(desc)) > 240 {
 				desc = string([]rune(desc)[:240]) + "…"
 			}
-			ui.Divider(c)
-			ui.Text(c, desc).FontSize(12).TextColor(t.TextMuted)
+			ui.Divider()
+			ui.Text(desc).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 		}
 	})
 }
 
 func (m *Model) searchAppStore(country string) {
-	m.mu.Lock()
-	if m.storeSearching {
-		m.mu.Unlock()
+	if m.storeSearching.Peek() {
 		return
 	}
-	term := strings.TrimSpace(m.storeQuery)
-	m.storeSearching = true
-	m.storeSearchErr = ""
-	m.storeResults = nil
-	m.storeSelected = 0
-	m.storeNarrowDetail = false
-	m.storeVersions = nil
-	m.storeSelectedVer = ""
-	m.mu.Unlock()
+	term := strings.TrimSpace(m.storeQuery.Peek())
+	m.storeSearching.Set(true)
+	m.storeSearchErr.Set("")
+	m.storeResults.Set(nil)
+	m.storeSelected.Set(0)
+	m.storeNarrowDetail.Set(false)
+	m.storeVersions.Set(nil)
+	m.storeSelectedVer.Set("")
 
 	go func() {
 		res, err := m.services.Accounts.StoreClient().SearchApps(context.Background(), term, country, "software", 20)
-		m.mu.Lock()
-		m.storeSearching = false
-		if err != nil {
-			m.storeSearchErr = err.Error()
-		} else {
-			m.storeResults = res
-		}
-		m.mu.Unlock()
-		if m.win != nil {
-			mygo.RunOnMain(func() { m.win.Invalidate() })
-		}
+		m.onUI(func() {
+			m.storeSearching.Set(false)
+			if err != nil {
+				m.storeSearchErr.Set(err.Error())
+			} else {
+				m.storeResults.Set(res)
+			}
+		})
 	}()
 }
 
@@ -479,31 +533,25 @@ func (m *Model) fetchStoreVersions(sw appstore.Software) {
 	if !ok {
 		return
 	}
-	m.mu.Lock()
-	if m.storeVersionsBusy {
-		m.mu.Unlock()
+	if m.storeVersionsBusy.Peek() {
 		return
 	}
-	m.storeVersionsBusy = true
-	m.storeVersionsErr = ""
-	m.mu.Unlock()
+	m.storeVersionsBusy.Set(true)
+	m.storeVersionsErr.Set("")
 
 	go func() {
 		vers, cookies, err := m.services.Accounts.StoreClient().ListVersions(context.Background(), acc, sw)
 		if len(cookies) > 0 {
 			m.services.Accounts.UpdateStoreCookies(acc.Email, cookies)
 		}
-		m.mu.Lock()
-		m.storeVersionsBusy = false
-		if err != nil {
-			m.storeVersionsErr = err.Error()
-		} else {
-			m.storeVersions = vers
-		}
-		m.mu.Unlock()
-		if m.win != nil {
-			mygo.RunOnMain(func() { m.win.Invalidate() })
-		}
+		m.onUI(func() {
+			m.storeVersionsBusy.Set(false)
+			if err != nil {
+				m.storeVersionsErr.Set(err.Error())
+			} else {
+				m.storeVersions.Set(vers)
+			}
+		})
 	}()
 }
 
@@ -512,29 +560,23 @@ func (m *Model) downloadStoreIPA(sw appstore.Software, versionID string, install
 	if !ok {
 		return
 	}
-	m.mu.Lock()
-	if m.storeDownloadBusy {
-		m.mu.Unlock()
+	if m.storeDownloadBusy.Peek() {
 		return
 	}
-	var devCopy = m.devices
-	m.storeDownloadBusy = true
-	m.storeDownloadPct = 5
-	m.storeDownloadErr = ""
-	m.storeDownloadMsg = ""
-	m.storeDownloadedIPA = ""
-	m.mu.Unlock()
+	devCopy := append([]device.Device(nil), m.devices.Peek()...)
+	m.storeDownloadBusy.Set(true)
+	m.storeDownloadPct.Set(5)
+	m.storeDownloadErr.Set("")
+	m.storeDownloadMsg.Set("")
+	m.storeDownloadedIPA.Set("")
 
 	go func() {
 		ctx := context.Background()
 		client := m.services.Accounts.StoreClient()
 		report := func(pct int) {
-			m.mu.Lock()
-			m.storeDownloadPct = pct
-			m.mu.Unlock()
-			if m.win != nil {
-				mygo.RunOnMain(func() { m.win.Invalidate() })
-			}
+			m.onUI(func() {
+				m.storeDownloadPct.Set(pct)
+			})
 		}
 
 		if sw.Price <= 0 {
@@ -597,32 +639,29 @@ func (m *Model) downloadStoreIPA(sw appstore.Software, versionID string, install
 				m.finishStoreDownload(dest, "", err)
 				return
 			}
-			m.detectDevices()
-			m.finishStoreDownload(dest, m.msg(nil).StoreInstallDone(sw.BundleID), nil)
+			m.onUI(func() { m.detectDevices() })
+			m.finishStoreDownload(dest, m.msgPeek().StoreInstallDone(sw.BundleID), nil)
 			return
 		}
 
-		m.finishStoreDownload(dest, m.msg(nil).StoreDownloadDone(dest), nil)
+		m.finishStoreDownload(dest, m.msgPeek().StoreDownloadDone(dest), nil)
 	}()
 }
 
 func (m *Model) finishStoreDownload(ipaPath, doneMsg string, err error) {
-	m.mu.Lock()
-	m.storeDownloadBusy = false
-	m.storeDownloadedIPA = ipaPath
-	if err != nil {
-		m.storeDownloadErr = err.Error()
-	} else {
-		m.storeDownloadPct = 100
-		m.storeDownloadMsg = doneMsg
-	}
-	m.mu.Unlock()
 	if err != nil {
 		m.addLog("store download/install failed: " + err.Error())
 	} else {
 		m.addLog("store download/install succeeded: " + ipaPath)
 	}
-	if m.win != nil {
-		mygo.RunOnMain(func() { m.win.Invalidate() })
-	}
+	m.onUI(func() {
+		m.storeDownloadBusy.Set(false)
+		m.storeDownloadedIPA.Set(ipaPath)
+		if err != nil {
+			m.storeDownloadErr.Set(err.Error())
+		} else {
+			m.storeDownloadPct.Set(100)
+			m.storeDownloadMsg.Set(doneMsg)
+		}
+	})
 }

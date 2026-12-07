@@ -8,8 +8,8 @@ import (
 	"github.com/egoist/mygo/i18n"
 	"github.com/egoist/mygo/ui"
 
-	"koiside/pkg/ipa"
 	"koiside/locales"
+	"koiside/pkg/ipa"
 )
 
 const (
@@ -24,14 +24,11 @@ const (
 // effectiveLocale resolves the active BCP 47 tag for rendering.
 // Explicit Model choice overrides context/app locale so both live windows and
 // headless ui.Tester switches update immediately.
-func (m *Model) effectiveLocale(c *ui.Context) string {
-	m.mu.Lock()
-	lang := m.language
-	m.mu.Unlock()
-	if lang != "" {
+func (m *Model) effectiveLocale() string {
+	if lang := m.language.Get(); lang != "" {
 		return lang
 	}
-	if c != nil {
+	if c := ui.Current(); c != nil {
 		if l := c.Locale(); l != "" {
 			return l
 		}
@@ -42,8 +39,22 @@ func (m *Model) effectiveLocale(c *ui.Context) string {
 	return langZhHans
 }
 
-func (m *Model) msg(c *ui.Context) locales.Messages {
-	return locales.In(m.effectiveLocale(c))
+func (m *Model) effectiveLocalePeek() string {
+	if lang := m.language.Peek(); lang != "" {
+		return lang
+	}
+	if l := i18n.Locale(); l != "" {
+		return l
+	}
+	return langZhHans
+}
+
+func (m *Model) msg() locales.Messages {
+	return locales.In(m.effectiveLocale())
+}
+
+func (m *Model) msgPeek() locales.Messages {
+	return locales.In(m.effectiveLocalePeek())
 }
 
 func progressStageLabel(msg locales.Messages, stage string) string {
@@ -84,9 +95,10 @@ func (m *Model) SetLanguage(tag string) {
 			norm = tag
 		}
 	}
-	m.mu.Lock()
-	m.language = norm
-	m.mu.Unlock()
+	m.language.Set(norm)
+	if p := m.anisettePreset.Peek(); p != "" && p != anisettePresetJkcoxson && p != anisettePresetSideStore {
+		m.anisettePreset.Set(m.msgPeek().AccountAnisetteCustom())
+	}
 	if norm == "" {
 		m.addLog("language: follow system")
 	} else {
@@ -94,20 +106,15 @@ func (m *Model) SetLanguage(tag string) {
 	}
 	if m.win != nil {
 		go mygo.App.SetLocale(norm)
-		m.win.Invalidate()
 	}
 }
 
 func (m *Model) currentLanguage() string {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	return m.language
+	return m.language.Peek()
 }
 
 func (m *Model) appearanceMode() string {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	switch m.appearance {
+	switch m.appearance.Get() {
 	case "light", "浅色":
 		return "light"
 	case "dark", "深色":
@@ -118,9 +125,7 @@ func (m *Model) appearanceMode() string {
 }
 
 func (m *Model) setAppearance(mode string) {
-	m.mu.Lock()
-	m.appearance = mode
-	m.mu.Unlock()
+	m.appearance.Set(mode)
 	m.addLog("appearance: " + mode)
 	if m.win != nil {
 		src := mygo.ThemeSystem
@@ -131,7 +136,6 @@ func (m *Model) setAppearance(mode string) {
 			src = mygo.ThemeDark
 		}
 		mygo.Theme.SetSource(src)
-		m.win.Invalidate()
 	}
 }
 

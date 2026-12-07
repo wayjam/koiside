@@ -10,35 +10,24 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"koiside/locales"
 	"koiside/pkg/device"
 	"koiside/pkg/installer"
 	"koiside/pkg/signing"
-	"koiside/locales"
 )
 
 func (m *Model) hasConnectedDevice() bool {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	return len(m.devices) > 0 && m.deviceErr == ""
+	return len(m.devices.Get()) > 0 && m.deviceErr.Get() == ""
 }
 
-func (m *Model) sideloadedApps() []device.InstalledApp {
-	m.mu.Lock()
-	if !m.appsQueried {
-		m.mu.Unlock()
-		return nil
-	}
-	if m.deviceAppsGen != 0 && m.sideloadedCacheGen == m.deviceAppsGen {
-		out := m.cachedSideloaded
-		m.mu.Unlock()
-		return out
-	}
-	apps := m.deviceApps
-	side := m.sideStoreApp
-	lc := m.lcApp
-	gen := m.deviceAppsGen
+func (m *Model) hasConnectedDevicePeek() bool {
+	return len(m.devices.Peek()) > 0 && m.deviceErr.Peek() == ""
+}
+
+func computeSideloadedApps(apps []device.InstalledApp, side, lc *device.InstalledApp) []device.InstalledApp {
 	var out []device.InstalledApp
 	for _, a := range apps {
 		isDev := strings.Contains(a.Signer, "Developer") || strings.Contains(a.Signer, "Development")
@@ -48,12 +37,21 @@ func (m *Model) sideloadedApps() []device.InstalledApp {
 			out = append(out, a)
 		}
 	}
-	if gen != 0 {
-		m.cachedSideloaded = out
-		m.sideloadedCacheGen = gen
-	}
-	m.mu.Unlock()
 	return out
+}
+
+func (m *Model) sideloadedApps() []device.InstalledApp {
+	if !m.appsQueried.Get() {
+		return nil
+	}
+	return computeSideloadedApps(m.deviceApps.Get(), m.sideStoreApp.Get(), m.lcApp.Get())
+}
+
+func (m *Model) sideloadedAppsPeek() []device.InstalledApp {
+	if !m.appsQueried.Peek() {
+		return nil
+	}
+	return computeSideloadedApps(m.deviceApps.Peek(), m.sideStoreApp.Peek(), m.lcApp.Peek())
 }
 
 func (m *Model) managedRecordsMap() map[string]installer.Record {
@@ -82,17 +80,10 @@ func (m *Model) managedRecordsMap() map[string]installer.Record {
 
 func (m *Model) findInstalledConflict(bundleID string) (device.InstalledApp, bool) {
 	id := strings.TrimSpace(bundleID)
-	if id == "" {
+	if id == "" || !m.appsQueried.Get() {
 		return device.InstalledApp{}, false
 	}
-	m.mu.Lock()
-	queried := m.appsQueried
-	apps := append([]device.InstalledApp(nil), m.deviceApps...)
-	m.mu.Unlock()
-	if !queried {
-		return device.InstalledApp{}, false
-	}
-	for _, a := range apps {
+	for _, a := range m.deviceApps.Get() {
 		if a.BundleID == id {
 			return a, true
 		}
@@ -102,15 +93,13 @@ func (m *Model) findInstalledConflict(bundleID string) (device.InstalledApp, boo
 	}
 	return device.InstalledApp{}, false
 }
+
 func (m *Model) findInstalledLCApp(bundleID string) (device.LiveContainerApp, bool) {
 	id := strings.TrimSpace(bundleID)
 	if id == "" {
 		return device.LiveContainerApp{}, false
 	}
-	m.mu.Lock()
-	lcApps := append([]device.LiveContainerApp(nil), m.lcApps...)
-	m.mu.Unlock()
-	for _, a := range lcApps {
+	for _, a := range m.lcApps.Get() {
 		if strings.EqualFold(a.BundleID, id) {
 			return a, true
 		}
@@ -145,7 +134,9 @@ func (m *Model) StartDeviceWatch(ctx context.Context) {
 					}
 					timer = time.AfterFunc(250*time.Millisecond, func() {
 						if ctx.Err() == nil {
-							m.detectDevices()
+							m.onUI(func() {
+								m.detectDevices()
+							})
 						}
 					})
 				}
@@ -161,24 +152,15 @@ func (m *Model) StartDeviceWatch(ctx context.Context) {
 }
 
 func (m *Model) detectDevices() {
-	m.mu.Lock()
-	if m.deviceProbing {
-		m.mu.Unlock()
+	if m.deviceProbing.Peek() {
 		return
 	}
-	m.deviceProbing = true
-	m.mu.Unlock()
-
+	m.deviceProbing.Set(true)
 	m.addLog("device probe started")
-	if m.win != nil {
-		mygo.RunOnMain(func() { m.win.Invalidate() })
-	}
 	go func() {
 		snap, err := device.ProbeFirst(nil)
-		mygo.RunOnMain(func() {
-			m.mu.Lock()
-			m.deviceProbing = false
-			m.mu.Unlock()
+		m.onUI(func() {
+			m.deviceProbing.Set(false)
 			m.SetSnapshot(snap, err)
 		})
 	}()
@@ -186,103 +168,108 @@ func (m *Model) detectDevices() {
 
 // SetSnapshot updates the UI state from a read-only device.ProbeFirst result.
 func (m *Model) SetSnapshot(snap device.Snapshot, err error) {
-	m.mu.Lock()
 	if err != nil {
-		m.devices = nil
-		m.deviceErr = err.Error()
-		m.deviceInfo = device.Info{}
-		m.deviceApps = nil
-		m.appsQueried = false
-		m.sideStoreApp = nil
-		m.sideStoreEmbedded = false
-		m.vpnApp = nil
-		m.lcApp = nil
-		m.lcApps = nil
-		m.latestSideStoreLog = nil
-		m.sideStoreDocs = nil
-		m.sideStoreTree = nil
-		m.docsBundleID = ""
-		m.usbVerified = false
-		m.devModeKnown = false
-		m.devModeEnabled = false
-		m.sessionErr = nil
+		m.devices.Set(nil)
+		m.deviceErr.Set(err.Error())
+		m.deviceInfo.Set(device.Info{})
+		m.deviceApps.Set(nil)
+		m.appsQueried.Set(false)
+		m.sideStoreApp.Set(nil)
+		m.sideStoreEmbedded.Set(false)
+		m.vpnApp.Set(nil)
+		m.lcApp.Set(nil)
+		m.lcApps.Set(nil)
+		m.latestSideStoreLog.Set(nil)
+		m.sideStoreDocs.Set(nil)
+		m.sideStoreTree.Set(nil)
+		m.docsBundleID.Set("")
+		m.usbVerified.Set(false)
+		m.devModeKnown.Set(false)
+		m.devModeEnabled.Set(false)
+		m.sessionErr.Set(nil)
+		m.mu.Lock()
 		m.transferrer = nil
+		m.mu.Unlock()
 	} else if snap.Device.ID == 0 && snap.Device.UDID == "" {
-		m.devices = nil
-		m.deviceErr = ""
-		m.deviceInfo = device.Info{}
-		m.deviceApps = nil
-		m.appsQueried = false
-		m.sideStoreApp = nil
-		m.sideStoreEmbedded = false
-		m.vpnApp = nil
-		m.lcApp = nil
-		m.lcApps = nil
-		m.latestSideStoreLog = nil
-		m.sideStoreDocs = nil
-		m.sideStoreTree = nil
-		m.docsBundleID = ""
-		m.usbVerified = false
-		m.devModeKnown = false
-		m.devModeEnabled = false
-		m.sessionErr = nil
+		m.devices.Set(nil)
+		m.deviceErr.Set("")
+		m.deviceInfo.Set(device.Info{})
+		m.deviceApps.Set(nil)
+		m.appsQueried.Set(false)
+		m.sideStoreApp.Set(nil)
+		m.sideStoreEmbedded.Set(false)
+		m.vpnApp.Set(nil)
+		m.lcApp.Set(nil)
+		m.lcApps.Set(nil)
+		m.latestSideStoreLog.Set(nil)
+		m.sideStoreDocs.Set(nil)
+		m.sideStoreTree.Set(nil)
+		m.docsBundleID.Set("")
+		m.usbVerified.Set(false)
+		m.devModeKnown.Set(false)
+		m.devModeEnabled.Set(false)
+		m.sessionErr.Set(nil)
+		m.mu.Lock()
 		m.transferrer = nil
+		m.mu.Unlock()
 	} else {
-		m.devices = []device.Device{snap.Device}
-		m.deviceErr = ""
-		m.deviceInfo = snap.Info
-		m.deviceApps = append([]device.InstalledApp(nil), snap.Apps...)
-		m.appsQueried = snap.SessionErr == nil && len(snap.Apps) > 0
-		m.sideStoreApp = snap.SideStore
-		m.sideStoreEmbedded = snap.SideStoreEmbedded
-		if !m.sideStoreEmbedded && snap.SideStore == nil && snap.LiveContainer != nil {
+		m.devices.Set([]device.Device{snap.Device})
+		m.deviceErr.Set("")
+		m.deviceInfo.Set(snap.Info)
+		m.deviceApps.Set(append([]device.InstalledApp(nil), snap.Apps...))
+		m.appsQueried.Set(snap.SessionErr == nil && len(snap.Apps) > 0)
+		m.sideStoreApp.Set(snap.SideStore)
+		embedded := snap.SideStoreEmbedded
+		if !embedded && snap.SideStore == nil && snap.LiveContainer != nil {
 			if snap.LatestSideStoreLog != nil {
-				m.sideStoreEmbedded = true
+				embedded = true
 			} else {
 				for _, node := range snap.SideStoreTree {
 					if node.IsDir && strings.EqualFold(node.Name, "SideStore") {
-						m.sideStoreEmbedded = true
+						embedded = true
 						break
 					}
 				}
 			}
 		}
-		m.vpnApp = snap.LocalDevVPN
-		m.lcApp = snap.LiveContainer
-		m.lcApps = append([]device.LiveContainerApp(nil), snap.LiveContainerApps...)
-		m.latestSideStoreLog = snap.LatestSideStoreLog
-		m.sideStoreDocs = append([]string(nil), snap.SideStoreDocs...)
-		m.sideStoreTree = append([]device.DocEntry(nil), snap.SideStoreTree...)
-		m.docsBundleID = snap.DocsBundleID
-		if m.docsBundleID == "" {
+		m.sideStoreEmbedded.Set(embedded)
+		m.vpnApp.Set(snap.LocalDevVPN)
+		m.lcApp.Set(snap.LiveContainer)
+		m.lcApps.Set(append([]device.LiveContainerApp(nil), snap.LiveContainerApps...))
+		m.latestSideStoreLog.Set(snap.LatestSideStoreLog)
+		m.sideStoreDocs.Set(append([]string(nil), snap.SideStoreDocs...))
+		m.sideStoreTree.Set(append([]device.DocEntry(nil), snap.SideStoreTree...))
+		bundleID := snap.DocsBundleID
+		if bundleID == "" {
 			if snap.SideStore != nil {
-				m.docsBundleID = snap.SideStore.BundleID
+				bundleID = snap.SideStore.BundleID
 			} else if snap.LiveContainer != nil {
-				m.docsBundleID = snap.LiveContainer.BundleID
+				bundleID = snap.LiveContainer.BundleID
 			}
 		}
-		m.usbVerified = snap.USBVerified
-		m.devModeKnown = snap.DeveloperModeKnown
-		m.devModeEnabled = snap.DeveloperModeEnabled
-		m.sessionErr = snap.SessionErr
+		m.docsBundleID.Set(bundleID)
+		m.usbVerified.Set(snap.USBVerified)
+		m.devModeKnown.Set(snap.DeveloperModeKnown)
+		m.devModeEnabled.Set(snap.DeveloperModeEnabled)
+		m.sessionErr.Set(snap.SessionErr)
+		var tr Transferrer
 		if snap.USBVerified && snap.SideStore != nil {
-			m.transferrer = device.USBTransfer{
+			tr = device.USBTransfer{
 				DeviceID: snap.Device.ID,
 				UDID:     snap.Device.UDID,
 				BundleID: snap.SideStore.BundleID,
 			}
 		} else if snap.USBVerified && snap.LiveContainer != nil {
-			m.transferrer = device.USBTransfer{
+			tr = device.USBTransfer{
 				DeviceID: snap.Device.ID,
 				UDID:     snap.Device.UDID,
 				BundleID: snap.LiveContainer.BundleID,
 			}
-		} else {
-			m.transferrer = nil
 		}
+		m.mu.Lock()
+		m.transferrer = tr
+		m.mu.Unlock()
 	}
-	m.deviceAppsGen++
-	m.mu.Unlock()
 
 	if err != nil {
 		m.addLog("device probe error")
@@ -291,39 +278,32 @@ func (m *Model) SetSnapshot(snap device.Snapshot, err error) {
 	} else {
 		m.addLog("device snapshot updated")
 	}
-	if m.win != nil {
-		m.win.Invalidate()
-	}
 }
 
 func (m *Model) deviceStatusText(msg locales.Messages) string {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	switch {
-	case m.deviceErr != "":
+	if m.deviceErr.Get() != "" {
 		return msg.DeviceQueryFailed()
-	case len(m.devices) == 0:
-		return msg.DeviceDisconnected()
-	default:
-		for _, item := range m.devices {
-			if item.ConnectionType == "USB" {
-				return msg.DeviceConnectedUSB()
-			}
-		}
-		return msg.DeviceConnectedUnknown()
 	}
+	devs := m.devices.Get()
+	if len(devs) == 0 {
+		return msg.DeviceDisconnected()
+	}
+	for _, item := range devs {
+		if item.ConnectionType == "USB" {
+			return msg.DeviceConnectedUSB()
+		}
+	}
+	return msg.DeviceConnectedUnknown()
 }
 
 func (m *Model) sideStoreSummaryText(msg locales.Messages) string {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if !m.appsQueried {
+	if !m.appsQueried.Get() {
 		return msg.DeviceSideStoreSummary()
 	}
-	if m.sideStoreApp != nil {
+	if m.sideStoreApp.Get() != nil {
 		return msg.DeviceSideStoreDetected()
 	}
-	if m.sideStoreEmbedded {
+	if m.sideStoreEmbedded.Get() {
 		return msg.DeviceSideStoreEmbedded()
 	}
 	return msg.DeviceSideStoreNotDetected()
@@ -331,20 +311,13 @@ func (m *Model) sideStoreSummaryText(msg locales.Messages) string {
 
 // SetDevices replaces the discovered device state. Missing fields stay unknown.
 func (m *Model) SetDevices(devices []device.Device, err error) {
-	m.mu.Lock()
-	m.devices = append([]device.Device(nil), devices...)
-	m.deviceErr = ""
+	m.devices.Set(append([]device.Device(nil), devices...))
 	if err != nil {
-		m.deviceErr = err.Error()
-	}
-	m.mu.Unlock()
-	if err != nil {
+		m.deviceErr.Set(err.Error())
 		m.addLog("device query error")
 	} else {
+		m.deviceErr.Set("")
 		m.addLog("device list updated")
-	}
-	if m.win != nil {
-		m.win.Invalidate()
 	}
 }
 
@@ -355,35 +328,25 @@ type Transferrer interface {
 
 // SetTransfer records a verified handoff. An error stays a transfer failure.
 func (m *Model) SetTransfer(source string, transfer device.Transfer, err error) {
-	m.mu.Lock()
-	m.transferring = false
+	m.transferring.Set(false)
 	if err != nil {
-		m.transferState = "failed"
-		m.transferErr = err.Error()
-		m.transfer = "交接失败"
-	} else {
-		m.transferState = "done"
-		m.transferErr = ""
-		m.transfer = "文件已传送，尚未安装"
-	}
-	m.mu.Unlock()
-	if err != nil {
+		m.transferState.Set("failed")
+		m.transferErr.Set(err.Error())
+		m.transfer.Set("交接失败")
 		m.addLog("transfer failed: " + filepath.Base(source))
 	} else {
+		m.transferState.Set("done")
+		m.transferErr.Set("")
+		m.transfer.Set("文件已传送，尚未安装")
 		m.addLog("transfer verified: " + filepath.Base(transfer.Path))
-	}
-	if m.win != nil {
-		m.win.Invalidate()
 	}
 }
 
 func (m *Model) transferStatusText(msg locales.Messages) string {
-	m.mu.Lock()
-	state := m.transferState
-	legacy := m.transfer
-	inProgress := m.transferring
-	errDetail := m.transferErr
-	m.mu.Unlock()
+	state := m.transferState.Get()
+	legacy := m.transfer.Get()
+	inProgress := m.transferring.Get()
+	errDetail := m.transferErr.Get()
 	if inProgress {
 		return msg.TransferInProgress()
 	}
@@ -409,19 +372,18 @@ func (m *Model) transferStatusText(msg locales.Messages) string {
 }
 
 func (m *Model) handoffSelected() {
-	m.mu.Lock()
-	busy := m.transferring
-	tr := m.transferrer
-	m.mu.Unlock()
-	if busy {
+	if m.transferring.Peek() {
 		return
 	}
-	file, ok := m.selectedArchive()
+	m.mu.Lock()
+	tr := m.transferrer
+	m.mu.Unlock()
+	file, ok := m.selectedArchivePeek()
 	if !ok || file.err != "" || tr == nil {
 		m.SetTransfer("", device.Transfer{}, device.ErrUnavailable)
 		return
 	}
-	targetPath := m.effectiveArchivePath(file)
+	targetPath := m.effectiveArchivePathPeek(file)
 	if m.win == nil {
 		if prepared, prepErr := m.ensurePreparedArchivePath(file); prepErr == nil && prepared != "" {
 			targetPath = prepared
@@ -430,15 +392,16 @@ func (m *Model) handoffSelected() {
 		m.SetTransfer(targetPath, result, err)
 		return
 	}
-	m.mu.Lock()
-	m.transferring = true
-	m.transferErr = ""
-	m.mu.Unlock()
-	m.win.Invalidate()
+	exp := m.exportedPath.Peek()
+	editMode := m.prepareMode.Peek() == "edit"
+	change := m.currentChangePeek()
+
+	m.transferring.Set(true)
+	m.transferErr.Set("")
 	go func() {
-		prepared, prepErr := m.ensurePreparedArchivePath(file)
+		prepared, prepErr := prepareArchiveSync(file, exp, editMode, change)
 		if prepErr != nil {
-			mygo.RunOnMain(func() {
+			m.onUI(func() {
 				m.SetTransfer(targetPath, device.Transfer{}, prepErr)
 			})
 			return
@@ -447,7 +410,11 @@ func (m *Model) handoffSelected() {
 			targetPath = prepared
 		}
 		result, err := tr.PutIPA(targetPath)
-		mygo.RunOnMain(func() {
+		m.onUI(func() {
+			if prepared != "" && prepared != file.path && prepared != exp {
+				m.exportedPath.Set(prepared)
+				m.exportMsg.Set(m.msgPeek().DiffExportSuccess(prepared))
+			}
 			m.SetTransfer(targetPath, result, err)
 		})
 	}()
@@ -460,11 +427,9 @@ func (m *Model) filteredDeviceApps() []device.InstalledApp {
 }
 
 func (m *Model) filterDeviceAppsWith(sideloaded []device.InstalledApp, managedMap map[string]installer.Record) []device.InstalledApp {
-	m.mu.Lock()
-	all := m.deviceApps
-	filter := m.appFilter
-	q := strings.ToLower(strings.TrimSpace(m.appQuery))
-	m.mu.Unlock()
+	all := m.deviceApps.Get()
+	filter := m.appFilter.Get()
+	q := strings.ToLower(strings.TrimSpace(m.appQuery.Get()))
 
 	source := all
 	switch filter {
@@ -494,45 +459,52 @@ func (m *Model) filterDeviceAppsWith(sideloaded []device.InstalledApp, managedMa
 	return out
 }
 
-func (m *Model) docTreeView(c *ui.Context, msg locales.Messages, entries []device.DocEntry, depth int) {
-	t := c.Theme()
+func (m *Model) docTreeView(msg locales.Messages, entries []device.DocEntry, depth int) {
 	for _, entry := range entries {
 		entry := entry
 		indent := float32(18 + depth*18)
 		if entry.IsDir {
-			open := m.docTreeOpen[entry.Path]
-			row := ui.ButtonBase(c.Key("doc-dir-"+entry.Path)).FillWidth().
-				Padding(8, 18, 8, indent).Background(t.Surface).
-				Label(entry.Name).Cursor(ui.CursorPointer).Transition(colorTransition)
-			if row.Hovered() {
-				row.Background(t.SurfaceHover)
-			}
-			applyPressPose(row, 0.992)
+			open := func() bool { return m.docTreeOpen.Has(entry.Path) }
+			row := ui.ButtonBase().Key("doc-dir-"+entry.Path).Style(
+				s.Width(s.Fill),
+				s.Padding(8, 18, 8, indent),
+				s.Background(s.Palette.Surface),
+				s.Hover(s.Background(s.Palette.SurfaceHover)),
+				s.Cursor(s.CursorPointer),
+				pressPoseAttr(0.992),
+			).Label(entry.Name)
 			row.Children(func() {
-				ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-					chevPose := ui.Pose{}
-					if open {
-						chevPose = ui.Pose{Rotate: 90}
-					}
-					ui.Icon(c.Key("doc-chev-"+entry.Path), phCaretRight).Width(13).Height(13).TextColor(t.TextMuted).AnimatePose(chevPose, ui.Snappy)
-					ui.Icon(c, phFolderFill).Width(15).Height(15).TextColor(accentInk(t))
-					ui.Text(c, entry.Name).Bold().FontSize(12).Grow(1)
-					ui.Text(c, msg.DeviceDocsItemsCount(len(entry.Children))).FontSize(11).TextColor(t.TextMuted)
+				ui.Row().Style(s.Width(s.Fill), s.Gap(8), s.Align(s.Center)).Children(func() {
+					ui.Icon(phCaretRight).Key("doc-chev-"+entry.Path).Style(
+						s.Width(13),
+						s.Height(13),
+						s.TextColor(s.Palette.TextMuted),
+						s.Rotate(func() float32 {
+							if open() {
+								return 90
+							}
+							return 0
+						}),
+						ui.Animate(&ui.Transition{Animation: ui.Snappy, Pose: true}),
+					)
+					ui.Icon(phFolderFill).Style(s.Width(15), s.Height(15), s.TextColor(accentInkColor))
+					ui.Text(entry.Name).Style(s.FontWeight(s.Bold), s.FontSize(12), s.Grow(1))
+					ui.Text(msg.DeviceDocsItemsCount(len(entry.Children))).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
 				})
 			})
-			if row.Clicked() {
-				m.docTreeOpen[entry.Path] = !open
-			}
-			ui.Column(c.Key("doc-branch-" + entry.Path)).FillWidth().Clip().Transition(heightTransition).Children(func() {
-				if open {
+			row.OnClick(func() {
+				m.docTreeOpen.Toggle(entry.Path)
+			})
+			ui.Column().Key("doc-branch-"+entry.Path).Style(s.Width(s.Fill), s.Overflow(s.Clip), ui.Animate(heightTransition)).Children(func() {
+				ui.Show(open, func() {
 					if len(entry.Children) == 0 {
-						ui.Row(c).FillWidth().Padding(6, 18, 6, indent+22).Children(func() {
-							ui.Text(c, msg.DeviceDocsEmpty()).FontSize(11).TextColor(t.TextMuted)
+						ui.Row().Style(s.Width(s.Fill), s.Padding(6, 18, 6, indent+22)).Children(func() {
+							ui.Text(msg.DeviceDocsEmpty()).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
 						})
 					} else {
-						m.docTreeView(c, msg, entry.Children, depth+1)
+						m.docTreeView(msg, entry.Children, depth+1)
 					}
-				}
+				})
 			})
 			continue
 		}
@@ -541,73 +513,64 @@ func (m *Model) docTreeView(c *ui.Context, msg locales.Messages, entries []devic
 		if strings.HasSuffix(strings.ToLower(entry.Name), ".ipa") {
 			icon = phFileArchive
 		}
-		ui.Row(c.Key("doc-file-"+entry.Path)).FillWidth().Padding(7, 18, 7, indent+18).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Icon(c, icon).Width(15).Height(15).TextColor(t.TextMuted)
-			monoText(c, entry.Name).FontSize(12).Grow(1)
-			monoText(c, formatBytes(entry.Size)).FontSize(11).TextColor(t.TextMuted)
-			if isDeletableDocFile(entry.Path, entry.Name) && m.docsBundleID != "" {
-				m.mu.Lock()
-				deleting := m.docDeleting == entry.Path
-				m.mu.Unlock()
-				noDev := !m.hasConnectedDevice()
-				delTip := ""
-				if noDev {
-					delTip = msg.ToolInstallNeedDevice()
+		ui.Row().Key("doc-file-"+entry.Path).Style(s.Width(s.Fill), s.Padding(7, 18, 7, indent+18), s.Gap(8), s.Align(s.Center)).Children(func() {
+			ui.Icon(icon).Style(s.Width(15), s.Height(15), s.TextColor(s.Palette.TextMuted))
+			monoText(entry.Name).Style(s.FontSize(12), s.Grow(1))
+			monoText(formatBytes(entry.Size)).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+			ui.Show(func() bool { return isDeletableDocFile(entry.Path, entry.Name) && m.docsBundleID.Get() != "" }, func() {
+				delDisabled := func() bool { return m.docDeleting.Get() == entry.Path || !m.hasConnectedDevice() }
+				delTip := func() string {
+					if !m.hasConnectedDevice() {
+						return msg.ToolInstallNeedDevice()
+					}
+					return ""
 				}
-				delBtn := uiBtnWithTip(c, "doc-del-"+entry.Path, msg.DeviceDocDeleteBtn(), deleting || noDev, delTip)
-				if delBtn.Clicked() {
+				uiBtnWithTip("doc-del-"+entry.Path, msg.DeviceDocDeleteBtn(), delDisabled, delTip).OnClick(func() {
 					m.deleteDeviceDoc(entry.Path, entry.Name)
-				}
-			}
+				})
+			})
 		})
 	}
 }
 
 func isDeletableDocFile(_, name string) bool {
 	low := strings.ToLower(name)
-	if strings.HasSuffix(low, ".ipa") || strings.HasSuffix(low, ".partial") {
-		return true
-	}
-	return false
+	return strings.HasSuffix(low, ".ipa") || strings.HasSuffix(low, ".partial")
 }
 
 func (m *Model) deleteDeviceDoc(remotePath, name string) {
-	m.mu.Lock()
-	if len(m.devices) == 0 || m.docsBundleID == "" || m.docDeleting != "" {
-		m.mu.Unlock()
+	devs := m.devices.Peek()
+	bundleID := m.docsBundleID.Peek()
+	if len(devs) == 0 || bundleID == "" || m.docDeleting.Peek() != "" {
 		return
 	}
-	dev := m.devices[0]
-	bundleID := m.docsBundleID
-	m.docDeleting = remotePath
-	m.docDeleteErr = ""
-	m.docDeleteMsg = ""
-	m.mu.Unlock()
+	dev := devs[0]
+	m.docDeleting.Set(remotePath)
+	m.docDeleteErr.Set("")
+	m.docDeleteMsg.Set("")
 	go func() {
 		err := device.RemoveDocPath(nil, dev.ID, dev.UDID, bundleID, remotePath)
-		curMsg := m.msg(nil)
-		m.mu.Lock()
-		m.docDeleting = ""
-		if err != nil {
-			m.docDeleteErr = err.Error()
-		} else {
-			m.docDeleteMsg = curMsg.DeviceDocDeleted(name)
-		}
-		m.mu.Unlock()
 		if err == nil {
 			m.addLog("deleted device doc: " + remotePath)
-			m.detectDevices()
-		} else if m.win != nil {
-			mygo.RunOnMain(func() { m.win.Invalidate() })
 		}
+		m.onUI(func() {
+			curMsg := m.msgPeek()
+			m.docDeleting.Set("")
+			if err != nil {
+				m.docDeleteErr.Set(err.Error())
+			} else {
+				m.docDeleteMsg.Set(curMsg.DeviceDocDeleted(name))
+				m.detectDevices()
+			}
+		})
 	}()
 }
+
 func (m *Model) transferIPAPathToDevice(targetPath string) {
 	m.mu.Lock()
-	busy := m.transferring
 	tr := m.transferrer
 	m.mu.Unlock()
-	if busy || tr == nil || targetPath == "" {
+	if m.transferring.Peek() || tr == nil || targetPath == "" {
 		return
 	}
 	if m.win == nil {
@@ -616,14 +579,11 @@ func (m *Model) transferIPAPathToDevice(targetPath string) {
 		m.detectDevices()
 		return
 	}
-	m.mu.Lock()
-	m.transferring = true
-	m.transferErr = ""
-	m.mu.Unlock()
-	m.win.Invalidate()
+	m.transferring.Set(true)
+	m.transferErr.Set("")
 	go func() {
 		result, err := tr.PutIPA(targetPath)
-		mygo.RunOnMain(func() {
+		m.onUI(func() {
 			m.SetTransfer(targetPath, result, err)
 			m.detectDevices()
 		})
@@ -635,7 +595,7 @@ func (m *Model) pickIPAToDevice() {
 		return
 	}
 	win := m.win
-	title := m.msg(nil).DeviceDocsImportIPABtn()
+	title := m.msgPeek().DeviceDocsImportIPABtn()
 	go func() {
 		paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{
 			Parent:   win,
@@ -651,117 +611,147 @@ func (m *Model) pickIPAToDevice() {
 	}()
 }
 
-func (m *Model) deviceView(c *ui.Context, msg locales.Messages) {
-	t := c.Theme()
-	ui.Column(c).FillWidth().Gap(4).Children(func() {
-		ui.Text(c, msg.DeviceTitle()).FontSize(26).Bold()
-		ui.Text(c, msg.DeviceSubtitle()).TextColor(t.TextMuted)
+func (m *Model) deviceView(msg locales.Messages) {
+	ui.Column().Style(s.Width(s.Fill), s.Gap(4)).Children(func() {
+		ui.Text(msg.DeviceTitle()).Style(s.FontSize(26), s.FontWeight(s.Bold))
+		ui.Text(msg.DeviceSubtitle()).Style(s.TextColor(s.Palette.TextMuted))
 	})
 
-	if !m.hasConnectedDevice() {
-		surfaceCard(c, "device-disconnected-card").Padding(26, 24).Gap(12).AlignItems(ui.Center).Children(func() {
-			ui.Image(c, phDeviceSlashDuotone).Width(56).Height(56).TextColor(t.TextMuted)
-			ui.Text(c, msg.DeviceDisconnectedTitle()).FontSize(18).Bold()
-			ui.Text(c.Key("device-page-status"), m.deviceStatusText(msg)).FontSize(13).TextColor(t.TextMuted)
-			ui.Text(c, msg.DeviceNoIPhoneHint()).FontSize(12).TextColor(t.TextMuted)
-			ui.Row(c).Gap(10).Children(func() {
-				if uiPrimaryBtn(c, "device-refresh", msg.DeviceRefresh()).Clicked() {
+	ui.Show(func() bool { return !m.hasConnectedDevice() }, func() {
+		surfaceCard("device-disconnected-card").Style(s.Padding(26, 24), s.Gap(12), s.Align(s.Center)).Children(func() {
+			ui.Image(phDeviceSlashDuotone).Style(s.Width(56), s.Height(56), s.TextColor(s.Palette.TextMuted))
+			ui.Text(msg.DeviceDisconnectedTitle()).Style(s.FontSize(18), s.FontWeight(s.Bold))
+			ui.Text(func() string { return m.deviceStatusText(msg) }).Key("device-page-status").Style(s.FontSize(13), s.TextColor(s.Palette.TextMuted))
+			ui.Text(msg.DeviceNoIPhoneHint()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+			ui.Row().Style(s.Gap(10)).Children(func() {
+				uiPrimaryBtn("device-refresh", msg.DeviceRefresh()).OnClick(func() {
 					m.detectDevices()
-				}
-				if uiBtn(c, "device-work-offline", msg.DeviceWorkOffline()).Clicked() {
+				})
+				uiBtn("device-work-offline", msg.DeviceWorkOffline()).OnClick(func() {
 					m.goTaskSection("文件", 1)
-				}
-				if uiBtn(c, "device-connect-help", msg.NeedHelp()).Clicked() {
+				})
+				uiBtn("device-connect-help", msg.NeedHelp()).OnClick(func() {
 					m.openHelp("connect")
-				}
+				})
 			})
 		})
-	} else {
-		dev := m.devices[0]
-		surfaceCard(c, "device-main-card").Padding(18, 20).Children(func() {
-			ui.Row(c).FillWidth().Gap(16).AlignItems(ui.Center).Children(func() {
-				ui.Image(c, phoneBadgeSVG).Width(32).Height(54)
-				ui.Column(c).Grow(1).Gap(4).Children(func() {
-					title := msg.DeviceCardTitle()
-					if m.deviceInfo.Name != "" {
-						title = m.deviceInfo.Name
+	}, func() {
+		surfaceCard("device-main-card").Style(s.Padding(18, 20)).Children(func() {
+			ui.Row().Style(s.Width(s.Fill), s.Gap(16), s.Align(s.Center)).Children(func() {
+				ui.Image(phoneBadgeSVG).Style(s.Width(32), s.Height(54))
+				ui.Column().Style(s.Grow(1), s.Gap(4)).Children(func() {
+					title := func() string {
+						if name := m.deviceInfo.Get().Name; name != "" {
+							return name
+						}
+						return msg.DeviceCardTitle()
 					}
-					ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-						ui.Text(c, title).Bold().FontSize(18)
-						ui.Row(c).Width(8).Height(8).Radius(4).Background(ui.Hex("#10B981"))
+					ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+						ui.Text(title).Style(s.FontWeight(s.Bold), s.FontSize(18))
+						ui.Row().Style(s.Width(8), s.Height(8), s.Radius(4), s.Background(s.Hex("#10B981")))
 					})
-					ui.Text(c.Key("device-page-status"), m.deviceStatusText(msg)).FontSize(14).TextColor(t.TextMuted)
-					monoText(c, msg.DeviceConnectionType(valueOrUnknown(msg, dev.ConnectionType))).FontSize(12).TextColor(t.TextMuted)
-					if m.deviceInfo.Type != "" || m.deviceInfo.Version != "" {
-						ver := valueOrUnknown(msg, m.deviceInfo.Version)
-						if m.deviceInfo.Build != "" {
-							ver += " (" + m.deviceInfo.Build + ")"
+					ui.Text(func() string { return m.deviceStatusText(msg) }).Key("device-page-status").Style(s.FontSize(14), s.TextColor(s.Palette.TextMuted))
+					monoText(func() string {
+						conn := ""
+						if devs := m.devices.Get(); len(devs) > 0 {
+							conn = devs[0].ConnectionType
 						}
-						monoText(c, msg.DeviceModelVersion(valueOrUnknown(msg, m.deviceInfo.Type), ver)).FontSize(12).TextColor(t.TextMuted)
-					}
-					devModeLabel := msg.DeviceDevModeUnknown()
-					devModeColor := t.TextMuted
-					if m.devModeKnown {
-						if m.devModeEnabled {
-							devModeLabel = msg.DeviceDevModeOn()
-							devModeColor = ui.Hex("#10B981")
-						} else {
-							devModeLabel = msg.DeviceDevModeOff()
-							devModeColor = ui.Hex("#F59E0B")
+						return msg.DeviceConnectionType(valueOrUnknown(msg, conn))
+					}).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+					ui.Show(func() bool {
+						info := m.deviceInfo.Get()
+						return info.Type != "" || info.Version != ""
+					}, func() {
+						monoText(func() string {
+							info := m.deviceInfo.Get()
+							ver := valueOrUnknown(msg, info.Version)
+							if info.Build != "" {
+								ver += " (" + info.Build + ")"
+							}
+							return msg.DeviceModelVersion(valueOrUnknown(msg, info.Type), ver)
+						}).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+					})
+					devModeLabel := func() string {
+						if !m.devModeKnown.Get() {
+							return msg.DeviceDevModeUnknown()
 						}
-					}
-					ui.Text(c.Key("device-devmode-status"), devModeLabel).FontSize(12).Bold().TextColor(devModeColor)
-					if m.devModeErr != "" {
-						ui.Text(c, msg.DeviceDevModeFailed(friendlyError(msg, m.devModeErr))).FontSize(11).TextColor(ui.Hex("#EF4444"))
-					} else if m.devModeMsg != "" {
-						ui.Text(c, m.devModeMsg).FontSize(11).TextColor(accentInk(t))
-					}
-					if m.sessionErr != nil {
-						hint := m.sessionErr.Error()
-						if errors.Is(m.sessionErr, device.ErrLocked) {
-							hint = msg.DeviceSessionLocked()
-						} else if errors.Is(m.sessionErr, device.ErrUntrusted) {
-							hint = msg.DeviceSessionUntrusted()
+						if m.devModeEnabled.Get() {
+							return msg.DeviceDevModeOn()
 						}
-						ui.Text(c, friendlyError(msg, hint)).FontSize(12).TextColor(ui.Hex("#F59E0B"))
+						return msg.DeviceDevModeOff()
 					}
+					devModeColor := func() s.Color {
+						if !m.devModeKnown.Get() {
+							return s.Palette.TextMuted
+						}
+						if m.devModeEnabled.Get() {
+							return s.Hex("#10B981")
+						}
+						return s.Hex("#F59E0B")
+					}
+					ui.Text(devModeLabel).Key("device-devmode-status").Style(s.FontSize(12), s.FontWeight(s.Bold), s.TextColor(devModeColor))
+					ui.Show(func() bool { return m.devModeErr.Get() != "" }, func() {
+						ui.Text(func() string { return msg.DeviceDevModeFailed(friendlyError(msg, m.devModeErr.Get())) }).Style(s.FontSize(11), s.TextColor(s.Hex("#EF4444")))
+					}, func() {
+						ui.Show(func() bool { return m.devModeMsg.Get() != "" }, func() {
+							ui.Text(m.devModeMsg).Style(s.FontSize(11), s.TextColor(accentInkColor))
+						})
+					})
+					ui.Show(func() bool { return m.sessionErr.Get() != nil }, func() {
+						ui.Text(func() string {
+							sErr := m.sessionErr.Get()
+							if sErr == nil {
+								return ""
+							}
+							hint := sErr.Error()
+							if errors.Is(sErr, device.ErrLocked) {
+								hint = msg.DeviceSessionLocked()
+							} else if errors.Is(sErr, device.ErrUntrusted) {
+								hint = msg.DeviceSessionUntrusted()
+							}
+							return friendlyError(msg, hint)
+						}).Style(s.FontSize(12), s.TextColor(s.Hex("#F59E0B")))
+					})
 				})
-				ui.Column(c).Gap(6).AlignItems(ui.End).Children(func() {
-					if uiBtn(c, "device-refresh", msg.DeviceRefresh()).Clicked() {
+				ui.Column().Style(s.Gap(6), s.Align(s.End)).Children(func() {
+					uiBtn("device-refresh", msg.DeviceRefresh()).OnClick(func() {
 						m.detectDevices()
-					}
-					if !m.devModeKnown || !m.devModeEnabled {
-						if uiBtn(c, "device-enable-devmode", msg.DeviceDevModeEnableBtn()).Clicked() {
+					})
+					ui.Show(func() bool { return !m.devModeKnown.Get() || !m.devModeEnabled.Get() }, func() {
+						uiBtn("device-enable-devmode", msg.DeviceDevModeEnableBtn()).OnClick(func() {
 							m.triggerDeveloperMode()
-						}
-					}
+						})
+					})
 				})
 			})
 		})
-	}
+	})
 
-	ui.Row(c.Key("device-tabs-row")).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-		ui.Segmented(c.Key("device-sub-tab"), &m.deviceTab,
+	ui.Row().Key("device-tabs-row").Style(s.Width(s.Fill), s.Gap(8), s.Align(s.Center)).Children(func() {
+		ui.Segmented(m.deviceTab,
 			msg.DeviceTabEnvironment(),
 			msg.DeviceTabApps(),
 			msg.DeviceTabDocs(),
-		).Cursor(ui.CursorPointer).Label(msg.DeviceTitle())
+		).Key("device-sub-tab").
+			Style(s.Cursor(s.CursorPointer)).Label(msg.DeviceTitle())
 	})
 
-	switch m.deviceTab {
-	case 1:
-		m.renderDeviceApps(c, msg)
-	case 2:
-		m.renderDeviceDocs(c, msg)
-	default:
-		m.renderDeviceEnvironment(c, msg)
-	}
+	ui.DynamicOn(m.deviceTab.Get, func(tab int) {
+		switch tab {
+		case 1:
+			m.renderDeviceApps(msg)
+		case 2:
+			m.renderDeviceDocs(msg)
+		default:
+			m.renderDeviceEnvironment(msg)
+		}
+	})
 }
 
-func (m *Model) renderDeviceEnvironment(c *ui.Context, msg locales.Messages) {
-	t := c.Theme()
+func (m *Model) renderDeviceEnvironment(msg locales.Messages) {
+	c := ui.Current()
 	toolStatusText := func(app *device.InstalledApp) string {
-		if !m.appsQueried {
+		if !m.appsQueried.Get() {
 			return msg.DeviceSideStoreStatusUnknown()
 		}
 		if app != nil {
@@ -770,189 +760,209 @@ func (m *Model) renderDeviceEnvironment(c *ui.Context, msg locales.Messages) {
 		return msg.DeviceToolNotDetected()
 	}
 
-	winW, _ := c.Size()
-	stackToolRow := winW > 0 && winW < mediumWidth
+	winSize := c.Size()
+	stackToolRow := func() bool {
+		w := winSize.Get().Width
+		return w > 0 && w < mediumWidth
+	}
 
-	insetGroup(c, "device-sidestore-group", func() {
+	insetGroup("device-sidestore-group", func() {
 		renderSSInfo := func() {
-			ui.Row(c).Width(40).Height(40).Radius(10).Background(t.Accent).Shrink(0).
-				InsetShadow(0, 1, 0, 0, ui.RGBA(255, 255, 255, 0.22)).
-				Center().Children(func() {
-				ui.Icon(c, phLightningFill).Width(20).Height(20).TextColor(ui.Hex("#FFFFFF"))
+			ui.Row().Style(
+				s.Width(40),
+				s.Height(40),
+				s.Radius(10),
+				s.Background(s.Palette.Accent),
+				s.NoShrink(true),
+				s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 0, Spread: 0, Color: s.RGBA(255, 255, 255, 0.22), Inset: true}),
+				s.Align(s.Center),
+				s.Justify(s.Center),
+			).Children(func() {
+				ui.Icon(phLightningFill).Style(s.Width(20), s.Height(20), s.TextColor(s.Hex("#FFFFFF")))
 			})
-			ui.Column(c).Grow(1).MinWidth(0).Gap(3).Children(func() {
-				ui.Row(c).FillWidth().Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-					ui.Text(c, msg.DeviceSideStoreCardTitle()).Bold().FontSize(15)
-					sideStatus := toolStatusText(m.sideStoreApp)
-					if m.appsQueried && m.sideStoreApp == nil && m.sideStoreEmbedded {
-						sideStatus = msg.DeviceToolEmbeddedInLC()
-					}
-					ui.Text(c.Key("device-sidestore-status"), sideStatus).Role(ui.RoleStatus).FontSize(12).TextColor(t.TextMuted)
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(3)).Children(func() {
+				ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(8), s.Align(s.Center)).Children(func() {
+					ui.Text(msg.DeviceSideStoreCardTitle()).Style(s.FontWeight(s.Bold), s.FontSize(15))
+					ui.Text(func() string {
+						ss := m.sideStoreApp.Get()
+						if m.appsQueried.Get() && ss == nil && m.sideStoreEmbedded.Get() {
+							return msg.DeviceToolEmbeddedInLC()
+						}
+						return toolStatusText(ss)
+					}).Key("device-sidestore-status").Role(ui.RoleStatus).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 				})
-				if m.sideStoreApp != nil {
-					monoText(c, msg.LibraryBundleID()+": "+m.sideStoreApp.BundleID).FontSize(11).TextColor(t.TextMuted)
-				} else if m.sideStoreEmbedded && m.lcApp != nil {
-					monoText(c, msg.LibraryBundleID()+": "+m.lcApp.BundleID).FontSize(11).TextColor(t.TextMuted)
-				}
-				if m.usbVerified {
-					ui.Text(c, msg.DeviceSideStoreUSBReady()).FontSize(12).TextColor(accentInk(t))
-				} else {
-					ui.Text(c, msg.DeviceSideStoreDesc()).FontSize(12).TextColor(t.TextMuted)
-				}
-				m.mu.Lock()
-				latestLog := m.latestSideStoreLog
-				m.mu.Unlock()
-				if latestLog != nil && latestLog.Operation != "" {
-					st := latestLog.Status
-					if st == "" {
-						st = "unknown"
+				ui.Dynamic(func() {
+					if ss := m.sideStoreApp.Get(); ss != nil {
+						monoText(msg.LibraryBundleID()+": "+ss.BundleID).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+					} else if lc := m.lcApp.Get(); m.sideStoreEmbedded.Get() && lc != nil {
+						monoText(msg.LibraryBundleID()+": "+lc.BundleID).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
 					}
-					monoText(c.Key("device-latest-ss-log"), msg.DeviceLatestSideStoreLog(latestLog.Operation, st, latestLog.File)).Role(ui.RoleStatus).FontSize(11).TextColor(t.TextMuted)
-				}
+				})
+				ui.Show(m.usbVerified, func() {
+					ui.Text(msg.DeviceSideStoreUSBReady()).Style(s.FontSize(12), s.TextColor(accentInkColor))
+				}, func() {
+					ui.Text(msg.DeviceSideStoreDesc()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+				})
+				ui.Dynamic(func() {
+					latestLog := m.latestSideStoreLog.Get()
+					if latestLog != nil && latestLog.Operation != "" {
+						st := latestLog.Status
+						if st == "" {
+							st = "unknown"
+						}
+						monoText(msg.DeviceLatestSideStoreLog(latestLog.Operation, st, latestLog.File)).Role(ui.RoleStatus).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+					}
+				})
 			})
 		}
 		renderSSActions := func() {
-			ui.Row(c).Wrap().Gap(8).Children(func() {
-				if m.deviceBtn(c, msg, "install-sidestore-btn", msg.ToolInstallSideStoreBtn(), false, false).Clicked() {
+			ui.Row().Style(s.Wrap(true), s.Gap(8)).Children(func() {
+				m.deviceBtn(msg, "install-sidestore-btn", msg.ToolInstallSideStoreBtn(), false, false).OnClick(func() {
 					m.confirmToolInstall(installer.TargetSideStore)
-				}
-				if uiBtn(c, "sidestore-guide", msg.DeviceViewToolGuide()).Clicked() {
+				})
+				uiBtn("sidestore-guide", msg.DeviceViewToolGuide()).OnClick(func() {
 					m.openHelp("setup")
-				}
+				})
 			})
 		}
-		if stackToolRow {
-			ui.Column(c).FillWidth().Padding(14, 16).Gap(10).Children(func() {
-				ui.Row(c).FillWidth().Gap(12).AlignItems(ui.Start).Children(renderSSInfo)
-				ui.Row(c).FillWidth().Justify(ui.End).Children(renderSSActions)
+		ui.Show(stackToolRow, func() {
+			ui.Column().Style(s.Width(s.Fill), s.Padding(14, 16), s.Gap(10)).Children(func() {
+				ui.Row().Style(s.Width(s.Fill), s.Gap(12), s.Align(s.Start)).Children(renderSSInfo)
+				ui.Row().Style(s.Width(s.Fill), s.Justify(s.End)).Children(renderSSActions)
 			})
-		} else {
-			ui.Row(c).FillWidth().Padding(16, 18).Gap(14).AlignItems(ui.Center).Children(func() {
+		}, func() {
+			ui.Row().Style(s.Width(s.Fill), s.Padding(16, 18), s.Gap(14), s.Align(s.Center)).Children(func() {
 				renderSSInfo()
 				renderSSActions()
 			})
-		}
-		ui.Divider(c)
-		ui.Row(c).FillWidth().Wrap().Padding(10, 18).Gap(10).AlignItems(ui.Center).Children(func() {
-			ui.Row(c).Gap(6).AlignItems(ui.Center).Grow(1).MinWidth(180).Children(func() {
-				ui.Icon(c, phShieldFill).Width(15).Height(15).TextColor(ui.Hex("#0284C7"))
-				ui.Text(c, "LocalDevVPN").Bold().FontSize(12)
-				ui.Text(c, toolStatusText(m.vpnApp)).FontSize(12).TextColor(t.TextMuted)
+		})
+		ui.Divider()
+		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Padding(10, 18), s.Gap(10), s.Align(s.Center)).Children(func() {
+			ui.Row().Style(s.Gap(6), s.Align(s.Center), s.Grow(1), s.MinWidth(180)).Children(func() {
+				ui.Icon(phShieldFill).Style(s.Width(15), s.Height(15), s.TextColor(s.Hex("#0284C7")))
+				ui.Text("LocalDevVPN").Style(s.FontWeight(s.Bold), s.FontSize(12))
+				ui.Text(func() string { return toolStatusText(m.vpnApp.Get()) }).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 			})
-			if uiBtn(c, "device-localdevvpn-appstore", msg.ToolInstallLocalDevVPNBtn()).Clicked() {
+			uiBtn("device-localdevvpn-appstore", msg.ToolInstallLocalDevVPNBtn()).OnClick(func() {
 				c.OpenURL("https://apps.apple.com/app/localdevvpn/id6755608044")
-			}
-		})
-		ui.Divider(c)
-		ui.Row(c).FillWidth().Wrap().Padding(10, 18).Gap(10).AlignItems(ui.Center).Children(func() {
-			ui.Row(c).Gap(6).AlignItems(ui.Center).Grow(1).MinWidth(180).Children(func() {
-				ui.Icon(c, phCubeFill).Width(15).Height(15).TextColor(ui.Hex("#0D9488"))
-				ui.Text(c, "LiveContainer").Bold().FontSize(12)
-				ui.Text(c, toolStatusText(m.lcApp)).FontSize(12).TextColor(t.TextMuted)
 			})
-			ui.Row(c).Wrap().Gap(8).Children(func() {
-				if m.deviceBtn(c, msg, "install-lcss-btn", msg.ToolInstallLCSSBtn(), false, false).Clicked() {
+		})
+		ui.Divider()
+		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Padding(10, 18), s.Gap(10), s.Align(s.Center)).Children(func() {
+			ui.Row().Style(s.Gap(6), s.Align(s.Center), s.Grow(1), s.MinWidth(180)).Children(func() {
+				ui.Icon(phCubeFill).Style(s.Width(15), s.Height(15), s.TextColor(s.Hex("#0D9488")))
+				ui.Text("LiveContainer").Style(s.FontWeight(s.Bold), s.FontSize(12))
+				ui.Text(func() string { return toolStatusText(m.lcApp.Get()) }).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+			})
+			ui.Row().Style(s.Wrap(true), s.Gap(8)).Children(func() {
+				m.deviceBtn(msg, "install-lcss-btn", msg.ToolInstallLCSSBtn(), false, false).OnClick(func() {
 					m.confirmToolInstall(installer.TargetLiveContainerLCSS)
-				}
-				if m.deviceBtn(c, msg, "install-lc-btn", msg.ToolInstallLCBtn(), false, false).Clicked() {
+				})
+				m.deviceBtn(msg, "install-lc-btn", msg.ToolInstallLCBtn(), false, false).OnClick(func() {
 					m.confirmToolInstall(installer.TargetLiveContainerOnly)
-				}
+				})
 			})
 		})
-		m.toolInstallStatusRow(c, msg)
+		m.toolInstallStatusRow(msg)
 	})
 
-	insetGroup(c, "device-pairing-group", func() {
-		ui.Column(c).FillWidth().Padding(14, 18).Gap(10).Children(func() {
-			ui.Row(c).FillWidth().Gap(10).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, phKey).Width(18).Height(18).TextColor(accentInk(t))
-				ui.Column(c).Grow(1).Gap(2).Children(func() {
-					ui.Text(c, msg.PairingSectionTitle()).Bold().FontSize(14)
-					ui.Text(c, msg.PairingSectionDesc()).FontSize(12).TextColor(t.TextMuted)
+	insetGroup("device-pairing-group", func() {
+		ui.Column().Style(s.Width(s.Fill), s.Padding(14, 18), s.Gap(10)).Children(func() {
+			ui.Row().Style(s.Width(s.Fill), s.Gap(10), s.Align(s.Center)).Children(func() {
+				ui.Icon(phKey).Style(s.Width(18), s.Height(18), s.TextColor(accentInkColor))
+				ui.Column().Style(s.Grow(1), s.Gap(2)).Children(func() {
+					ui.Text(msg.PairingSectionTitle()).Style(s.FontWeight(s.Bold), s.FontSize(14))
+					ui.Text(msg.PairingSectionDesc()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 				})
-				if m.deviceBtn(c, msg, "device-pairing-export", msg.PairingExportBtn(), false, false).Clicked() {
+				m.deviceBtn(msg, "device-pairing-export", msg.PairingExportBtn(), false, false).OnClick(func() {
 					m.exportPairingToFile()
-				}
-				placeBtn := m.deviceBtn(c, msg, "device-pairing-place", msg.PairingOneClickBtn(), false, m.pairingBusy)
-				if placeBtn.Clicked() {
+				})
+				m.deviceBtn(msg, "device-pairing-place", msg.PairingOneClickBtn(), false, m.pairingBusy).OnClick(func() {
 					m.placePairingToAll()
-				}
+				})
 			})
-			m.mu.Lock()
-			pBusy := m.pairingBusy
-			pMsg := m.pairingMsg
-			pErr := m.pairingErr
-			m.mu.Unlock()
-			if pBusy {
-				ui.Spinner(c).Label(msg.PairingOneClickBtn())
-			} else if pErr != "" {
-				ui.Text(c, msg.PairingWriteFailed(friendlyError(msg, pErr))).FontSize(11).TextColor(ui.Hex("#EF4444"))
-			} else if pMsg != "" {
-				ui.Text(c, pMsg).FontSize(11).TextColor(ui.Hex("#10B981"))
-			}
+			ui.Show(m.pairingBusy, func() {
+				ui.Spinner().Label(msg.PairingOneClickBtn())
+			}, func() {
+				ui.Show(func() bool { return m.pairingErr.Get() != "" }, func() {
+					ui.Text(func() string { return msg.PairingWriteFailed(friendlyError(msg, m.pairingErr.Get())) }).Style(s.FontSize(11), s.TextColor(s.Hex("#EF4444")))
+				}, func() {
+					ui.Show(func() bool { return m.pairingMsg.Get() != "" }, func() {
+						ui.Text(m.pairingMsg).Style(s.FontSize(11), s.TextColor(s.Hex("#10B981")))
+					})
+				})
+			})
 		})
 	})
 }
 
-func (m *Model) renderDeviceApps(c *ui.Context, msg locales.Messages) {
-	t := c.Theme()
-	insetGroup(c, "device-installed-apps-group", func() {
-		sideloaded := m.sideloadedApps()
-		managedMap := m.managedRecordsMap()
-		ui.Column(c).FillWidth().Padding(16, 18).Gap(8).Children(func() {
-			ui.Text(c, msg.DeviceInstalledAppsTitle()).Bold().FontSize(15)
-			ui.Text(c, msg.DeviceInstalledAppsDesc()).FontSize(12).TextColor(t.TextMuted)
-			if !m.appsQueried {
-				ui.Text(c, msg.DeviceInstalledAppsEmpty()).FontSize(12).TextColor(t.TextMuted)
-			} else {
-				ui.Text(c, msg.DeviceAppsSummary(len(m.deviceApps), len(sideloaded))).FontSize(12).Bold().TextColor(accentInk(t))
-				ui.Row(c).FillWidth().Gap(10).AlignItems(ui.Center).Children(func() {
-					ui.Row(c).Grow(1).Gap(8).AlignItems(ui.Center).Padding(0, 10, 0, 0).Children(func() {
-						ui.Icon(c, phSearch).Width(15).Height(15).TextColor(t.TextMuted)
-						ui.TextInput(c.Key("device-app-search"), &m.appQuery).
-							Placeholder(msg.DeviceAppsSearchPlaceholder()).
-							FillWidth().Label(msg.DeviceAppsSearchPlaceholder())
-					})
-					managedCount := 0
-					for _, a := range sideloaded {
-						if _, ok := managedMap[a.BundleID]; ok {
-							managedCount++
+func (m *Model) renderDeviceApps(msg locales.Messages) {
+	insetGroup("device-installed-apps-group", func() {
+		ui.Dynamic(func() {
+			queried := m.appsQueried.Get()
+			sideloaded := m.sideloadedApps()
+			managedMap := m.managedRecordsMap()
+			allApps := m.deviceApps.Get()
+			ui.Column().Style(s.Width(s.Fill), s.Padding(16, 18), s.Gap(8)).Children(func() {
+				ui.Text(msg.DeviceInstalledAppsTitle()).Style(s.FontWeight(s.Bold), s.FontSize(15))
+				ui.Text(msg.DeviceInstalledAppsDesc()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+				if !queried {
+					ui.Text(msg.DeviceInstalledAppsEmpty()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+				} else {
+					ui.Text(msg.DeviceAppsSummary(len(allApps), len(sideloaded))).Style(s.FontSize(12), s.FontWeight(s.Bold), s.TextColor(accentInkColor))
+					ui.Row().Style(s.Width(s.Fill), s.Gap(10), s.Align(s.Center)).Children(func() {
+						ui.Row().Style(s.Grow(1), s.Gap(8), s.Align(s.Center), s.Padding(0, 10, 0, 0)).Children(func() {
+							ui.Icon(phSearch).Style(s.Width(15), s.Height(15), s.TextColor(s.Palette.TextMuted))
+							ui.TextInput(m.appQuery).
+								Placeholder(msg.DeviceAppsSearchPlaceholder()).Key("device-app-search").
+								Style(s.Width(s.Fill)).Label(msg.DeviceAppsSearchPlaceholder())
+						})
+						managedCount := 0
+						for _, a := range sideloaded {
+							if _, ok := managedMap[a.BundleID]; ok {
+								managedCount++
+							}
 						}
-					}
-					ui.Segmented(c.Key("device-app-filter"), &m.appFilter,
-						msg.DeviceAppsFilterAll(len(m.deviceApps)),
-						msg.DeviceAppsFilterSideloaded(len(sideloaded)),
-						msg.DeviceAppsFilterManaged(managedCount),
-					).Cursor(ui.CursorPointer).Label(msg.DeviceInstalledAppsTitle())
-				})
+						ui.Segmented(m.appFilter,
+							msg.DeviceAppsFilterAll(len(allApps)),
+							msg.DeviceAppsFilterSideloaded(len(sideloaded)),
+							msg.DeviceAppsFilterManaged(managedCount),
+						).Key("device-app-filter").
+							Style(s.Cursor(s.CursorPointer)).Label(msg.DeviceInstalledAppsTitle())
+					})
+				}
+			})
+			if !queried {
+				return
 			}
-		})
-		if m.appsQueried {
-			shown := m.filterDeviceAppsWith(sideloaded, managedMap)
-			ui.Divider(c)
-			if len(shown) == 0 {
-				ui.Row(c).FillWidth().Padding(14, 18).Children(func() {
-					ui.Text(c, msg.DeviceAppsNoMatch()).FontSize(12).TextColor(t.TextMuted)
-				})
-			} else {
+			ui.Dynamic(func() {
+				shown := m.filterDeviceAppsWith(sideloaded, managedMap)
+				ui.Divider()
+				if len(shown) == 0 {
+					ui.Row().Style(s.Width(s.Fill), s.Padding(14, 18)).Children(func() {
+						ui.Text(msg.DeviceAppsNoMatch()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+					})
+					return
+				}
 				now := time.Now().UTC()
-				ui.Scroll(c.Key("device-apps-scroll")).FillWidth().MaxHeight(360).Children(func() {
+				ui.ScrollView().Key("device-apps-scroll").Style(s.Width(s.Fill), s.MaxHeight(360)).Children(func() {
 					for idx, a := range shown {
+						a := a
 						if idx > 0 {
-							ui.Divider(c)
+							ui.Divider()
 						}
 						rec, isManaged := managedMap[a.BundleID]
-						ui.Row(c.Key(fmt.Sprintf("app-row-%d-%s", idx, a.BundleID))).FillWidth().Padding(10, 18).AlignItems(ui.Center).Gap(10).Children(func() {
-							ui.Column(c).Width(156).Gap(1).Children(func() {
-								ui.Text(c, valueOrUnknown(msg, a.Name)).Bold().FontSize(12).SingleLine()
+						ui.Row().Key(fmt.Sprintf("app-row-%d-%s", idx, a.BundleID)).Style(s.Width(s.Fill), s.Padding(10, 18), s.Align(s.Center), s.Gap(10)).Children(func() {
+							ui.Column().Style(s.Width(156), s.Gap(1)).Children(func() {
+								ui.Text(valueOrUnknown(msg, a.Name)).Style(s.FontWeight(s.Bold), s.FontSize(12), s.SingleLine(true))
 								if a.TeamID != "" {
-									monoText(c, "Team "+a.TeamID).FontSize(10).TextColor(t.TextMuted)
+									monoText("Team "+a.TeamID).Style(s.FontSize(10), s.TextColor(s.Palette.TextMuted))
 								}
 							})
-							monoText(c, a.BundleID).FontSize(11).TextColor(t.TextMuted).Grow(1)
+							monoText(a.BundleID).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted), s.Grow(1))
 							if isManaged && !rec.ProfileExpiry.IsZero() {
 								if rec.ProfileExpiry.Before(now) {
-									ui.Text(c, msg.DeviceAppsExpired()).FontSize(11).Bold().TextColor(ui.Hex("#EF4444"))
+									ui.Text(msg.DeviceAppsExpired()).Style(s.FontSize(11), s.FontWeight(s.Bold), s.TextColor(s.Hex("#EF4444")))
 								} else {
 									rem := rec.ProfileExpiry.Sub(now)
 									days := int(rem.Hours() / 24)
@@ -961,143 +971,165 @@ func (m *Model) renderDeviceApps(c *ui.Context, msg locales.Messages) {
 									if days == 0 {
 										text = msg.DeviceAppsHoursLeft(hours)
 									}
-									col := successInk(t)
+									col := successInkColor
 									if days <= 1 {
-										col = ui.Hex("#F59E0B")
+										col = s.Hex("#F59E0B")
 									}
-									ui.Text(c, text).FontSize(11).Bold().TextColor(col)
+									ui.Text(text).Style(s.FontSize(11), s.FontWeight(s.Bold), s.TextColor(col))
 								}
-								renewBtn := uiBtn(c, fmt.Sprintf("renew-btn-%s", a.BundleID), msg.DeviceAppsRenewBtn())
-								if renewBtn.Clicked() {
+								uiBtn(fmt.Sprintf("renew-btn-%s", a.BundleID), msg.DeviceAppsRenewBtn()).OnClick(func() {
 									m.renewAppProfile(rec)
-								}
+								})
 							} else {
-								monoText(c, valueOrUnknown(msg, a.Version)).FontSize(11).TextColor(t.TextMuted)
+								monoText(valueOrUnknown(msg, a.Version)).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
 							}
 						})
 					}
 				})
-			}
-		}
+			})
+		})
 	})
 }
 
-func (m *Model) renderDeviceDocs(c *ui.Context, msg locales.Messages) {
-	t := c.Theme()
-	insetGroup(c, "device-docs-group", func() {
-		count := len(m.sideStoreTree)
-		if count == 0 {
-			count = len(m.sideStoreDocs)
+func (m *Model) renderDeviceDocs(msg locales.Messages) {
+	insetGroup("device-docs-group", func() {
+		countFn := func() int {
+			if n := len(m.sideStoreTree.Get()); n > 0 {
+				return n
+			}
+			return len(m.sideStoreDocs.Get())
 		}
-		docsTitle := msg.DeviceDocsTitle()
-		if m.sideStoreApp == nil && m.lcApp != nil && m.docsBundleID == m.lcApp.BundleID {
-			docsTitle = msg.DeviceLCDocsTitle()
-		}
-		ui.Row(c).FillWidth().Padding(14, 18).Gap(10).AlignItems(ui.Center).Children(func() {
-			ui.Icon(c, phFolderOpen).Width(18).Height(18).TextColor(accentInk(t))
-			ui.Column(c).Grow(1).Gap(2).Children(func() {
-				ui.Text(c, docsTitle).Bold().FontSize(14)
-				m.mu.Lock()
-				delMsg := m.docDeleteMsg
-				delErr := m.docDeleteErr
-				m.mu.Unlock()
-				if delErr != "" {
-					ui.Text(c, friendlyError(msg, delErr)).FontSize(11).TextColor(ui.Hex("#EF4444"))
-				} else if delMsg != "" {
-					ui.Text(c, delMsg).FontSize(11).TextColor(ui.Hex("#10B981"))
+		docsTitle := func() string {
+			if ss := m.sideStoreApp.Get(); ss == nil {
+				if lc := m.lcApp.Get(); lc != nil && m.docsBundleID.Get() == lc.BundleID {
+					return msg.DeviceLCDocsTitle()
 				}
+			}
+			return msg.DeviceDocsTitle()
+		}
+		ui.Row().Style(s.Width(s.Fill), s.Padding(14, 18), s.Gap(10), s.Align(s.Center)).Children(func() {
+			ui.Icon(phFolderOpen).Style(s.Width(18), s.Height(18), s.TextColor(accentInkColor))
+			ui.Column().Style(s.Grow(1), s.Gap(2)).Children(func() {
+				ui.Text(docsTitle).Style(s.FontWeight(s.Bold), s.FontSize(14))
+				ui.Show(func() bool { return m.docDeleteErr.Get() != "" }, func() {
+					ui.Text(func() string { return friendlyError(msg, m.docDeleteErr.Get()) }).Style(s.FontSize(11), s.TextColor(s.Hex("#EF4444")))
+				}, func() {
+					ui.Show(func() bool { return m.docDeleteMsg.Get() != "" }, func() {
+						ui.Text(m.docDeleteMsg).Style(s.FontSize(11), s.TextColor(s.Hex("#10B981")))
+					})
+				})
 			})
-			ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, msg.DeviceDocsItemsCount(count)).FontSize(12).TextColor(t.TextMuted)
-				noDev := !m.hasConnectedDevice()
-				devTip := ""
-				if noDev {
-					devTip = msg.ToolInstallNeedDevice()
+			ui.Row().Style(s.Gap(10), s.Align(s.Center)).Children(func() {
+				ui.Text(func() string { return msg.DeviceDocsItemsCount(countFn()) }).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+				noDev := func() bool { return !m.hasConnectedDevice() }
+				devTip := func() string {
+					if noDev() {
+						return msg.ToolInstallNeedDevice()
+					}
+					return ""
 				}
-				if uiBtnWithTip(c, "device-docs-import-ipa", msg.DeviceDocsImportIPABtn(), noDev, devTip).Clicked() {
+				uiBtnWithTip("device-docs-import-ipa", msg.DeviceDocsImportIPABtn(), noDev, devTip).OnClick(func() {
 					m.pickIPAToDevice()
-				}
+				})
 			})
 		})
-		ui.Divider(c)
-		dropBox := ui.Column(c.Key("device-docs-dropzone")).FillWidth().Padding(12, 18).Gap(6).
-			Background(t.Selection).Border(1, accentInk(t).Alpha(0.3)).Radius(8).
-			Transition(dropZoneTransition)
-		if dropBox.FileDragOver() {
-			dropBox.Border(2, accentInk(t)).InsetShadow(0, 0, 0, 2, accentInk(t).Alpha(0.25))
-		}
-		if files := dropBox.DroppedFiles(); len(files) > 0 {
+		ui.Divider()
+		dragOver := ui.NewSignal(false)
+		dropBox := ui.Column().Key("device-docs-dropzone").Style(
+			s.Width(s.Fill),
+			s.Padding(12, 18),
+			s.Gap(6),
+			s.Background(s.Palette.Selection),
+			s.BorderWidth(1),
+			s.BorderColor(accentInkColor.Alpha(0.3)),
+			s.Radius(8),
+			ui.Animate(dropZoneTransition),
+			s.When(dragOver,
+				s.BorderWidth(2),
+				s.BorderColor(accentInkColor),
+				s.Shadow(s.BoxShadow{X: 0, Y: 0, Blur: 2, Spread: 0, Color: accentInkColor.Alpha(0.25), Inset: true}),
+			),
+		)
+		dropBox.OnFileDragOver(func(over bool) { dragOver.Set(over) })
+		dropBox.OnFileDrop(func(files []string) {
 			for _, f := range files {
 				if strings.HasSuffix(strings.ToLower(f), ".ipa") {
 					m.transferIPAPathToDevice(f)
 					break
 				}
 			}
-		}
+		})
 		dropBox.Children(func() {
-			ui.Row(c).FillWidth().Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, phExport).Width(16).Height(16).TextColor(accentInk(t))
-				ui.Text(c, msg.DeviceDocsDropHint()).FontSize(12).TextColor(accentInk(t)).Grow(1)
-				m.mu.Lock()
-				transferring := m.transferring
-				transferErr := m.transferErr
-				transferState := m.transferState
-				m.mu.Unlock()
-				complete := !transferring && transferState == "done"
-				if transferring || complete {
-					label := msg.TransferInProgress()
-					if complete {
-						label = msg.HandoffStageBadgeTransferred()
-					}
-					deliveryProgress(c, "docs-transfer-progress", label, -1, complete).Width(48)
-				}
-				if complete {
-					ui.Text(c, msg.HandoffStageBadgeTransferred()).FontSize(11).Bold().TextColor(successInk(t))
-				} else if transferring {
-					ui.Text(c, msg.TransferInProgress()).FontSize(11).TextColor(accentInk(t))
-				} else if transferErr != "" {
-					ui.Text(c, msg.TransferErrorDetail(friendlyError(msg, transferErr))).FontSize(11).TextColor(ui.Hex("#EF4444"))
-				}
+			ui.Row().Style(s.Width(s.Fill), s.Gap(8), s.Align(s.Center)).Children(func() {
+				ui.Icon(phExport).Style(s.Width(16), s.Height(16), s.TextColor(accentInkColor))
+				ui.Text(msg.DeviceDocsDropHint()).Style(s.FontSize(12), s.TextColor(accentInkColor), s.Grow(1))
+				completeFn := func() bool { return !m.transferring.Get() && m.transferState.Get() == "done" }
+				ui.Show(func() bool { return m.transferring.Get() || completeFn() }, func() {
+					deliveryProgress("docs-transfer-progress", func() string {
+						if completeFn() {
+							return msg.HandoffStageBadgeTransferred()
+						}
+						return msg.TransferInProgress()
+					}, func() float64 { return -1 }, completeFn).Style(s.Width(48))
+				})
+				ui.Show(completeFn, func() {
+					ui.Text(msg.HandoffStageBadgeTransferred()).Style(s.FontSize(11), s.FontWeight(s.Bold), s.TextColor(successInkColor))
+				}, func() {
+					ui.Show(m.transferring, func() {
+						ui.Text(msg.TransferInProgress()).Style(s.FontSize(11), s.TextColor(accentInkColor))
+					}, func() {
+						ui.Show(func() bool { return m.transferErr.Get() != "" }, func() {
+							ui.Text(func() string { return msg.TransferErrorDetail(friendlyError(msg, m.transferErr.Get())) }).Style(s.FontSize(11), s.TextColor(s.Hex("#EF4444")))
+						})
+					})
+				})
 			})
 		})
-		ui.Divider(c)
-		if !m.usbVerified {
-			ui.Row(c).FillWidth().Padding(14, 18).Children(func() {
-				ui.Text(c, msg.TransferUSBUnverified()).FontSize(12).TextColor(t.TextMuted)
+		ui.Divider()
+		ui.Show(func() bool { return !m.usbVerified.Get() }, func() {
+			ui.Row().Style(s.Width(s.Fill), s.Padding(14, 18)).Children(func() {
+				ui.Text(msg.TransferUSBUnverified()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 			})
-		} else {
-			ui.Scroll(c.Key("device-docs-scroll")).FillWidth().MaxHeight(260).Children(func() {
-				if len(m.sideStoreTree) > 0 {
-					m.docTreeView(c, msg, m.sideStoreTree, 0)
-				} else if len(m.sideStoreDocs) > 0 {
-					for _, name := range m.sideStoreDocs {
-						icon := phFileText
-						if strings.HasSuffix(strings.ToLower(name), ".ipa") {
-							icon = phFileArchive
-						}
-						remote := "/Documents/" + name
-						ui.Row(c.Key("doc-flat-"+name)).FillWidth().Padding(7, 18).Gap(8).AlignItems(ui.Center).Children(func() {
-							ui.Icon(c, icon).Width(15).Height(15).TextColor(t.TextMuted)
-							monoText(c, name).FontSize(12).Grow(1)
-							if isDeletableDocFile(remote, name) && m.docsBundleID != "" {
-								noDev := !m.hasConnectedDevice()
-								delTip := ""
-								if noDev {
-									delTip = msg.ToolInstallNeedDevice()
-								}
-								if uiBtnWithTip(c, "doc-flat-del-"+name, msg.DeviceDocDeleteBtn(), noDev, delTip).Clicked() {
-									m.deleteDeviceDoc(remote, name)
-								}
+		}, func() {
+			ui.ScrollView().Key("device-docs-scroll").Style(s.Width(s.Fill), s.MaxHeight(260)).Children(func() {
+				ui.Dynamic(func() {
+					tree := m.sideStoreTree.Get()
+					docs := m.sideStoreDocs.Get()
+					if len(tree) > 0 {
+						m.docTreeView(msg, tree, 0)
+					} else if len(docs) > 0 {
+						for _, name := range docs {
+							name := name
+							icon := phFileText
+							if strings.HasSuffix(strings.ToLower(name), ".ipa") {
+								icon = phFileArchive
 							}
+							remote := "/Documents/" + name
+							ui.Row().Key("doc-flat-"+name).Style(s.Width(s.Fill), s.Padding(7, 18), s.Gap(8), s.Align(s.Center)).Children(func() {
+								ui.Icon(icon).Style(s.Width(15), s.Height(15), s.TextColor(s.Palette.TextMuted))
+								monoText(name).Style(s.FontSize(12), s.Grow(1))
+								ui.Show(func() bool { return isDeletableDocFile(remote, name) && m.docsBundleID.Get() != "" }, func() {
+									noDev := func() bool { return !m.hasConnectedDevice() }
+									delTip := func() string {
+										if noDev() {
+											return msg.ToolInstallNeedDevice()
+										}
+										return ""
+									}
+									uiBtnWithTip("doc-flat-del-"+name, msg.DeviceDocDeleteBtn(), noDev, delTip).OnClick(func() {
+										m.deleteDeviceDoc(remote, name)
+									})
+								})
+							})
+						}
+					} else {
+						ui.Row().Style(s.Width(s.Fill), s.Padding(12, 18)).Children(func() {
+							ui.Text(msg.DeviceDocsEmpty()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 						})
 					}
-				} else {
-					ui.Row(c).FillWidth().Padding(12, 18).Children(func() {
-						ui.Text(c, msg.DeviceDocsEmpty()).FontSize(12).TextColor(t.TextMuted)
-					})
-				}
+				})
 			})
-		}
+		})
 	})
 }
 
@@ -1112,473 +1144,560 @@ func extensionCount(file archiveState) int {
 	return n
 }
 
-func (m *Model) transferView(c *ui.Context, msg locales.Messages, compact bool) {
-	t := c.Theme()
-	m.taskHeaderAndSteps(c, msg, 4)
+func (m *Model) transferView(msg locales.Messages, compact bool) {
+	c := ui.Current()
+	m.taskHeaderAndSteps(msg, 4)
 
-	ui.Column(c).FillWidth().Gap(4).Children(func() {
-		ui.Text(c, msg.HandoffStageTitle()).FontSize(26).Bold()
-		ui.Text(c, msg.HandoffStageSubtitle()).TextColor(t.TextMuted)
+	ui.Column().Style(s.Width(s.Fill), s.Gap(4)).Children(func() {
+		ui.Text(msg.HandoffStageTitle()).Style(s.FontSize(26), s.FontWeight(s.Bold))
+		ui.Text(msg.HandoffStageSubtitle()).Style(s.TextColor(s.Palette.TextMuted))
 	})
 
-	file, hasFile := m.selectedArchive()
-	targetFilename := "App.ipa"
-	targetBundleID := ""
-	if hasFile {
-		targetFilename = filepath.Base(m.effectiveArchivePath(file))
-		targetBundleID = m.effectiveBundleID(file)
-	}
-	extCount := 0
-	if hasFile {
-		extCount = extensionCount(file)
-	}
-	installedMatch, installedOnDevice := m.findInstalledConflict(targetBundleID)
-
-	statusPill := func(label string, active bool) {
-		bg := t.Surface
-		fg := t.TextMuted
-		border := t.Border
-		if active {
-			bg = t.Selection
-			fg = accentInk(t)
-			border = accentInk(t).Alpha(0.5)
+	targetFilenameFn := func() string {
+		if file, hasFile := m.selectedArchive(); hasFile {
+			return filepath.Base(m.effectiveArchivePath(file))
 		}
-		ui.Row(c).Padding(4, 10).Radius(8).Background(bg).Border(1, border).Gap(6).AlignItems(ui.Center).Children(func() {
-			if active {
-				ui.Icon(c, phCheckCircleFill).Width(13).Height(13).TextColor(ui.Hex("#10B981"))
-			}
-			ui.Text(c, label).FontSize(11).Bold().TextColor(fg)
+		return "App.ipa"
+	}
+	targetBundleIDFn := func() string {
+		if file, hasFile := m.selectedArchive(); hasFile {
+			return m.effectiveBundleID(file)
+		}
+		return ""
+	}
+	isLC := func() bool { return m.installRoute.Get() == "livecontainer" }
+	isLCInside := func() bool { return isLC() && m.lcPlacement.Get() != "outside" }
+	isDirectPreferred := func() bool {
+		return m.installRoute.Get() == "advanced" || (isLC() && m.lcPlacement.Get() == "outside")
+	}
+	detectedAnywhere := func() bool {
+		bid := targetBundleIDFn()
+		_, installedOnDevice := m.findInstalledConflict(bid)
+		_, lcInstalled := m.findInstalledLCApp(bid)
+		return installedOnDevice || (isLCInside() && lcInstalled)
+	}
+
+	statusPill := func(label string, activeFn func() bool) {
+		ui.Row().Style(
+			s.Padding(4, 10),
+			s.Radius(8),
+			s.BorderWidth(1),
+			s.Gap(6),
+			s.Align(s.Center),
+			s.Dynamic(func() s.Attr {
+				if activeFn() {
+					return s.Of(s.Background(s.Palette.Selection), s.BorderColor(accentInkColor.Alpha(0.5)))
+				}
+				return s.Of(s.Background(s.Palette.Surface), s.BorderColor(s.Palette.Border))
+			}),
+		).Children(func() {
+			ui.Show(activeFn, func() {
+				ui.Icon(phCheckCircleFill).Style(s.Width(13), s.Height(13), s.TextColor(s.Hex("#10B981")))
+			})
+			ui.Text(label).Style(
+				s.FontSize(11),
+				s.FontWeight(s.Bold),
+				s.TextColor(func() s.Color {
+					if activeFn() {
+						return accentInkColor
+					}
+					return s.Palette.TextMuted
+				}),
+			)
 		})
 	}
-	isLC := m.installRoute == "livecontainer"
-	isLCInside := isLC && m.lcPlacement != "outside"
-	isDirectPreferred := m.installRoute == "advanced" || (isLC && m.lcPlacement == "outside")
-	lcMatch, lcInstalled := m.findInstalledLCApp(targetBundleID)
-	detectedAnywhere := installedOnDevice || (isLCInside && lcInstalled)
 
-	ui.Row(c).FillWidth().Gap(8).Children(func() {
-		statusPill(msg.HandoffStageBadgeExported(), m.exportedPath != "")
-		statusPill(msg.HandoffStageBadgeTransferred(), m.transferState == "done")
+	ui.Row().Style(s.Width(s.Fill), s.Gap(8)).Children(func() {
+		statusPill(msg.HandoffStageBadgeExported(), func() bool { return m.exportedPath.Get() != "" })
+		statusPill(msg.HandoffStageBadgeTransferred(), func() bool { return m.transferState.Get() == "done" })
 		statusPill(msg.HandoffStageBadgeDetected(), detectedAnywhere)
-		statusPill(msg.HandoffStageBadgeUserConfirmed(), m.userConfirmed)
+		statusPill(msg.HandoffStageBadgeUserConfirmed(), m.userConfirmed.Get)
 	})
-	mainPane := func() {
-		if isLC {
-			ui.Row(c).FillWidth().Padding(10, 14).Gap(10).Radius(10).
-				Background(t.Selection).Border(1, accentInk(t).Alpha(0.35)).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, phInfo).Width(18).Height(18).TextColor(accentInk(t))
-				ui.Column(c).Grow(1).Gap(2).Children(func() {
-					if isLCInside {
-						ui.Text(c, msg.HandoffPlacementBadgeInside()).Bold().FontSize(12)
-					} else {
-						ui.Text(c, msg.HandoffPlacementBadgeOutside()).Bold().FontSize(12)
-					}
-					ui.Text(c, msg.TransferLiveContainerNote()).FontSize(11).TextColor(t.TextMuted)
-				})
-				if isLCInside {
-					if uiBtn(c, "handoff-switch-outside", msg.HandoffSwitchToOutside()).Clicked() {
-						m.lcPlacement = "outside"
-					}
-				} else {
-					if uiBtn(c, "handoff-switch-inside", msg.HandoffSwitchToInside()).Clicked() {
-						m.lcPlacement = "inside"
-					}
-				}
-			})
-		}
 
-		if hasFile {
-			surfaceCard(c, "transfer-ipa-card").Padding(14, 18).Children(func() {
-				ui.Row(c).FillWidth().Gap(14).AlignItems(ui.Center).Children(func() {
-					appIconBadgeHero(c, file, 40)
-					ui.Column(c).Grow(1).Gap(2).Children(func() {
-						name := file.report.DisplayName
-						if m.editName != "" && m.prepareMode == "edit" {
-							name = m.editName
+	mainPane := func() {
+		ui.Show(isLC, func() {
+			ui.Row().Style(
+				s.Width(s.Fill),
+				s.Padding(10, 14),
+				s.Gap(10),
+				s.Radius(10),
+				s.Background(s.Palette.Selection),
+				s.BorderWidth(1),
+				s.BorderColor(accentInkColor.Alpha(0.35)),
+				s.Align(s.Center),
+			).Children(func() {
+				ui.Icon(phInfo).Style(s.Width(18), s.Height(18), s.TextColor(accentInkColor))
+				ui.Column().Style(s.Grow(1), s.Gap(2)).Children(func() {
+					ui.Text(func() string {
+						if isLCInside() {
+							return msg.HandoffPlacementBadgeInside()
 						}
-						if name == "" {
-							name = targetFilename
-						}
-						ui.Text(c, name).Bold().FontSize(15)
-						monoText(c, msg.LibraryBundleID()+": "+valueOrUnknown(msg, targetBundleID)).FontSize(12).TextColor(t.TextMuted)
+						return msg.HandoffPlacementBadgeOutside()
+					}).Style(s.FontWeight(s.Bold), s.FontSize(12))
+					ui.Text(msg.TransferLiveContainerNote()).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+				})
+				ui.Show(isLCInside, func() {
+					uiBtn("handoff-switch-outside", msg.HandoffSwitchToOutside()).OnClick(func() {
+						m.lcPlacement.Set("outside")
+					})
+				}, func() {
+					uiBtn("handoff-switch-inside", msg.HandoffSwitchToInside()).OnClick(func() {
+						m.lcPlacement.Set("inside")
 					})
 				})
 			})
-		}
+		})
 
-		readyToConfirm := m.transferState == "done" || detectedAnywhere
-		usbBtnLabel := msg.TransferStartHandoff()
-		if isLCInside {
-			usbBtnLabel = msg.HandoffSendToLCBtn()
+		ui.Dynamic(func() {
+			file, hasFile := m.selectedArchive()
+			if !hasFile {
+				return
+			}
+			surfaceCard("transfer-ipa-card").Style(s.Padding(14, 18)).Children(func() {
+				ui.Row().Style(s.Width(s.Fill), s.Gap(14), s.Align(s.Center)).Children(func() {
+					appIconBadgeHero(file, 40)
+					ui.Column().Style(s.Grow(1), s.Gap(2)).Children(func() {
+						ui.Text(func() string {
+							name := file.report.DisplayName
+							if en := m.editName.Get(); en != "" && m.prepareMode.Get() == "edit" {
+								name = en
+							}
+							if name == "" {
+								name = targetFilenameFn()
+							}
+							return name
+						}).Style(s.FontWeight(s.Bold), s.FontSize(15))
+						monoText(func() string { return msg.LibraryBundleID() + ": " + valueOrUnknown(msg, targetBundleIDFn()) }).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+					})
+				})
+			})
+		})
+
+		readyToConfirm := func() bool { return m.transferState.Get() == "done" || detectedAnywhere() }
+		usbBtnLabel := func() string {
+			if isLCInside() {
+				return msg.HandoffSendToLCBtn()
+			}
+			return msg.TransferStartHandoff()
 		}
 
 		usbTransferRow := func(primary bool) {
-			ui.Row(c).FillWidth().Padding(14, 18).Gap(14).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, phUSB).Width(22).Height(22).TextColor(accentInk(t))
-				ui.Column(c).Grow(1).Gap(2).Children(func() {
-					ui.Text(c, msg.TransferUSBStatusLabel()).Bold().FontSize(14)
-					if m.usbVerified {
-						ui.Text(c, msg.TransferUSBVerified()).FontSize(12).TextColor(t.TextMuted)
-					} else {
-						ui.Text(c, msg.TransferUSBUnverified()).FontSize(12).TextColor(t.TextMuted)
-					}
-					ui.Row(c).Wrap().Gap(6).AlignItems(ui.Center).Children(func() {
-						status := m.transferStatusText(msg)
-						complete := !m.transferring && m.transferState == "done"
-						if m.transferring || complete {
-							deliveryProgress(c, "usb-transfer-progress", status, -1, complete).Width(48)
+			ui.Row().Style(s.Width(s.Fill), s.Padding(14, 18), s.Gap(14), s.Align(s.Center)).Children(func() {
+				ui.Icon(phUSB).Style(s.Width(22), s.Height(22), s.TextColor(accentInkColor))
+				ui.Column().Style(s.Grow(1), s.Gap(2)).Children(func() {
+					ui.Text(msg.TransferUSBStatusLabel()).Style(s.FontWeight(s.Bold), s.FontSize(14))
+					ui.Text(func() string {
+						if m.usbVerified.Get() {
+							return msg.TransferUSBVerified()
 						}
-						statusColor := accentInk(t)
-						if complete {
-							statusColor = successInk(t)
-						} else if m.transferState == "failed" {
-							statusColor = ui.Hex("#EF4444")
-						}
-						ui.Text(c.Key("transfer-status-line"), status).Role(ui.RoleStatus).FontSize(12).TextColor(statusColor)
+						return msg.TransferUSBUnverified()
+					}).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+					ui.Row().Style(s.Wrap(true), s.Gap(6), s.Align(s.Center)).Children(func() {
+						status := func() string { return m.transferStatusText(msg) }
+						complete := func() bool { return !m.transferring.Get() && m.transferState.Get() == "done" }
+						ui.Show(func() bool { return m.transferring.Get() || complete() }, func() {
+							deliveryProgress("usb-transfer-progress", status, func() float64 { return -1 }, complete).Style(s.Width(48))
+						})
+						ui.Text(status).Key("transfer-status-line").Role(ui.RoleStatus).Style(
+							s.FontSize(12),
+							s.TextColor(func() s.Color {
+								if complete() {
+									return successInkColor
+								}
+								if m.transferState.Get() == "failed" {
+									return s.Hex("#EF4444")
+								}
+								return accentInkColor
+							}),
+						)
 					})
 				})
-				handoffBtn := m.deviceBtn(c, msg, "transfer-handoff-btn", usbBtnLabel, primary && !readyToConfirm, m.transferring)
-				if handoffBtn.Clicked() {
-					m.handoffSelected()
-				}
+				ui.Show(func() bool { return primary && !readyToConfirm() }, func() {
+					m.deviceBtn(msg, "transfer-handoff-btn", usbBtnLabel, true, m.transferring).OnClick(func() {
+						m.handoffSelected()
+					})
+				}, func() {
+					m.deviceBtn(msg, "transfer-handoff-btn", usbBtnLabel, false, m.transferring).OnClick(func() {
+						m.handoffSelected()
+					})
+				})
 			})
 		}
 
 		directInstallRow := func(primary bool) {
-			ui.Row(c).FillWidth().Padding(14, 18).Gap(14).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, phLightningFill).Width(22).Height(22).TextColor(accentInk(t))
-				ui.Column(c).Grow(1).Gap(2).Children(func() {
-					ui.Text(c, msg.TransferDirectInstallTitle()).Bold().FontSize(14)
-					ui.Text(c, msg.TransferDirectInstallDesc()).FontSize(12).TextColor(t.TextMuted)
-					m.mu.Lock()
-					dOn := m.directInstallOn
-					dPct := m.directPct
-					dStage := m.directStage
-					dErr := m.directErr
-					dDone := m.directDoneMsg
-					m.mu.Unlock()
-					if dOn || dDone != "" {
-						ui.Row(c).Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-							stage := progressStageLabel(msg, dStage)
-							if dOn {
-								deliveryProgress(c, "direct-install-progress", stage, float64(dPct)/100, false).Width(160)
-								ui.Text(c, msg.ToolInstallRunning(stage, dPct)).FontSize(11).TextColor(accentInk(t))
-								return
-							}
-							deliveryProgress(c, "direct-install-progress", dDone, 1, true).Width(160)
-							ui.Text(c.Key("direct-install-done"), dDone).Role(ui.RoleStatus).FontSize(11).TextColor(successInk(t)).
-								Transition(feedbackBannerTransition)
+			ui.Row().Style(s.Width(s.Fill), s.Padding(14, 18), s.Gap(14), s.Align(s.Center)).Children(func() {
+				ui.Icon(phLightningFill).Style(s.Width(22), s.Height(22), s.TextColor(accentInkColor))
+				ui.Column().Style(s.Grow(1), s.Gap(2)).Children(func() {
+					ui.Text(msg.TransferDirectInstallTitle()).Style(s.FontWeight(s.Bold), s.FontSize(14))
+					ui.Text(msg.TransferDirectInstallDesc()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+					dOn := func() bool { return m.directInstallOn.Get() }
+					dDone := func() string { return m.directDoneMsg.Get() }
+					dErr := func() string { return m.directErr.Get() }
+					ui.Show(func() bool { return dOn() || dDone() != "" }, func() {
+						ui.Row().Style(s.Wrap(true), s.Gap(8), s.Align(s.Center)).Children(func() {
+							ui.Show(dOn, func() {
+								deliveryProgress("direct-install-progress",
+									func() string { return progressStageLabel(msg, m.directStage.Get()) },
+									func() float64 { return float64(m.directPct.Get()) / 100 },
+									func() bool { return false },
+								).Style(s.Width(160))
+								ui.Text(func() string {
+									return msg.ToolInstallRunning(progressStageLabel(msg, m.directStage.Get()), m.directPct.Get())
+								}).Style(s.FontSize(11), s.TextColor(accentInkColor))
+							}, func() {
+								deliveryProgress("direct-install-progress", dDone, func() float64 { return 1 }, func() bool { return true }).Style(s.Width(160))
+								ui.Text(dDone).Key("direct-install-done").Role(ui.RoleStatus).Style(s.FontSize(11), s.TextColor(successInkColor), feedbackBannerAttr)
+							})
 						})
-					} else if dErr != "" {
-						ui.Text(c.Key("direct-install-err"), msg.ToolInstallFailed(friendlyError(msg, dErr))).FontSize(11).TextColor(ui.Hex("#EF4444")).
-							Transition(feedbackBannerTransition)
-					}
-					if hasFile && extCount > 0 && !dOn {
-						skip := m.skipExtensionsFor == file.path
-						ui.Column(c).FillWidth().Padding(6, 0, 0, 0).Gap(3).Children(func() {
-							ui.Text(c.Key("direct-ext-note"), msg.TransferExtensionsNote(extCount)).
-								FontSize(11).TextColor(t.TextMuted)
-							if ui.Checkbox(c.Key("direct-skip-ext"), &skip, msg.TransferSkipExtensions()).
-								Cursor(ui.CursorPointer).Changed() {
-								if skip {
-									m.skipExtensionsFor = file.path
+					}, func() {
+						ui.Show(func() bool { return dErr() != "" }, func() {
+							ui.Text(func() string { return msg.ToolInstallFailed(friendlyError(msg, dErr())) }).Key("direct-install-err").Style(s.FontSize(11), s.TextColor(s.Hex("#EF4444")), feedbackBannerAttr)
+						})
+					})
+					ui.Dynamic(func() {
+						file, hasFile := m.selectedArchive()
+						if !hasFile || m.directInstallOn.Get() {
+							return
+						}
+						extCount := extensionCount(file)
+						if extCount <= 0 {
+							return
+						}
+						skip := ui.NewSignal(m.skipExtensionsFor.Peek() == file.path)
+						ui.Watch(func() bool { return m.skipExtensionsFor.Get() == file.path }, func(v, _ bool) {
+							skip.Set(v)
+						})
+						ui.Column().Style(s.Width(s.Fill), s.Padding(6, 0, 0, 0), s.Gap(3)).Children(func() {
+							ui.Text(msg.TransferExtensionsNote(extCount)).Key("direct-ext-note").
+								Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+							chk := ui.Checkbox(skip, msg.TransferSkipExtensions()).Key("direct-skip-ext").
+								Style(s.Cursor(s.CursorPointer))
+							chk.OnChange(func() {
+								if skip.Peek() {
+									m.skipExtensionsFor.Set(file.path)
 								} else {
-									m.skipExtensionsFor = ""
+									m.skipExtensionsFor.Set("")
 								}
-							}
+							})
 						})
-					}
+					})
 				})
-				directBtn := m.deviceBtn(c, msg, "transfer-direct-install-btn", msg.TransferDirectInstallBtn(), primary && !installedOnDevice, m.directInstallOn)
-				if directBtn.Clicked() {
-					m.directInstallSelected()
+				isDirectPrimary := func() bool {
+					_, installedOnDevice := m.findInstalledConflict(targetBundleIDFn())
+					return primary && !installedOnDevice
 				}
+				ui.Show(isDirectPrimary, func() {
+					m.deviceBtn(msg, "transfer-direct-install-btn", msg.TransferDirectInstallBtn(), true, m.directInstallOn).OnClick(func() {
+						m.directInstallSelected()
+					})
+				}, func() {
+					m.deviceBtn(msg, "transfer-direct-install-btn", msg.TransferDirectInstallBtn(), false, m.directInstallOn).OnClick(func() {
+						m.directInstallSelected()
+					})
+				})
 			})
 		}
 
-		insetGroup(c, "transfer-methods-group", func() {
-			if isDirectPreferred {
+		insetGroup("transfer-methods-group", func() {
+			ui.Show(isDirectPreferred, func() {
 				directInstallRow(true)
-				ui.Divider(c)
+				ui.Divider()
 				usbTransferRow(false)
-			} else {
+			}, func() {
 				usbTransferRow(true)
-				ui.Divider(c)
+				ui.Divider()
 				directInstallRow(false)
-			}
-			ui.Divider(c)
-			ui.Row(c).FillWidth().Padding(14, 18).Gap(14).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, phExport).Width(22).Height(22).TextColor(t.TextMuted)
-				ui.Column(c).Grow(1).Gap(2).Children(func() {
-					ui.Text(c, msg.TransferExportAlt()).Bold().FontSize(14)
-					ui.Text(c, msg.TransferExportAltDesc()).FontSize(12).TextColor(t.TextMuted)
+			})
+			ui.Divider()
+			ui.Row().Style(s.Width(s.Fill), s.Padding(14, 18), s.Gap(14), s.Align(s.Center)).Children(func() {
+				ui.Icon(phExport).Style(s.Width(22), s.Height(22), s.TextColor(s.Palette.TextMuted))
+				ui.Column().Style(s.Grow(1), s.Gap(2)).Children(func() {
+					ui.Text(msg.TransferExportAlt()).Style(s.FontWeight(s.Bold), s.FontSize(14))
+					ui.Text(msg.TransferExportAltDesc()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 				})
-				if uiBtn(c, "transfer-save-copy", msg.DiffExportBtn()).Clicked() {
+				uiBtn("transfer-save-copy", msg.DiffExportBtn()).OnClick(func() {
 					m.SaveCopy()
-				}
+				})
 			})
 		})
-		if m.transferState == "done" {
-			surfaceCard(c, "transferred-path-card").Padding(14, 16).Gap(6).Children(func() {
-				ui.Text(c, msg.HandoffDevicePathTitle()).Bold().FontSize(13)
-				if isLCInside {
-					monoText(c, msg.HandoffLCDevicePathValue(targetFilename)).FontSize(12).TextColor(accentInk(t))
-				} else {
-					monoText(c, msg.HandoffDevicePathValue(targetFilename)).FontSize(12).TextColor(accentInk(t))
-				}
-			})
-		}
-		if m.exportedPath != "" {
-			surfaceCard(c, "exported-mac-path-card").Padding(14, 16).Gap(6).Children(func() {
-				ui.Text(c, msg.HandoffMacPathTitle()).Bold().FontSize(13)
-				monoText(c, m.exportedPath).FontSize(12).TextColor(accentInk(t))
-			})
-		}
 
-		surfaceCard(c, "verify-install-card").Padding(16, 18).Gap(10).Children(func() {
-			ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(10).Children(func() {
-				ui.Text(c, msg.HandoffVerifyTitle()).Bold().FontSize(15).Grow(1)
-				if uiBtn(c, "verify-refresh-device", msg.HandoffVerifyCheckBtn()).Clicked() {
+		ui.Show(func() bool { return m.transferState.Get() == "done" }, func() {
+			surfaceCard("transferred-path-card").Style(s.Padding(14, 16), s.Gap(6)).Children(func() {
+				ui.Text(msg.HandoffDevicePathTitle()).Style(s.FontWeight(s.Bold), s.FontSize(13))
+				monoText(func() string {
+					if isLCInside() {
+						return msg.HandoffLCDevicePathValue(targetFilenameFn())
+					}
+					return msg.HandoffDevicePathValue(targetFilenameFn())
+				}).Style(s.FontSize(12), s.TextColor(accentInkColor))
+			})
+		})
+		ui.Show(func() bool { return m.exportedPath.Get() != "" }, func() {
+			surfaceCard("exported-mac-path-card").Style(s.Padding(14, 16), s.Gap(6)).Children(func() {
+				ui.Text(msg.HandoffMacPathTitle()).Style(s.FontWeight(s.Bold), s.FontSize(13))
+				monoText(m.exportedPath).Style(s.FontSize(12), s.TextColor(accentInkColor))
+			})
+		})
+
+		surfaceCard("verify-install-card").Style(s.Padding(16, 18), s.Gap(10)).Children(func() {
+			ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(10)).Children(func() {
+				ui.Text(msg.HandoffVerifyTitle()).Style(s.FontWeight(s.Bold), s.FontSize(15), s.Grow(1))
+				uiBtn("verify-refresh-device", msg.HandoffVerifyCheckBtn()).OnClick(func() {
 					m.detectDevices()
+				})
+			})
+			ui.Dynamic(func() {
+				bid := targetBundleIDFn()
+				lcMatch, lcInstalled := m.findInstalledLCApp(bid)
+				installedMatch, installedOnDevice := m.findInstalledConflict(bid)
+				lc := m.lcApp.Get()
+				if isLCInside() && lcInstalled {
+					ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+						ui.Icon(phCheckCircleFill).Style(s.Width(18), s.Height(18), s.TextColor(s.Hex("#10B981")))
+						ui.Text(msg.HandoffVerifyLCDetected(valueOrUnknown(msg, lcMatch.Name), lcMatch.BundleID, valueOrUnknown(msg, lcMatch.Version))).Key("verify-status-text").Role(ui.RoleStatus).Style(s.FontSize(12), s.Grow(1))
+					})
+				} else if isLCInside() && lc != nil {
+					ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+						ui.Icon(phCheckCircleFill).Style(s.Width(18), s.Height(18), s.TextColor(s.Hex("#10B981")))
+						ui.Text(msg.HandoffVerifyLCReady(lc.BundleID)).Key("verify-status-text").Role(ui.RoleStatus).Style(s.FontSize(12), s.Grow(1))
+					})
+				} else if installedOnDevice {
+					ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+						ui.Icon(phCheckCircleFill).Style(s.Width(18), s.Height(18), s.TextColor(s.Hex("#10B981")))
+						ui.Text(msg.HandoffVerifyMatch(valueOrUnknown(msg, installedMatch.Name), installedMatch.BundleID, valueOrUnknown(msg, installedMatch.Version))).Key("verify-status-text").Role(ui.RoleStatus).Style(s.FontSize(12), s.Grow(1))
+					})
+				} else {
+					ui.Text(msg.HandoffVerifyNotFound(valueOrUnknown(msg, bid))).Key("verify-status-text").Role(ui.RoleStatus).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 				}
 			})
-			if isLCInside && lcInstalled {
-				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					ui.Icon(c, phCheckCircleFill).Width(18).Height(18).TextColor(ui.Hex("#10B981"))
-					ui.Text(c.Key("verify-status-text"), msg.HandoffVerifyLCDetected(valueOrUnknown(msg, lcMatch.Name), lcMatch.BundleID, valueOrUnknown(msg, lcMatch.Version))).Role(ui.RoleStatus).FontSize(12).Grow(1)
-				})
-			} else if isLCInside && m.lcApp != nil {
-				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					ui.Icon(c, phCheckCircleFill).Width(18).Height(18).TextColor(ui.Hex("#10B981"))
-					ui.Text(c.Key("verify-status-text"), msg.HandoffVerifyLCReady(m.lcApp.BundleID)).Role(ui.RoleStatus).FontSize(12).Grow(1)
-				})
-			} else if installedOnDevice {
-				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					ui.Icon(c, phCheckCircleFill).Width(18).Height(18).TextColor(ui.Hex("#10B981"))
-					ui.Text(c.Key("verify-status-text"), msg.HandoffVerifyMatch(valueOrUnknown(msg, installedMatch.Name), installedMatch.BundleID, valueOrUnknown(msg, installedMatch.Version))).Role(ui.RoleStatus).FontSize(12).Grow(1)
-				})
-			} else {
-				ui.Text(c.Key("verify-status-text"), msg.HandoffVerifyNotFound(valueOrUnknown(msg, targetBundleID))).Role(ui.RoleStatus).FontSize(12).TextColor(t.TextMuted)
-			}
-			ui.Row(c).Gap(10).Children(func() {
-				if uiBtn(c, "transfer-back", msg.NavBack()).Clicked() {
+			ui.Row().Style(s.Gap(10)).Children(func() {
+				uiBtn("transfer-back", msg.NavBack()).OnClick(func() {
 					m.goTaskSection("文件", 3)
+				})
+				confirmLabel := func() string {
+					if isLCInside() {
+						return msg.HandoffVerifyLCConfirmBtn()
+					}
+					return msg.HandoffUserConfirmBtn()
 				}
-				confirmLabel := msg.HandoffUserConfirmBtn()
-				if isLCInside {
-					confirmLabel = msg.HandoffVerifyLCConfirmBtn()
-				}
-				var confirmBtn ui.Element
-				if readyToConfirm {
-					confirmBtn = uiPrimaryBtn(c, "handoff-user-confirm", confirmLabel)
-				} else {
-					confirmBtn = uiBtn(c, "handoff-user-confirm", confirmLabel)
-				}
-				if confirmBtn.Clicked() {
-					m.userConfirmed = true
+				onConfirm := func() {
+					m.userConfirmed.Set(true)
 					m.goTaskSection("维护", 5)
 				}
+				ui.Show(readyToConfirm, func() {
+					uiPrimaryBtn("handoff-user-confirm", confirmLabel).OnClick(onConfirm)
+				}, func() {
+					uiBtn("handoff-user-confirm", confirmLabel).OnClick(onConfirm)
+				})
 			})
 		})
 	}
 
 	sidePane := func() {
-		insetGroup(c, "transfer-next-steps-group", func() {
-			ui.Column(c).FillWidth().Padding(16, 18).Gap(8).Children(func() {
-				if isLCInside {
-					ui.Text(c, msg.HandoffLCStepsTitle()).Bold().FontSize(14)
-					ui.Text(c, msg.HandoffLCStep1()).FontSize(12)
-					ui.Text(c, msg.HandoffLCStep2()).FontSize(12)
-					ui.Text(c, msg.HandoffLCStep3(targetFilename)).FontSize(12)
-				} else {
-					ui.Text(c, msg.TransferNextSteps()).Bold().FontSize(14)
-					ui.Text(c, msg.TransferNextStep1()).FontSize(12)
-					ui.Text(c, msg.TransferNextStep2()).FontSize(12)
-					ui.Text(c, msg.TransferNextStep3()).FontSize(12)
-				}
-			})
-		})
-		if isLCInside {
-			insetGroup(c, "transfer-lc-advanced-group", func() {
-				ui.Column(c).FillWidth().Padding(14, 16).Gap(8).Transition(heightTransition).Children(func() {
-					ui.Collapsible(c.Key("lc-advanced-collapsible"), msg.LcAdvancedTitle(), &m.showLCAdvanced, func() {
-						ui.Column(c).FillWidth().Gap(6).Padding(4, 0, 0, 0).Children(func() {
-							ui.Text(c, msg.LcAdvancedMultiTitle()).Bold().FontSize(12)
-							ui.Text(c, msg.LcAdvancedMultiDesc()).FontSize(11).TextColor(t.TextMuted)
-							if uiBtn(c, "handoff-iphone-shortcuts", msg.ShortcutsTitle()).Clicked() {
-								m.openHelp(helpShortcutLaunch)
-							}
-						})
-					}).Cursor(ui.CursorPointer)
+		insetGroup("transfer-next-steps-group", func() {
+			ui.Column().Style(s.Width(s.Fill), s.Padding(16, 18), s.Gap(8)).Children(func() {
+				ui.Show(isLCInside, func() {
+					ui.Text(msg.HandoffLCStepsTitle()).Style(s.FontWeight(s.Bold), s.FontSize(14))
+					ui.Text(msg.HandoffLCStep1()).Style(s.FontSize(12))
+					ui.Text(msg.HandoffLCStep2()).Style(s.FontSize(12))
+					ui.Text(func() string { return msg.HandoffLCStep3(targetFilenameFn()) }).Style(s.FontSize(12))
+				}, func() {
+					ui.Text(msg.TransferNextSteps()).Style(s.FontWeight(s.Bold), s.FontSize(14))
+					ui.Text(msg.TransferNextStep1()).Style(s.FontSize(12))
+					ui.Text(msg.TransferNextStep2()).Style(s.FontSize(12))
+					ui.Text(msg.TransferNextStep3()).Style(s.FontSize(12))
 				})
 			})
-		}
-		if uiBtn(c, "transfer-missing-file-help", msg.HelpTopicMissingFileTitle()).Clicked() {
+		})
+		ui.Show(isLCInside, func() {
+			insetGroup("transfer-lc-advanced-group", func() {
+				ui.Column().Style(s.Width(s.Fill), s.Padding(14, 16), s.Gap(8), ui.Animate(heightTransition)).Children(func() {
+					ui.Collapsible(msg.LcAdvancedTitle(), m.showLCAdvanced, func() {
+						ui.Column().Style(s.Width(s.Fill), s.Gap(6), s.Padding(4, 0, 0, 0)).Children(func() {
+							ui.Text(msg.LcAdvancedMultiTitle()).Style(s.FontWeight(s.Bold), s.FontSize(12))
+							ui.Text(msg.LcAdvancedMultiDesc()).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+							uiBtn("handoff-iphone-shortcuts", msg.ShortcutsTitle()).OnClick(func() {
+								m.openHelp(helpShortcutLaunch)
+							})
+						})
+					}).Key("lc-advanced-collapsible").
+						Style(s.Cursor(s.CursorPointer))
+				})
+			})
+		})
+		uiBtn("transfer-missing-file-help", msg.HelpTopicMissingFileTitle()).OnClick(func() {
 			m.openHelp("missing")
-		}
+		})
 	}
-	winW, _ := c.Size()
-	if compact || (winW > 0 && winW < mediumWidth) {
-		ui.Column(c).FillWidth().Gap(14).Children(func() {
+
+	winSize := c.Size()
+	stack := func() bool {
+		w := winSize.Get().Width
+		return compact || (w > 0 && w < mediumWidth)
+	}
+	ui.Show(stack, func() {
+		ui.Column().Style(s.Width(s.Fill), s.Gap(14)).Children(func() {
 			mainPane()
 			sidePane()
 		})
-		return
-	}
-	ui.Row(c).FillWidth().Gap(18).AlignItems(ui.Stretch).Children(func() {
-		ui.Column(c).Grow(1).MinWidth(0).Gap(14).Children(mainPane)
-		ui.Column(c).Width(248).Shrink(0).Gap(14).Children(sidePane)
+	}, func() {
+		ui.Row().Style(s.Width(s.Fill), s.Gap(18), s.Align(s.Stretch)).Children(func() {
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(14)).Children(mainPane)
+			ui.Column().Style(s.Width(248), s.NoShrink(true), s.Gap(14)).Children(sidePane)
+		})
 	})
 }
 
-func (m *Model) maintainView(c *ui.Context, msg locales.Messages, _ bool) {
-	t := c.Theme()
-	m.taskHeaderAndSteps(c, msg, 5)
+func (m *Model) maintainView(msg locales.Messages, _ bool) {
+	c := ui.Current()
+	m.taskHeaderAndSteps(msg, 5)
 
-	if m.recoveryMode {
-		ui.Column(c).FillWidth().Gap(4).Children(func() {
-			ui.Text(c, msg.MaintainRecoveryTitle()).FontSize(26).Bold()
-			ui.Text(c, msg.MaintainRecoverySubtitle()).TextColor(t.TextMuted)
+	ui.Show(m.recoveryMode, func() {
+		ui.Column().Style(s.Width(s.Fill), s.Gap(4)).Children(func() {
+			ui.Text(msg.MaintainRecoveryTitle()).Style(s.FontSize(26), s.FontWeight(s.Bold))
+			ui.Text(msg.MaintainRecoverySubtitle()).Style(s.TextColor(s.Palette.TextMuted))
 		})
-		insetGroup(c, "recovery-branches-group", func() {
-			ui.Row(c).FillWidth().Padding(16, 18).Gap(14).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, phCheckCircleFill).Width(20).Height(20).TextColor(ui.Hex("#10B981"))
-				ui.Column(c).Grow(1).Gap(3).Children(func() {
-					ui.Text(c, msg.MaintainRecoveryOpenableTitle()).Bold().FontSize(14)
-					ui.Text(c, msg.MaintainRecoveryOpenableDesc()).FontSize(12).TextColor(t.TextMuted)
+		insetGroup("recovery-branches-group", func() {
+			ui.Row().Style(s.Width(s.Fill), s.Padding(16, 18), s.Gap(14), s.Align(s.Center)).Children(func() {
+				ui.Icon(phCheckCircleFill).Style(s.Width(20), s.Height(20), s.TextColor(s.Hex("#10B981")))
+				ui.Column().Style(s.Grow(1), s.Gap(3)).Children(func() {
+					ui.Text(msg.MaintainRecoveryOpenableTitle()).Style(s.FontWeight(s.Bold), s.FontSize(14))
+					ui.Text(msg.MaintainRecoveryOpenableDesc()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 				})
-				if uiBtn(c, "recovery-back-maintain", msg.MaintainBackToMaintain()).Clicked() {
-					m.recoveryMode = false
+				uiBtn("recovery-back-maintain", msg.MaintainBackToMaintain()).OnClick(func() {
+					m.recoveryMode.Set(false)
+				})
+			})
+			ui.Divider()
+			m.recoveryInstallRow(msg)
+			m.toolInstallStatusRow(msg)
+		})
+	}, func() {
+		ui.Show(m.userConfirmed, func() {
+			ui.Row().Style(s.Gap(12), s.Align(s.Center)).Children(func() {
+				brandLogoBadge(42)
+				ui.Text(msg.MaintainTitle()).Style(s.FontSize(26), s.FontWeight(s.Bold))
+			})
+		})
+		ui.Column().Style(s.Width(s.Fill), s.Gap(4)).Children(func() {
+			ui.Show(func() bool { return !m.userConfirmed.Get() }, func() {
+				ui.Text(msg.MaintainTitle()).Style(s.FontSize(26), s.FontWeight(s.Bold))
+			})
+			ui.Text(msg.MaintainSubtitle()).Style(s.TextColor(s.Palette.TextMuted))
+			ui.Show(func() bool { return m.maintainApp.Get() != "" }, func() {
+				ui.Text(func() string { return msg.MaintainTargetApp(m.maintainApp.Get()) }).Style(s.FontSize(12), s.FontWeight(s.Bold), s.TextColor(accentInkColor))
+			})
+		})
+
+		surfaceCard("maintain-steps-card").Style(s.Padding(18, 20), s.Gap(10)).Children(func() {
+			ui.Row().Style(s.Gap(10), s.Align(s.Center)).Children(func() {
+				ui.Icon(phRefresh).Style(s.Width(20), s.Height(20), s.TextColor(accentInkColor))
+				ui.Text(msg.MaintainStepsTitle()).Style(s.FontWeight(s.Bold), s.FontSize(15))
+			})
+			ui.Show(func() bool { return m.installRoute.Get() == "livecontainer" && m.lcPlacement.Get() != "outside" }, func() {
+				ui.Row().Style(s.Width(s.Fill), s.Padding(10, 12), s.Gap(8), s.Radius(8), s.Background(s.Palette.Selection), s.Align(s.Center)).Children(func() {
+					ui.Icon(phInfo).Style(s.Width(16), s.Height(16), s.TextColor(accentInkColor))
+					ui.Text(msg.MaintainLCHint()).Style(s.FontSize(12), s.Grow(1))
+				})
+			})
+			ui.Text(msg.MaintainStep1()).Style(s.FontSize(13))
+			ui.Text(msg.MaintainStep2()).Style(s.FontSize(13))
+			ui.Text(msg.MaintainStep3()).Style(s.FontSize(13))
+			ui.Divider()
+			ui.Text(msg.MaintainExpiryNote()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+			uiBtn("maintain-verify-profile", msg.MaintainVerifyProfile()).OnClick(func() {
+				c.OpenURL("https://livecontainer.github.io/docs/guides/refresh-verification")
+			})
+		})
+		ui.Row().Style(s.Gap(10)).Children(func() {
+			uiBtn("maintain-recovery-btn", msg.MaintainRecoveryBtn()).OnClick(func() {
+				m.recoveryMode.Set(true)
+			})
+			uiPrimaryBtn("maintain-home-btn", msg.GuideFinish()).OnClick(func() {
+				m.section.Set("准备")
+			})
+		})
+		m.shortcutsPanel(msg)
+	})
+}
+
+func (m *Model) recoveryInstallRow(msg locales.Messages) {
+	c := ui.Current()
+	ui.Column().Style(s.Width(s.Fill), s.Padding(16, 18), s.Gap(8)).Children(func() {
+		ui.Row().Style(s.Width(s.Fill), s.Gap(10), s.Align(s.Center)).Children(func() {
+			ui.Icon(phWarningFill).Style(s.Width(20), s.Height(20), s.TextColor(s.Hex("#F59E0B")))
+			ui.Text(msg.MaintainRecoveryExpiredTitle()).Style(s.Grow(1), s.FontWeight(s.Bold), s.FontSize(14))
+		})
+		ui.Text(msg.MaintainRecoveryExpiredDesc()).Style(s.FontSize(13))
+		ui.Text(msg.MaintainRecoveryOriginalInstaller()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+		ui.Show(func() bool { return m.lcApp.Get() != nil }, func() {
+			monoText(func() string {
+				if lc := m.lcApp.Get(); lc != nil {
+					return msg.MaintainRecoveryTarget(lc.BundleID)
+				}
+				return ""
+			}).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+		})
+		ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(8)).Children(func() {
+			m.deviceBtn(msg, "recover-lcss-btn", msg.MaintainRecoveryLCBtn(), true, func() bool {
+				return m.toolInstalling.Get() || m.lcApp.Get() == nil
+			}).OnClick(func() {
+				if lc := m.lcApp.Peek(); lc != nil {
+					m.installEcosystemTool(installer.TargetLiveContainerLCSS, lc.BundleID)
 				}
 			})
-			ui.Divider(c)
-			m.recoveryInstallRow(c, msg)
-			m.toolInstallStatusRow(c, msg)
-		})
-		return
-	}
-
-	if m.userConfirmed {
-		ui.Row(c).Gap(12).AlignItems(ui.Center).Children(func() {
-			brandLogoBadge(c, 42)
-			ui.Text(c, msg.MaintainTitle()).FontSize(26).Bold()
-		})
-	}
-	ui.Column(c).FillWidth().Gap(4).Children(func() {
-		if !m.userConfirmed {
-			ui.Text(c, msg.MaintainTitle()).FontSize(26).Bold()
-		}
-		ui.Text(c, msg.MaintainSubtitle()).TextColor(t.TextMuted)
-		if m.maintainApp != "" {
-			ui.Text(c, msg.MaintainTargetApp(m.maintainApp)).FontSize(12).Bold().TextColor(accentInk(t))
-		}
-	})
-
-	surfaceCard(c, "maintain-steps-card").Padding(18, 20).Gap(10).Children(func() {
-		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-			ui.Icon(c, phRefresh).Width(20).Height(20).TextColor(accentInk(t))
-			ui.Text(c, msg.MaintainStepsTitle()).Bold().FontSize(15)
-		})
-		if m.installRoute == "livecontainer" && m.lcPlacement != "outside" {
-			ui.Row(c).FillWidth().Padding(10, 12).Gap(8).Radius(8).Background(t.Selection).AlignItems(ui.Center).Children(func() {
-				ui.Icon(c, phInfo).Width(16).Height(16).TextColor(accentInk(t))
-				ui.Text(c, msg.MaintainLCHint()).FontSize(12).Grow(1)
-			})
-		}
-		ui.Text(c, msg.MaintainStep1()).FontSize(13)
-		ui.Text(c, msg.MaintainStep2()).FontSize(13)
-		ui.Text(c, msg.MaintainStep3()).FontSize(13)
-		ui.Divider(c)
-		ui.Text(c, msg.MaintainExpiryNote()).FontSize(12).TextColor(t.TextMuted)
-		if uiBtn(c, "maintain-verify-profile", msg.MaintainVerifyProfile()).Clicked() {
-			c.OpenURL("https://livecontainer.github.io/docs/guides/refresh-verification")
-		}
-	})
-	ui.Row(c).Gap(10).Children(func() {
-		if uiBtn(c, "maintain-recovery-btn", msg.MaintainRecoveryBtn()).Clicked() {
-			m.recoveryMode = true
-		}
-		if uiPrimaryBtn(c, "maintain-home-btn", msg.GuideFinish()).Clicked() {
-			m.section = "准备"
-		}
-	})
-	m.shortcutsPanel(c, msg)
-}
-
-func (m *Model) recoveryInstallRow(c *ui.Context, msg locales.Messages) {
-	t := c.Theme()
-	m.mu.Lock()
-	lc, busy := m.lcApp, m.toolInstalling
-	m.mu.Unlock()
-	ui.Column(c).FillWidth().Padding(16, 18).Gap(8).Children(func() {
-		ui.Row(c).FillWidth().Gap(10).AlignItems(ui.Center).Children(func() {
-			ui.Icon(c, phWarningFill).Width(20).Height(20).TextColor(ui.Hex("#F59E0B"))
-			ui.Text(c, msg.MaintainRecoveryExpiredTitle()).Grow(1).Bold().FontSize(14)
-		})
-		ui.Text(c, msg.MaintainRecoveryExpiredDesc()).FontSize(13)
-		ui.Text(c, msg.MaintainRecoveryOriginalInstaller()).FontSize(12).TextColor(t.TextMuted)
-		if lc != nil {
-			monoText(c, msg.MaintainRecoveryTarget(lc.BundleID)).FontSize(11).TextColor(t.TextMuted)
-		}
-		ui.Row(c).FillWidth().Wrap().Gap(8).Children(func() {
-			if m.deviceBtn(c, msg, "recover-lcss-btn", msg.MaintainRecoveryLCBtn(), true, busy || lc == nil).Clicked() && lc != nil {
-				m.installEcosystemTool(installer.TargetLiveContainerLCSS, lc.BundleID)
-			}
-			if uiBtn(c, "recovery-open-setup", msg.ToolsOpenGuide()).Clicked() {
+			uiBtn("recovery-open-setup", msg.ToolsOpenGuide()).OnClick(func() {
 				c.OpenURL("https://livecontainer.github.io/docs/installation/lc_sidestore")
-			}
+			})
 		})
 	})
 }
 
-func (m *Model) toolInstallStatusRow(c *ui.Context, msg locales.Messages) {
-	t := c.Theme()
-	m.mu.Lock()
-	busy := m.toolInstalling
-	pct := m.toolInstallPct
-	stage := m.toolInstallMsg
-	errMsg := m.toolInstallErr
-	done := m.toolInstallDone
-	m.mu.Unlock()
-	if !busy && stage == "" && errMsg == "" {
-		return
-	}
-	ui.Divider(c)
-	ui.Column(c).FillWidth().Padding(10, 18).Gap(6).Children(func() {
-		localizedStage := progressStageLabel(msg, stage)
-		if busy || done {
-			deliveryProgress(c, "tool-install-progress", localizedStage, float64(pct)/100, done).FillWidth()
-		}
-		if busy {
-			ui.Text(c, msg.ToolInstallRunning(localizedStage, pct)).FontSize(12).TextColor(accentInk(t))
-		} else if errMsg != "" {
-			ui.Text(c.Key("tool-install-err"), msg.ToolInstallFailed(friendlyError(msg, errMsg))).FontSize(12).TextColor(ui.Hex("#EF4444")).
-				Transition(feedbackBannerTransition)
-		} else if stage != "" {
-			ui.Text(c.Key("tool-install-done"), localizedStage).Role(ui.RoleStatus).FontSize(12).Bold().TextColor(successInk(t)).
-				Transition(feedbackBannerTransition)
-			if done {
-				ui.Column(c).FillWidth().Padding(10, 12).Gap(4).Radius(8).Background(t.Selection).Children(func() {
-					ui.Text(c, msg.PostInstallChecklistTitle()).Bold().FontSize(12)
-					ui.Text(c, msg.PostInstallStepDevMode()).FontSize(11).TextColor(t.TextMuted)
-					ui.Text(c, msg.PostInstallStepTrust()).FontSize(11).TextColor(t.TextMuted)
-					ui.Text(c, msg.PostInstallStepRefresh()).FontSize(11).TextColor(t.TextMuted)
-					ui.Text(c, msg.PostInstallStepLCSS()).FontSize(11).TextColor(t.TextMuted)
+func (m *Model) toolInstallStatusRow(msg locales.Messages) {
+	ui.Show(func() bool {
+		return m.toolInstalling.Get() || m.toolInstallMsg.Get() != "" || m.toolInstallErr.Get() != ""
+	}, func() {
+		ui.Divider()
+		ui.Column().Style(s.Width(s.Fill), s.Padding(10, 18), s.Gap(6)).Children(func() {
+			localizedStage := func() string { return progressStageLabel(msg, m.toolInstallMsg.Get()) }
+			ui.Show(func() bool { return m.toolInstalling.Get() || m.toolInstallDone.Get() }, func() {
+				deliveryProgress("tool-install-progress", localizedStage, func() float64 {
+					return float64(m.toolInstallPct.Get()) / 100
+				}, m.toolInstallDone.Get).Style(s.Width(s.Fill))
+			})
+			ui.Show(m.toolInstalling, func() {
+				ui.Text(func() string {
+					return msg.ToolInstallRunning(localizedStage(), m.toolInstallPct.Get())
+				}).Style(s.FontSize(12), s.TextColor(accentInkColor))
+			}, func() {
+				ui.Show(func() bool { return m.toolInstallErr.Get() != "" }, func() {
+					ui.Text(func() string { return msg.ToolInstallFailed(friendlyError(msg, m.toolInstallErr.Get())) }).Key("tool-install-err").Style(s.FontSize(12), s.TextColor(s.Hex("#EF4444")), feedbackBannerAttr)
+				}, func() {
+					ui.Show(func() bool { return m.toolInstallMsg.Get() != "" }, func() {
+						ui.Text(localizedStage).Key("tool-install-done").Role(ui.RoleStatus).Style(s.FontSize(12), s.FontWeight(s.Bold), s.TextColor(successInkColor), feedbackBannerAttr)
+						ui.Show(m.toolInstallDone, func() {
+							ui.Column().Style(s.Width(s.Fill), s.Padding(10, 12), s.Gap(4), s.Radius(8), s.Background(s.Palette.Selection)).Children(func() {
+								ui.Text(msg.PostInstallChecklistTitle()).Style(s.FontWeight(s.Bold), s.FontSize(12))
+								ui.Text(msg.PostInstallStepDevMode()).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+								ui.Text(msg.PostInstallStepTrust()).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+								ui.Text(msg.PostInstallStepRefresh()).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+								ui.Text(msg.PostInstallStepLCSS()).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+							})
+						})
+					})
 				})
-			}
-		}
+			})
+		})
 	})
 }
 
 func (m *Model) triggerDeveloperMode() {
-	if !m.hasConnectedDevice() {
+	if !m.hasConnectedDevicePeek() {
 		return
 	}
-	m.mu.Lock()
-	dev := m.devices[0]
-	m.devModeErr = ""
-	m.devModeMsg = ""
-	m.mu.Unlock()
+	dev := m.devices.Peek()[0]
+	m.devModeErr.Set("")
+	m.devModeMsg.Set("")
 
 	go func() {
 		sess, err := device.DialSession(nil, dev.ID, dev.UDID)
@@ -1589,147 +1708,117 @@ func (m *Model) triggerDeveloperMode() {
 				_ = sess.EnableDeveloperMode()
 			}
 		}
-		curMsg := m.msg(nil)
-		m.mu.Lock()
-		if err != nil {
-			m.devModeErr = err.Error()
-		} else {
-			m.devModeMsg = curMsg.DeviceDevModeRevealed()
-		}
-		m.mu.Unlock()
-		if m.win != nil {
-			mygo.RunOnMain(func() { m.win.Invalidate() })
-		}
+		m.onUI(func() {
+			curMsg := m.msgPeek()
+			if err != nil {
+				m.devModeErr.Set(err.Error())
+			} else {
+				m.devModeMsg.Set(curMsg.DeviceDevModeRevealed())
+			}
+		})
 	}()
 }
 
 func (m *Model) confirmToolInstall(target installer.ToolTarget) {
-	m.mu.Lock()
-	m.pendingToolInstall = target
-	m.skipToolExtensions = false
-	m.mu.Unlock()
+	m.skipToolExtensions.Set(false)
+	m.pendingToolInstall.Set(target)
 }
 
-func (m *Model) toolInstallConfirmModal(c *ui.Context, msg locales.Messages) {
-	m.mu.Lock()
-	target := m.pendingToolInstall
-	embedded := m.sideStoreEmbedded
-	standalone := m.sideStoreApp != nil
-	m.mu.Unlock()
-	if target == "" {
-		return
-	}
+func (m *Model) toolInstallConfirmModal(msg locales.Messages) {
+	ui.DialogFor(m.pendingToolInstall, func(target installer.ToolTarget, panel ui.Element) {
+		panel.Key("tool-confirm-modal").Style(s.Width(420), s.Gap(12))
 
-	t := c.Theme()
-	var toolName, body, conflict string
-	switch target {
-	case installer.TargetSideStore:
-		toolName = "SideStore"
-		body = msg.ToolConfirmSideStoreDesc()
-		if embedded {
-			conflict = msg.ToolConfirmConflictEmbedded()
+		var toolName, body, conflict string
+		embedded := m.sideStoreEmbedded.Peek()
+		standalone := m.sideStoreApp.Peek() != nil
+		switch target {
+		case installer.TargetSideStore:
+			toolName = "SideStore"
+			body = msg.ToolConfirmSideStoreDesc()
+			if embedded {
+				conflict = msg.ToolConfirmConflictEmbedded()
+			}
+		case installer.TargetLiveContainerLCSS:
+			toolName = "LiveContainer + SideStore"
+			body = msg.ToolConfirmLCSSDesc()
+			if standalone {
+				conflict = msg.ToolConfirmConflictStandalone()
+			}
+		case installer.TargetLiveContainerOnly:
+			toolName = "LiveContainer"
+			body = msg.ToolConfirmLCOnlyDesc()
+		default:
+			toolName = string(target)
 		}
-	case installer.TargetLiveContainerLCSS:
-		toolName = "LiveContainer + SideStore"
-		body = msg.ToolConfirmLCSSDesc()
-		if standalone {
-			conflict = msg.ToolConfirmConflictStandalone()
-		}
-	case installer.TargetLiveContainerOnly:
-		toolName = "LiveContainer"
-		body = msg.ToolConfirmLCOnlyDesc()
-	default:
-		toolName = string(target)
-	}
 
-	open := true
-	ui.Modal(c.Key("tool-confirm-modal"), &open, func() {
-		ui.Column(c).Width(420).Gap(12).Children(func() {
-			ui.Text(c, msg.ToolConfirmTitle(toolName)).Bold().FontSize(16)
-			ui.Text(c, body).FontSize(12)
-			if conflict != "" {
-				ui.Row(c).FillWidth().Padding(10, 12).Gap(8).Radius(8).
-					Background(t.SurfaceHover).Border(1, ui.Hex("#F59E0B")).AlignItems(ui.Start).Children(func() {
-					ui.Icon(c, phWarningFill).Width(16).Height(16).TextColor(ui.Hex("#F59E0B"))
-					ui.Text(c, conflict).FontSize(11).Grow(1)
+		ui.Text(msg.ToolConfirmTitle(toolName)).Style(s.FontWeight(s.Bold), s.FontSize(16))
+		ui.Text(body).Style(s.FontSize(12))
+		if conflict != "" {
+			ui.Row().Style(s.Width(s.Fill), s.Padding(10, 12), s.Gap(8), s.Radius(8), s.Background(s.Palette.SurfaceHover), s.BorderWidth(1), s.BorderColor(s.Hex("#F59E0B")), s.Align(s.Start)).Children(func() {
+				ui.Icon(phWarningFill).Style(s.Width(16), s.Height(16), s.TextColor(s.Hex("#F59E0B")))
+				ui.Text(conflict).Style(s.FontSize(11), s.Grow(1))
+			})
+		}
+		if target == installer.TargetLiveContainerLCSS || target == installer.TargetLiveContainerOnly {
+			keep := ui.NewSignal(!m.skipToolExtensions.Peek())
+			ui.Column().Style(s.Width(s.Fill), s.Gap(2)).Children(func() {
+				chk := ui.Checkbox(keep, msg.LcToolKeepExtensions()).Key("tool-keep-extensions").
+					Style(s.Cursor(s.CursorPointer))
+				chk.OnChange(func() {
+					m.skipToolExtensions.Set(!keep.Peek())
 				})
-			}
-			if target == installer.TargetLiveContainerLCSS || target == installer.TargetLiveContainerOnly {
-				keep := !m.skipToolExtensions
-				ui.Column(c).FillWidth().Gap(2).Children(func() {
-					if ui.Checkbox(c.Key("tool-keep-extensions"), &keep, msg.LcToolKeepExtensions()).
-						Cursor(ui.CursorPointer).Changed() {
-						m.skipToolExtensions = !keep
-					}
-					ui.Text(c, msg.LcToolKeepExtensionsDesc()).FontSize(11).TextColor(t.TextMuted)
-				})
-			}
-			ui.Row(c).FillWidth().Gap(8).Justify(ui.End).Children(func() {
-				if uiBtn(c, "tool-confirm-cancel", msg.LibraryCancel()).Clicked() {
-					m.mu.Lock()
-					m.pendingToolInstall = ""
-					m.mu.Unlock()
-				}
-				confirmBtn := m.deviceBtn(c, msg, "tool-confirm-ok", msg.ToolConfirmInstallBtn(), true, false)
-				if confirmBtn.Clicked() {
-					m.mu.Lock()
-					m.pendingToolInstall = ""
-					m.mu.Unlock()
-					m.installEcosystemTool(target, "")
-				}
+				ui.Text(msg.LcToolKeepExtensionsDesc()).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+			})
+		}
+		ui.Row().Style(s.Width(s.Fill), s.Gap(8), s.Justify(s.End)).Children(func() {
+			uiBtn("tool-confirm-cancel", msg.LibraryCancel()).OnClick(func() {
+				m.pendingToolInstall.Set("")
+			})
+			m.deviceBtn(msg, "tool-confirm-ok", msg.ToolConfirmInstallBtn(), true, false).OnClick(func() {
+				m.pendingToolInstall.Set("")
+				m.installEcosystemTool(target, "")
 			})
 		})
 	})
-	if !open {
-		m.mu.Lock()
-		m.pendingToolInstall = ""
-		m.mu.Unlock()
-	}
 }
 
 func (m *Model) recordStore() *installer.RecordStore {
 	return installer.NewRecordStore(filepath.Join(localDataDir(), "installed_records.json"))
 }
+
 func (m *Model) installEcosystemTool(target installer.ToolTarget, recoveryBundleID string) {
-	msg := m.msg(nil)
-	m.mu.Lock()
-	if len(m.devices) == 0 || m.deviceErr != "" {
-		m.toolInstallErr = msg.ToolInstallNeedDevice()
-		m.mu.Unlock()
+	msg := m.msgPeek()
+	devs := m.devices.Peek()
+	if len(devs) == 0 || m.deviceErr.Peek() != "" {
+		m.toolInstallErr.Set(msg.ToolInstallNeedDevice())
 		return
 	}
 	if m.services.Accounts == nil || !m.services.Accounts.Developer().SignedIn() {
-		m.toolInstallErr = msg.ToolInstallNeedLogin()
-		m.mu.Unlock()
+		m.toolInstallErr.Set(msg.ToolInstallNeedLogin())
 		source := "device"
 		if recoveryBundleID != "" {
 			source = "task"
 		}
-		m.navigateToAccountForLogin(source, m.section, m.taskStage)
+		m.navigateToAccountForLogin(source, m.section.Peek(), m.taskStage.Peek())
 		return
 	}
-	if recoveryBundleID != "" && (m.lcApp == nil || m.lcApp.BundleID != recoveryBundleID) {
-		m.toolInstallErr = msg.MaintainRecoveryOriginalInstaller()
-		m.mu.Unlock()
+	lc := m.lcApp.Peek()
+	if recoveryBundleID != "" && (lc == nil || lc.BundleID != recoveryBundleID) {
+		m.toolInstallErr.Set(msg.MaintainRecoveryOriginalInstaller())
 		return
 	}
-	if m.toolInstalling {
-		m.mu.Unlock()
+	if m.toolInstalling.Peek() {
 		return
 	}
-	dev := m.devices[0]
-	info := m.deviceInfo
-	skipExtensions := m.skipToolExtensions
-	m.toolInstalling = true
-	m.toolInstallPct = 5
-	m.toolInstallMsg = string(target)
-	m.toolInstallErr = ""
-	m.toolInstallDone = false
-	m.mu.Unlock()
+	dev := devs[0]
+	info := m.deviceInfo.Peek()
+	skipExtensions := m.skipToolExtensions.Peek()
+	m.toolInstalling.Set(true)
+	m.toolInstallPct.Set(5)
+	m.toolInstallMsg.Set(string(target))
+	m.toolInstallErr.Set("")
+	m.toolInstallDone.Set(false)
 	m.addLog("tool install started: " + string(target))
-	if m.win != nil {
-		m.win.Invalidate()
-	}
 
 	go func() {
 		res, err := installer.InstallDirect(context.Background(), installer.InstallRequest{
@@ -1743,110 +1832,90 @@ func (m *Model) installEcosystemTool(target installer.ToolTarget, recoveryBundle
 			OnMaxCerts:       m.promptMaxCerts,
 			RecordStore:      m.recordStore(),
 			OnProgress: func(pct int, stage string) {
-				m.mu.Lock()
-				m.toolInstallPct = pct
-				m.toolInstallMsg = stage
-				m.mu.Unlock()
 				m.addLog(fmt.Sprintf("tool install %d%%: %s", pct, stage))
-				if m.win != nil {
-					mygo.RunOnMain(func() { m.win.Invalidate() })
-				}
+				m.onUI(func() {
+					m.toolInstallPct.Set(pct)
+					m.toolInstallMsg.Set(stage)
+				})
 			},
 		})
-		curMsg := m.msg(nil)
-		m.mu.Lock()
-		m.toolInstalling = false
-		if errors.Is(err, signing.ErrRecoveryBundleIDMismatch) {
-			m.toolInstallErr = curMsg.MaintainRecoveryOriginalInstaller()
-		} else if err != nil {
-			m.toolInstallErr = err.Error()
-		} else {
-			m.toolInstallPct = 100
-			m.toolInstallDone = true
-			m.toolInstallMsg = curMsg.ToolInstallSucceeded(res.BundleID)
-			if recoveryBundleID != "" {
-				m.toolInstallMsg += "\n" + curMsg.MaintainRecoveryAfterInstall()
-			}
-			if res.PairingWarning != "" {
-				m.toolInstallMsg += " (" + friendlyError(curMsg, res.PairingWarning) + ")"
-			}
-		}
-		m.mu.Unlock()
 		if err != nil {
 			m.addLog("tool install failed: " + err.Error())
 		} else {
 			m.addLog("tool install succeeded: " + res.BundleID)
-			m.detectDevices()
 		}
-		if m.win != nil {
-			mygo.RunOnMain(func() { m.win.Invalidate() })
-		}
+		m.onUI(func() {
+			curMsg := m.msgPeek()
+			m.toolInstalling.Set(false)
+			if errors.Is(err, signing.ErrRecoveryBundleIDMismatch) {
+				m.toolInstallErr.Set(curMsg.MaintainRecoveryOriginalInstaller())
+			} else if err != nil {
+				m.toolInstallErr.Set(err.Error())
+			} else {
+				m.toolInstallPct.Set(100)
+				m.toolInstallDone.Set(true)
+				doneMsg := curMsg.ToolInstallSucceeded(res.BundleID)
+				if recoveryBundleID != "" {
+					doneMsg += "\n" + curMsg.MaintainRecoveryAfterInstall()
+				}
+				if res.PairingWarning != "" {
+					doneMsg += " (" + friendlyError(curMsg, res.PairingWarning) + ")"
+				}
+				m.toolInstallMsg.Set(doneMsg)
+				m.detectDevices()
+			}
+		})
 	}()
 }
 
 func (m *Model) renewAppProfile(rec installer.Record) {
-	if len(m.devices) == 0 || m.deviceErr != "" {
+	devs := m.devices.Peek()
+	if len(devs) == 0 || m.deviceErr.Peek() != "" {
 		return
 	}
-	dev := m.devices[0]
-	m.mu.Lock()
-	m.toolInstallPct = 10
-	m.toolInstallMsg = "certificate"
-	m.toolInstalling = true
-	m.toolInstallErr = ""
-	m.toolInstallDone = false
-	m.mu.Unlock()
-	if m.win != nil {
-		m.win.Invalidate()
-	}
+	dev := devs[0]
+	m.toolInstallPct.Set(10)
+	m.toolInstallMsg.Set("certificate")
+	m.toolInstalling.Set(true)
+	m.toolInstallErr.Set("")
+	m.toolInstallDone.Set(false)
 
 	go func() {
 		res, err := installer.RefreshProfiles(context.Background(), dev, nil, m.services.Accounts, rec, m.recordStore(), func(pct int, stage string) {
-			m.mu.Lock()
-			m.toolInstallPct = pct
-			m.toolInstallMsg = stage
-			m.mu.Unlock()
-			if m.win != nil {
-				mygo.RunOnMain(func() { m.win.Invalidate() })
+			m.onUI(func() {
+				m.toolInstallPct.Set(pct)
+				m.toolInstallMsg.Set(stage)
+			})
+		})
+		m.onUI(func() {
+			curMsg := m.msgPeek()
+			m.toolInstalling.Set(false)
+			if err != nil {
+				m.toolInstallErr.Set(err.Error())
+			} else {
+				m.toolInstallPct.Set(100)
+				m.toolInstallDone.Set(true)
+				m.toolInstallMsg.Set(curMsg.ToolInstallSucceeded(res.InstalledID))
 			}
 		})
-		curMsg := m.msg(nil)
-		m.mu.Lock()
-		m.toolInstalling = false
-		if err != nil {
-			m.toolInstallErr = err.Error()
-		} else {
-			m.toolInstallPct = 100
-			m.toolInstallDone = true
-			m.toolInstallMsg = curMsg.ToolInstallSucceeded(res.InstalledID)
-		}
-		m.mu.Unlock()
-		if m.win != nil {
-			mygo.RunOnMain(func() { m.win.Invalidate() })
-		}
 	}()
 }
 
 func (m *Model) placePairingToAll() {
-	msg := m.msg(nil)
-	if !m.hasConnectedDevice() {
-		m.mu.Lock()
-		m.pairingErr = msg.ToolInstallNeedDevice()
-		m.mu.Unlock()
+	msg := m.msgPeek()
+	if !m.hasConnectedDevicePeek() {
+		m.pairingErr.Set(msg.ToolInstallNeedDevice())
 		return
 	}
-	m.mu.Lock()
-	if m.pairingBusy {
-		m.mu.Unlock()
+	if m.pairingBusy.Peek() {
 		return
 	}
-	dev := m.devices[0]
-	info := m.deviceInfo
-	apps := append([]device.InstalledApp(nil), m.deviceApps...)
-	m.pairingBusy = true
-	m.pairingErr = ""
-	m.pairingMsg = ""
-	m.mu.Unlock()
+	dev := m.devices.Peek()[0]
+	info := m.deviceInfo.Peek()
+	apps := append([]device.InstalledApp(nil), m.deviceApps.Peek()...)
+	m.pairingBusy.Set(true)
+	m.pairingErr.Set("")
+	m.pairingMsg.Set("")
 
 	go func() {
 		targets := device.DetectPairingTargets(apps)
@@ -1855,7 +1924,7 @@ func (m *Model) placePairingToAll() {
 		if len(targets) == 0 {
 			lastErr = errors.New("no compatible pairing app detected on device")
 		} else {
-			var storage = m.services.Accounts.Storage()
+			storage := m.services.Accounts.Storage()
 			for _, tgt := range targets {
 				if err := installer.PlacePairingToTarget(nil, dev, info, storage, tgt); err != nil {
 					lastErr = err
@@ -1864,42 +1933,37 @@ func (m *Model) placePairingToAll() {
 				}
 			}
 		}
-		curMsg := m.msg(nil)
-		m.mu.Lock()
-		m.pairingBusy = false
-		if len(names) > 0 {
-			m.pairingMsg = curMsg.PairingWriteDone(strings.Join(names, ", "))
-			if lastErr != nil {
-				m.pairingMsg += " (" + friendlyError(curMsg, lastErr.Error()) + ")"
+		m.onUI(func() {
+			curMsg := m.msgPeek()
+			m.pairingBusy.Set(false)
+			if len(names) > 0 {
+				txt := curMsg.PairingWriteDone(strings.Join(names, ", "))
+				if lastErr != nil {
+					txt += " (" + friendlyError(curMsg, lastErr.Error()) + ")"
+				}
+				m.pairingMsg.Set(txt)
+			} else if lastErr != nil {
+				m.pairingErr.Set(friendlyError(curMsg, lastErr.Error()))
 			}
-		} else if lastErr != nil {
-			m.pairingErr = friendlyError(curMsg, lastErr.Error())
-		}
-		m.mu.Unlock()
-		if m.win != nil {
-			mygo.RunOnMain(func() { m.win.Invalidate() })
-		}
+		})
 	}()
 }
 
 func (m *Model) exportPairingToFile() {
-	if m.win == nil || !m.hasConnectedDevice() {
+	if m.win == nil || !m.hasConnectedDevicePeek() {
 		return
 	}
-	m.mu.Lock()
-	dev := m.devices[0]
-	info := m.deviceInfo
-	m.mu.Unlock()
+	dev := m.devices.Peek()[0]
+	info := m.deviceInfo.Peek()
 	win := m.win
-	title := m.msg(nil).PairingExportBtn()
+	title := m.msgPeek().PairingExportBtn()
 
 	go func() {
 		raw, err := installer.ExportPairingBytes(nil, dev, info, m.services.Accounts.Storage())
 		if err != nil && len(raw) == 0 {
-			m.mu.Lock()
-			m.pairingErr = err.Error()
-			m.mu.Unlock()
-			mygo.RunOnMain(func() { win.Invalidate() })
+			win.Update(func() {
+				m.pairingErr.Set(err.Error())
+			})
 			return
 		}
 		outPath, saveErr := mygo.Dialog.Save(mygo.SaveDialogOptions{
@@ -1911,144 +1975,115 @@ func (m *Model) exportPairingToFile() {
 		if saveErr != nil || outPath == "" {
 			return
 		}
-		if writeErr := os.WriteFile(outPath, raw, 0o600); writeErr != nil {
-			m.mu.Lock()
-			m.pairingErr = writeErr.Error()
-			m.mu.Unlock()
-		} else {
-			m.mu.Lock()
-			m.pairingMsg = m.msg(nil).PairingWriteDone(filepath.Base(outPath))
-			m.mu.Unlock()
-		}
-		mygo.RunOnMain(func() { win.Invalidate() })
+		writeErr := os.WriteFile(outPath, raw, 0o600)
+		win.Update(func() {
+			if writeErr != nil {
+				m.pairingErr.Set(writeErr.Error())
+			} else {
+				m.pairingMsg.Set(m.msgPeek().PairingWriteDone(filepath.Base(outPath)))
+			}
+		})
 	}()
 }
 
 func (m *Model) directInstallSelected() {
-	msg := m.msg(nil)
-	if !m.hasConnectedDevice() {
-		m.mu.Lock()
-		m.directErr = msg.ToolInstallNeedDevice()
-		m.mu.Unlock()
+	msg := m.msgPeek()
+	if !m.hasConnectedDevicePeek() {
+		m.directErr.Set(msg.ToolInstallNeedDevice())
 		return
 	}
 	if m.services.Accounts == nil || !m.services.Accounts.Developer().SignedIn() {
-		m.mu.Lock()
-		m.directErr = msg.ToolInstallNeedLogin()
-		m.mu.Unlock()
-		m.navigateToAccountForLogin("task", m.section, m.taskStage)
+		m.directErr.Set(msg.ToolInstallNeedLogin())
+		m.navigateToAccountForLogin("task", m.section.Peek(), m.taskStage.Peek())
 		return
 	}
-	file, ok := m.selectedArchive()
+	file, ok := m.selectedArchivePeek()
 	if !ok || file.err != "" {
 		return
 	}
-	targetIPA := m.effectiveArchivePath(file)
+	targetIPA := m.effectiveArchivePathPeek(file)
 	if prepared, prepErr := m.ensurePreparedArchivePath(file); prepErr == nil && prepared != "" {
 		targetIPA = prepared
 	}
-	m.mu.Lock()
-	if m.directInstallOn {
-		m.mu.Unlock()
+	if m.directInstallOn.Peek() {
 		return
 	}
-	dev := m.devices[0]
-	info := m.deviceInfo
-	m.directInstallOn = true
-	m.directPct = 5
-	m.directStage = "preparing"
-	m.directErr = ""
-	m.directDoneMsg = ""
-	m.mu.Unlock()
+	dev := m.devices.Peek()[0]
+	info := m.deviceInfo.Peek()
+	skipExt := m.skipExtensionsFor.Peek() == file.path
+	m.directInstallOn.Set(true)
+	m.directPct.Set(5)
+	m.directStage.Set("preparing")
+	m.directErr.Set("")
+	m.directDoneMsg.Set("")
 
 	go func() {
 		res, err := installer.InstallDirect(context.Background(), installer.InstallRequest{
 			Target:         installer.TargetCustomIPA,
 			LocalIPAPath:   targetIPA,
-			SkipExtensions: m.skipExtensionsFor == file.path,
+			SkipExtensions: skipExt,
 			Device:         dev,
 			DeviceInfo:     info,
 			Accounts:       m.services.Accounts,
 			RecordStore:    m.recordStore(),
 			OnMaxCerts:     m.promptMaxCerts,
 			OnProgress: func(pct int, stage string) {
-				m.mu.Lock()
-				m.directPct = pct
-				m.directStage = stage
-				m.mu.Unlock()
-				if m.win != nil {
-					mygo.RunOnMain(func() { m.win.Invalidate() })
-				}
+				m.onUI(func() {
+					m.directPct.Set(pct)
+					m.directStage.Set(stage)
+				})
 			},
 		})
-		curMsg := m.msg(nil)
-		m.mu.Lock()
-		m.directInstallOn = false
-		if err != nil {
-			m.directErr = err.Error()
-		} else {
-			m.directPct = 100
-			m.directDoneMsg = curMsg.ToolInstallSucceeded(res.BundleID)
-		}
-		m.mu.Unlock()
-		if err == nil {
-			m.detectDevices()
-		}
-		if m.win != nil {
-			mygo.RunOnMain(func() { m.win.Invalidate() })
-		}
+		m.onUI(func() {
+			curMsg := m.msgPeek()
+			m.directInstallOn.Set(false)
+			if err != nil {
+				m.directErr.Set(err.Error())
+			} else {
+				m.directPct.Set(100)
+				m.directDoneMsg.Set(curMsg.ToolInstallSucceeded(res.BundleID))
+				m.detectDevices()
+			}
+		})
 	}()
 }
 
 func (m *Model) directInstallStoreIPA(ipaPath, bundleID string) {
-	msg := m.msg(nil)
-	if !m.hasConnectedDevice() {
-		m.mu.Lock()
-		m.directErr = msg.ToolInstallNeedDevice()
-		m.mu.Unlock()
+	msg := m.msgPeek()
+	if !m.hasConnectedDevicePeek() {
+		m.directErr.Set(msg.ToolInstallNeedDevice())
 		return
 	}
-	m.mu.Lock()
-	if m.directInstallOn {
-		m.mu.Unlock()
+	if m.directInstallOn.Peek() {
 		return
 	}
-	dev := m.devices[0]
-	m.directInstallOn = true
-	m.directPct = 5
-	m.directStage = "usb_install"
-	m.directErr = ""
-	m.directDoneMsg = ""
-	m.mu.Unlock()
+	dev := m.devices.Peek()[0]
+	m.directInstallOn.Set(true)
+	m.directPct.Set(5)
+	m.directStage.Set("usb_install")
+	m.directErr.Set("")
+	m.directDoneMsg.Set("")
 
 	go func() {
 		err := installer.InstallStoreIPA(context.Background(), ipaPath, dev, nil, func(pct int, stage string) {
-			m.mu.Lock()
-			m.directPct = pct
-			m.directStage = stage
-			m.mu.Unlock()
-			if m.win != nil {
-				mygo.RunOnMain(func() { m.win.Invalidate() })
+			m.onUI(func() {
+				m.directPct.Set(pct)
+				m.directStage.Set(stage)
+			})
+		})
+		m.onUI(func() {
+			curMsg := m.msgPeek()
+			m.directInstallOn.Set(false)
+			if err != nil {
+				m.directErr.Set(err.Error())
+			} else {
+				m.directPct.Set(100)
+				if bundleID == "" {
+					bundleID = filepath.Base(ipaPath)
+				}
+				m.directDoneMsg.Set(curMsg.StoreInstallDone(bundleID))
+				m.detectDevices()
 			}
 		})
-		curMsg := m.msg(nil)
-		m.mu.Lock()
-		m.directInstallOn = false
-		if err != nil {
-			m.directErr = err.Error()
-		} else {
-			m.directPct = 100
-			if bundleID == "" {
-				bundleID = filepath.Base(ipaPath)
-			}
-			m.directDoneMsg = curMsg.StoreInstallDone(bundleID)
-		}
-		m.mu.Unlock()
-		if err == nil {
-			m.detectDevices()
-		}
-		if m.win != nil {
-			mygo.RunOnMain(func() { m.win.Invalidate() })
-		}
 	}()
 }
