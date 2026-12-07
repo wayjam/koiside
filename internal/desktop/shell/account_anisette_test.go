@@ -6,11 +6,11 @@ import (
 
 func TestAnisettePresetDropdown(t *testing.T) {
 	m, tt := newTest(t, false)
-	m.section = "账号"
-	m.accountTab = accountTabDeveloper
+	m.section.Set("账号")
+	m.accountTab.Set(accountTabDeveloper)
 	// Ensure fresh test state defaults to jkcoxson preset
-	m.anisettePreset = anisettePresetJkcoxson
-	m.anisetteInput = "https://" + anisettePresetJkcoxson
+	m.anisettePreset.Set(anisettePresetJkcoxson)
+	m.anisetteInput.Set("https://" + anisettePresetJkcoxson)
 	tt.Frame()
 
 	// 1. Initial view: dropdown displays mac-ani.jkcoxson.com
@@ -18,7 +18,7 @@ func TestAnisettePresetDropdown(t *testing.T) {
 		t.Fatalf("expected default preset %q in text, got: %v", anisettePresetJkcoxson, tt.Texts())
 	}
 	// Custom input field should not show when a preset is selected
-	if tt.HasText(m.msg(nil).AccountAnisetteCustom()) {
+	if tt.HasText(m.msgPeek().AccountAnisetteCustom()) {
 		t.Fatal("custom address input should be hidden when preset selected")
 	}
 
@@ -36,12 +36,12 @@ func TestAnisettePresetDropdown(t *testing.T) {
 		t.Fatalf("failed to choose SideStore preset: %v", err)
 	}
 	tt.Frame()
-	if m.anisettePreset != anisettePresetSideStore {
-		t.Fatalf("expected preset %q, got %q", anisettePresetSideStore, m.anisettePreset)
+	if m.anisettePreset.Peek() != anisettePresetSideStore {
+		t.Fatalf("expected preset %q, got %q", anisettePresetSideStore, m.anisettePreset.Peek())
 	}
 
 	// 4. Verify custom option exists in select options
-	customLabel := m.msg(nil).AccountAnisetteCustom()
+	customLabel := m.msgPeek().AccountAnisetteCustom()
 	if err := tt.Click(anisettePresetSideStore); err != nil {
 		t.Fatalf("failed to re-open select: %v", err)
 	}

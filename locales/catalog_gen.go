@@ -16,8 +16,8 @@ import (
 var files embed.FS
 
 // Catalog holds the messages in zh-Hans, the source language, and en, es,
-// ja and ru. It is registered with package i18n, which makes its languages the
-// app's.
+// ja and ru. It is registered with package i18n, which makes its languages
+// the app's.
 var Catalog *i18n.Catalog
 
 func init() {
@@ -38,7 +38,9 @@ func In(locale string) Messages { return Messages{locale} }
 
 // AppTitle says "KoiSide"
 // in the language the app shows.
-func AppTitle() string { return In(i18n.Locale()).AppTitle() }
+func AppTitle() string {
+	return i18n.Say(func(l string) string { return In(l).AppTitle() })
+}
 
 // AppTitle says "KoiSide"
 // in the language of msgs.
@@ -48,7 +50,9 @@ func (msgs Messages) AppTitle() string {
 
 // AppSubtitle says "Mac 原生 iPhone 应用安装助手"
 // in the language the app shows.
-func AppSubtitle() string { return In(i18n.Locale()).AppSubtitle() }
+func AppSubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).AppSubtitle() })
+}
 
 // AppSubtitle says "Mac 原生 iPhone 应用安装助手"
 // in the language of msgs.
@@ -58,7 +62,9 @@ func (msgs Messages) AppSubtitle() string {
 
 // NavHome says "首页"
 // in the language the app shows.
-func NavHome() string { return In(i18n.Locale()).NavHome() }
+func NavHome() string {
+	return i18n.Say(func(l string) string { return In(l).NavHome() })
+}
 
 // NavHome says "首页"
 // in the language of msgs.
@@ -68,7 +74,9 @@ func (msgs Messages) NavHome() string {
 
 // NavLibrary says "IPA 库"
 // in the language the app shows.
-func NavLibrary() string { return In(i18n.Locale()).NavLibrary() }
+func NavLibrary() string {
+	return i18n.Say(func(l string) string { return In(l).NavLibrary() })
+}
 
 // NavLibrary says "IPA 库"
 // in the language of msgs.
@@ -78,7 +86,9 @@ func (msgs Messages) NavLibrary() string {
 
 // NavDevice says "设备"
 // in the language the app shows.
-func NavDevice() string { return In(i18n.Locale()).NavDevice() }
+func NavDevice() string {
+	return i18n.Say(func(l string) string { return In(l).NavDevice() })
+}
 
 // NavDevice says "设备"
 // in the language of msgs.
@@ -88,7 +98,9 @@ func (msgs Messages) NavDevice() string {
 
 // NavTools says "工具"
 // in the language the app shows.
-func NavTools() string { return In(i18n.Locale()).NavTools() }
+func NavTools() string {
+	return i18n.Say(func(l string) string { return In(l).NavTools() })
+}
 
 // NavTools says "工具"
 // in the language of msgs.
@@ -98,7 +110,9 @@ func (msgs Messages) NavTools() string {
 
 // NavGuide says "引导"
 // in the language the app shows.
-func NavGuide() string { return In(i18n.Locale()).NavGuide() }
+func NavGuide() string {
+	return i18n.Say(func(l string) string { return In(l).NavGuide() })
+}
 
 // NavGuide says "引导"
 // in the language of msgs.
@@ -108,7 +122,9 @@ func (msgs Messages) NavGuide() string {
 
 // NavSettings says "设置"
 // in the language the app shows.
-func NavSettings() string { return In(i18n.Locale()).NavSettings() }
+func NavSettings() string {
+	return i18n.Say(func(l string) string { return In(l).NavSettings() })
+}
 
 // NavSettings says "设置"
 // in the language of msgs.
@@ -118,7 +134,9 @@ func (msgs Messages) NavSettings() string {
 
 // NavBack says "返回"
 // in the language the app shows.
-func NavBack() string { return In(i18n.Locale()).NavBack() }
+func NavBack() string {
+	return i18n.Say(func(l string) string { return In(l).NavBack() })
+}
 
 // NavBack says "返回"
 // in the language of msgs.
@@ -128,7 +146,9 @@ func (msgs Messages) NavBack() string {
 
 // HomeTitle says "准备安装"
 // in the language the app shows.
-func HomeTitle() string { return In(i18n.Locale()).HomeTitle() }
+func HomeTitle() string {
+	return i18n.Say(func(l string) string { return In(l).HomeTitle() })
+}
 
 // HomeTitle says "准备安装"
 // in the language of msgs.
@@ -138,7 +158,9 @@ func (msgs Messages) HomeTitle() string {
 
 // HomeSubtitle says "把自己的 App 交给 iPhone。没有设备也可以先检查 IPA。"
 // in the language the app shows.
-func HomeSubtitle() string { return In(i18n.Locale()).HomeSubtitle() }
+func HomeSubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).HomeSubtitle() })
+}
 
 // HomeSubtitle says "把自己的 App 交给 iPhone。没有设备也可以先检查 IPA。"
 // in the language of msgs.
@@ -148,7 +170,9 @@ func (msgs Messages) HomeSubtitle() string {
 
 // ImportIPA says "导入 IPA"
 // in the language the app shows.
-func ImportIPA() string { return In(i18n.Locale()).ImportIPA() }
+func ImportIPA() string {
+	return i18n.Say(func(l string) string { return In(l).ImportIPA() })
+}
 
 // ImportIPA says "导入 IPA"
 // in the language of msgs.
@@ -158,7 +182,9 @@ func (msgs Messages) ImportIPA() string {
 
 // RecentFiles says "最近文件"
 // in the language the app shows.
-func RecentFiles() string { return In(i18n.Locale()).RecentFiles() }
+func RecentFiles() string {
+	return i18n.Say(func(l string) string { return In(l).RecentFiles() })
+}
 
 // RecentFiles says "最近文件"
 // in the language of msgs.
@@ -168,7 +194,9 @@ func (msgs Messages) RecentFiles() string {
 
 // SeeAll says "全部"
 // in the language the app shows.
-func SeeAll() string { return In(i18n.Locale()).SeeAll() }
+func SeeAll() string {
+	return i18n.Say(func(l string) string { return In(l).SeeAll() })
+}
 
 // SeeAll says "全部"
 // in the language of msgs.
@@ -178,7 +206,9 @@ func (msgs Messages) SeeAll() string {
 
 // NoRecentFiles says "还没有导入 IPA"
 // in the language the app shows.
-func NoRecentFiles() string { return In(i18n.Locale()).NoRecentFiles() }
+func NoRecentFiles() string {
+	return i18n.Say(func(l string) string { return In(l).NoRecentFiles() })
+}
 
 // NoRecentFiles says "还没有导入 IPA"
 // in the language of msgs.
@@ -188,7 +218,9 @@ func (msgs Messages) NoRecentFiles() string {
 
 // ToolsSectionTitle says "工具"
 // in the language the app shows.
-func ToolsSectionTitle() string { return In(i18n.Locale()).ToolsSectionTitle() }
+func ToolsSectionTitle() string {
+	return i18n.Say(func(l string) string { return In(l).ToolsSectionTitle() })
+}
 
 // ToolsSectionTitle says "工具"
 // in the language of msgs.
@@ -198,7 +230,9 @@ func (msgs Messages) ToolsSectionTitle() string {
 
 // ToolsDetectedNote says "检测到应用不等于它正在正常运行。"
 // in the language the app shows.
-func ToolsDetectedNote() string { return In(i18n.Locale()).ToolsDetectedNote() }
+func ToolsDetectedNote() string {
+	return i18n.Say(func(l string) string { return In(l).ToolsDetectedNote() })
+}
 
 // ToolsDetectedNote says "检测到应用不等于它正在正常运行。"
 // in the language of msgs.
@@ -208,7 +242,9 @@ func (msgs Messages) ToolsDetectedNote() string {
 
 // HomeImportDragHint says "点击选择 IPA，或直接把 .ipa 文件拖入窗口任意位置"
 // in the language the app shows.
-func HomeImportDragHint() string { return In(i18n.Locale()).HomeImportDragHint() }
+func HomeImportDragHint() string {
+	return i18n.Say(func(l string) string { return In(l).HomeImportDragHint() })
+}
 
 // HomeImportDragHint says "点击选择 IPA，或直接把 .ipa 文件拖入窗口任意位置"
 // in the language of msgs.
@@ -218,7 +254,9 @@ func (msgs Messages) HomeImportDragHint() string {
 
 // DeviceCardTitle says "iPhone"
 // in the language the app shows.
-func DeviceCardTitle() string { return In(i18n.Locale()).DeviceCardTitle() }
+func DeviceCardTitle() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceCardTitle() })
+}
 
 // DeviceCardTitle says "iPhone"
 // in the language of msgs.
@@ -228,7 +266,9 @@ func (msgs Messages) DeviceCardTitle() string {
 
 // DeviceConnectedUSB says "设备：USB 已连接"
 // in the language the app shows.
-func DeviceConnectedUSB() string { return In(i18n.Locale()).DeviceConnectedUSB() }
+func DeviceConnectedUSB() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceConnectedUSB() })
+}
 
 // DeviceConnectedUSB says "设备：USB 已连接"
 // in the language of msgs.
@@ -238,7 +278,9 @@ func (msgs Messages) DeviceConnectedUSB() string {
 
 // DeviceConnectedUnknown says "设备：已发现，连接方式未知"
 // in the language the app shows.
-func DeviceConnectedUnknown() string { return In(i18n.Locale()).DeviceConnectedUnknown() }
+func DeviceConnectedUnknown() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceConnectedUnknown() })
+}
 
 // DeviceConnectedUnknown says "设备：已发现，连接方式未知"
 // in the language of msgs.
@@ -248,7 +290,9 @@ func (msgs Messages) DeviceConnectedUnknown() string {
 
 // DeviceDisconnected says "设备：未连接"
 // in the language the app shows.
-func DeviceDisconnected() string { return In(i18n.Locale()).DeviceDisconnected() }
+func DeviceDisconnected() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceDisconnected() })
+}
 
 // DeviceDisconnected says "设备：未连接"
 // in the language of msgs.
@@ -258,7 +302,9 @@ func (msgs Messages) DeviceDisconnected() string {
 
 // DeviceQueryFailed says "设备：查询失败"
 // in the language the app shows.
-func DeviceQueryFailed() string { return In(i18n.Locale()).DeviceQueryFailed() }
+func DeviceQueryFailed() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceQueryFailed() })
+}
 
 // DeviceQueryFailed says "设备：查询失败"
 // in the language of msgs.
@@ -268,7 +314,9 @@ func (msgs Messages) DeviceQueryFailed() string {
 
 // DeviceSideStoreSummary says "SideStore: 未知"
 // in the language the app shows.
-func DeviceSideStoreSummary() string { return In(i18n.Locale()).DeviceSideStoreSummary() }
+func DeviceSideStoreSummary() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceSideStoreSummary() })
+}
 
 // DeviceSideStoreSummary says "SideStore: 未知"
 // in the language of msgs.
@@ -278,7 +326,9 @@ func (msgs Messages) DeviceSideStoreSummary() string {
 
 // DeviceTitle says "设备"
 // in the language the app shows.
-func DeviceTitle() string { return In(i18n.Locale()).DeviceTitle() }
+func DeviceTitle() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceTitle() })
+}
 
 // DeviceTitle says "设备"
 // in the language of msgs.
@@ -288,7 +338,9 @@ func (msgs Messages) DeviceTitle() string {
 
 // DeviceSubtitle says "只读查询连接的 iOS 设备状态及已安装应用。"
 // in the language the app shows.
-func DeviceSubtitle() string { return In(i18n.Locale()).DeviceSubtitle() }
+func DeviceSubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceSubtitle() })
+}
 
 // DeviceSubtitle says "只读查询连接的 iOS 设备状态及已安装应用。"
 // in the language of msgs.
@@ -298,7 +350,9 @@ func (msgs Messages) DeviceSubtitle() string {
 
 // DeviceConnectionType says "连接类型：{kind}"
 // in the language the app shows.
-func DeviceConnectionType(kind string) string { return In(i18n.Locale()).DeviceConnectionType(kind) }
+func DeviceConnectionType(kind string) string {
+	return i18n.Say(func(l string) string { return In(l).DeviceConnectionType(kind) })
+}
 
 // DeviceConnectionType says "连接类型：{kind}"
 // in the language of msgs.
@@ -309,7 +363,7 @@ func (msgs Messages) DeviceConnectionType(kind string) string {
 // DeviceModelVersion says "型号：{model} · 系统：{version}"
 // in the language the app shows.
 func DeviceModelVersion(model string, version string) string {
-	return In(i18n.Locale()).DeviceModelVersion(model, version)
+	return i18n.Say(func(l string) string { return In(l).DeviceModelVersion(model, version) })
 }
 
 // DeviceModelVersion says "型号：{model} · 系统：{version}"
@@ -320,7 +374,9 @@ func (msgs Messages) DeviceModelVersion(model string, version string) string {
 
 // DeviceDisconnectedTitle says "设备未连接"
 // in the language the app shows.
-func DeviceDisconnectedTitle() string { return In(i18n.Locale()).DeviceDisconnectedTitle() }
+func DeviceDisconnectedTitle() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceDisconnectedTitle() })
+}
 
 // DeviceDisconnectedTitle says "设备未连接"
 // in the language of msgs.
@@ -330,7 +386,9 @@ func (msgs Messages) DeviceDisconnectedTitle() string {
 
 // DeviceNoIPhoneHint says "未检测到已连接的 iPhone。请使用 USB 数据线连接，解锁屏幕并信任此电脑。"
 // in the language the app shows.
-func DeviceNoIPhoneHint() string { return In(i18n.Locale()).DeviceNoIPhoneHint() }
+func DeviceNoIPhoneHint() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceNoIPhoneHint() })
+}
 
 // DeviceNoIPhoneHint says "未检测到已连接的 iPhone。请使用 USB 数据线连接，解锁屏幕并信任此电脑。"
 // in the language of msgs.
@@ -340,7 +398,9 @@ func (msgs Messages) DeviceNoIPhoneHint() string {
 
 // DeviceRefresh says "重新检测"
 // in the language the app shows.
-func DeviceRefresh() string { return In(i18n.Locale()).DeviceRefresh() }
+func DeviceRefresh() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceRefresh() })
+}
 
 // DeviceRefresh says "重新检测"
 // in the language of msgs.
@@ -350,7 +410,9 @@ func (msgs Messages) DeviceRefresh() string {
 
 // DeviceWorkOffline says "离线使用"
 // in the language the app shows.
-func DeviceWorkOffline() string { return In(i18n.Locale()).DeviceWorkOffline() }
+func DeviceWorkOffline() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceWorkOffline() })
+}
 
 // DeviceWorkOffline says "离线使用"
 // in the language of msgs.
@@ -360,7 +422,9 @@ func (msgs Messages) DeviceWorkOffline() string {
 
 // DeviceSideStoreCardTitle says "SideStore"
 // in the language the app shows.
-func DeviceSideStoreCardTitle() string { return In(i18n.Locale()).DeviceSideStoreCardTitle() }
+func DeviceSideStoreCardTitle() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceSideStoreCardTitle() })
+}
 
 // DeviceSideStoreCardTitle says "SideStore"
 // in the language of msgs.
@@ -370,7 +434,9 @@ func (msgs Messages) DeviceSideStoreCardTitle() string {
 
 // DeviceSideStoreStatusUnknown says "运行状态未知"
 // in the language the app shows.
-func DeviceSideStoreStatusUnknown() string { return In(i18n.Locale()).DeviceSideStoreStatusUnknown() }
+func DeviceSideStoreStatusUnknown() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceSideStoreStatusUnknown() })
+}
 
 // DeviceSideStoreStatusUnknown says "运行状态未知"
 // in the language of msgs.
@@ -380,7 +446,9 @@ func (msgs Messages) DeviceSideStoreStatusUnknown() string {
 
 // DeviceSideStoreDesc says "只读查询。未检测到 SideStore 与无法判断状态需明确区分。"
 // in the language the app shows.
-func DeviceSideStoreDesc() string { return In(i18n.Locale()).DeviceSideStoreDesc() }
+func DeviceSideStoreDesc() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceSideStoreDesc() })
+}
 
 // DeviceSideStoreDesc says "只读查询。未检测到 SideStore 与无法判断状态需明确区分。"
 // in the language of msgs.
@@ -390,7 +458,9 @@ func (msgs Messages) DeviceSideStoreDesc() string {
 
 // DeviceViewToolGuide says "查看工具指引"
 // in the language the app shows.
-func DeviceViewToolGuide() string { return In(i18n.Locale()).DeviceViewToolGuide() }
+func DeviceViewToolGuide() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceViewToolGuide() })
+}
 
 // DeviceViewToolGuide says "查看工具指引"
 // in the language of msgs.
@@ -400,7 +470,9 @@ func (msgs Messages) DeviceViewToolGuide() string {
 
 // DeviceTabEnvironment says "侧载环境"
 // in the language the app shows.
-func DeviceTabEnvironment() string { return In(i18n.Locale()).DeviceTabEnvironment() }
+func DeviceTabEnvironment() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceTabEnvironment() })
+}
 
 // DeviceTabEnvironment says "侧载环境"
 // in the language of msgs.
@@ -410,7 +482,9 @@ func (msgs Messages) DeviceTabEnvironment() string {
 
 // DeviceTabApps says "已安装应用"
 // in the language the app shows.
-func DeviceTabApps() string { return In(i18n.Locale()).DeviceTabApps() }
+func DeviceTabApps() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceTabApps() })
+}
 
 // DeviceTabApps says "已安装应用"
 // in the language of msgs.
@@ -420,7 +494,9 @@ func (msgs Messages) DeviceTabApps() string {
 
 // DeviceTabDocs says "文稿与传输"
 // in the language the app shows.
-func DeviceTabDocs() string { return In(i18n.Locale()).DeviceTabDocs() }
+func DeviceTabDocs() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceTabDocs() })
+}
 
 // DeviceTabDocs says "文稿与传输"
 // in the language of msgs.
@@ -430,7 +506,9 @@ func (msgs Messages) DeviceTabDocs() string {
 
 // DeviceDocsImportIPABtn says "传输 IPA 到设备"
 // in the language the app shows.
-func DeviceDocsImportIPABtn() string { return In(i18n.Locale()).DeviceDocsImportIPABtn() }
+func DeviceDocsImportIPABtn() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceDocsImportIPABtn() })
+}
 
 // DeviceDocsImportIPABtn says "传输 IPA 到设备"
 // in the language of msgs.
@@ -440,7 +518,9 @@ func (msgs Messages) DeviceDocsImportIPABtn() string {
 
 // DeviceDocsDropHint says "拖拽 IPA 到此处直接传输至设备"
 // in the language the app shows.
-func DeviceDocsDropHint() string { return In(i18n.Locale()).DeviceDocsDropHint() }
+func DeviceDocsDropHint() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceDocsDropHint() })
+}
 
 // DeviceDocsDropHint says "拖拽 IPA 到此处直接传输至设备"
 // in the language of msgs.
@@ -450,7 +530,9 @@ func (msgs Messages) DeviceDocsDropHint() string {
 
 // DeviceInstalledAppsTitle says "已安装应用"
 // in the language the app shows.
-func DeviceInstalledAppsTitle() string { return In(i18n.Locale()).DeviceInstalledAppsTitle() }
+func DeviceInstalledAppsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceInstalledAppsTitle() })
+}
 
 // DeviceInstalledAppsTitle says "已安装应用"
 // in the language of msgs.
@@ -460,7 +542,9 @@ func (msgs Messages) DeviceInstalledAppsTitle() string {
 
 // DeviceInstalledAppsDesc says "第一阶段只读查询已安装的侧载应用。名额与证书有效期以手机端 SideStore 为准。"
 // in the language the app shows.
-func DeviceInstalledAppsDesc() string { return In(i18n.Locale()).DeviceInstalledAppsDesc() }
+func DeviceInstalledAppsDesc() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceInstalledAppsDesc() })
+}
 
 // DeviceInstalledAppsDesc says "第一阶段只读查询已安装的侧载应用。名额与证书有效期以手机端 SideStore 为准。"
 // in the language of msgs.
@@ -470,7 +554,9 @@ func (msgs Messages) DeviceInstalledAppsDesc() string {
 
 // DeviceInstalledAppsEmpty says "尚未读取到应用清单，或当前未连接已信任设备。"
 // in the language the app shows.
-func DeviceInstalledAppsEmpty() string { return In(i18n.Locale()).DeviceInstalledAppsEmpty() }
+func DeviceInstalledAppsEmpty() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceInstalledAppsEmpty() })
+}
 
 // DeviceInstalledAppsEmpty says "尚未读取到应用清单，或当前未连接已信任设备。"
 // in the language of msgs.
@@ -480,7 +566,9 @@ func (msgs Messages) DeviceInstalledAppsEmpty() string {
 
 // DeviceSideStoreDetected says "SideStore: 已检测到"
 // in the language the app shows.
-func DeviceSideStoreDetected() string { return In(i18n.Locale()).DeviceSideStoreDetected() }
+func DeviceSideStoreDetected() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceSideStoreDetected() })
+}
 
 // DeviceSideStoreDetected says "SideStore: 已检测到"
 // in the language of msgs.
@@ -490,7 +578,9 @@ func (msgs Messages) DeviceSideStoreDetected() string {
 
 // DeviceSideStoreEmbedded says "SideStore: 已内置 (LiveContainer)"
 // in the language the app shows.
-func DeviceSideStoreEmbedded() string { return In(i18n.Locale()).DeviceSideStoreEmbedded() }
+func DeviceSideStoreEmbedded() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceSideStoreEmbedded() })
+}
 
 // DeviceSideStoreEmbedded says "SideStore: 已内置 (LiveContainer)"
 // in the language of msgs.
@@ -500,7 +590,9 @@ func (msgs Messages) DeviceSideStoreEmbedded() string {
 
 // DeviceSideStoreNotDetected says "SideStore: 未检测到"
 // in the language the app shows.
-func DeviceSideStoreNotDetected() string { return In(i18n.Locale()).DeviceSideStoreNotDetected() }
+func DeviceSideStoreNotDetected() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceSideStoreNotDetected() })
+}
 
 // DeviceSideStoreNotDetected says "SideStore: 未检测到"
 // in the language of msgs.
@@ -510,7 +602,9 @@ func (msgs Messages) DeviceSideStoreNotDetected() string {
 
 // DeviceToolDetected says "已检测到 ({version}) · 运行状态未知"
 // in the language the app shows.
-func DeviceToolDetected(version string) string { return In(i18n.Locale()).DeviceToolDetected(version) }
+func DeviceToolDetected(version string) string {
+	return i18n.Say(func(l string) string { return In(l).DeviceToolDetected(version) })
+}
 
 // DeviceToolDetected says "已检测到 ({version}) · 运行状态未知"
 // in the language of msgs.
@@ -520,7 +614,9 @@ func (msgs Messages) DeviceToolDetected(version string) string {
 
 // DeviceToolEmbeddedInLC says "已内置于 LiveContainer"
 // in the language the app shows.
-func DeviceToolEmbeddedInLC() string { return In(i18n.Locale()).DeviceToolEmbeddedInLC() }
+func DeviceToolEmbeddedInLC() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceToolEmbeddedInLC() })
+}
 
 // DeviceToolEmbeddedInLC says "已内置于 LiveContainer"
 // in the language of msgs.
@@ -530,7 +626,9 @@ func (msgs Messages) DeviceToolEmbeddedInLC() string {
 
 // DeviceToolNotDetected says "未在已装应用中检测到"
 // in the language the app shows.
-func DeviceToolNotDetected() string { return In(i18n.Locale()).DeviceToolNotDetected() }
+func DeviceToolNotDetected() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceToolNotDetected() })
+}
 
 // DeviceToolNotDetected says "未在已装应用中检测到"
 // in the language of msgs.
@@ -541,7 +639,7 @@ func (msgs Messages) DeviceToolNotDetected() string {
 // DeviceAppsSummary says "共读取到 {total} 个用户应用（开发/个人签名 {sideloaded} 个）"
 // in the language the app shows.
 func DeviceAppsSummary(total int, sideloaded int) string {
-	return In(i18n.Locale()).DeviceAppsSummary(total, sideloaded)
+	return i18n.Say(func(l string) string { return In(l).DeviceAppsSummary(total, sideloaded) })
 }
 
 // DeviceAppsSummary says "共读取到 {total} 个用户应用（开发/个人签名 {sideloaded} 个）"
@@ -552,7 +650,9 @@ func (msgs Messages) DeviceAppsSummary(total int, sideloaded int) string {
 
 // DeviceSessionLocked says "设备处于锁屏状态，请解锁 iPhone 后重新检测。"
 // in the language the app shows.
-func DeviceSessionLocked() string { return In(i18n.Locale()).DeviceSessionLocked() }
+func DeviceSessionLocked() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceSessionLocked() })
+}
 
 // DeviceSessionLocked says "设备处于锁屏状态，请解锁 iPhone 后重新检测。"
 // in the language of msgs.
@@ -562,7 +662,9 @@ func (msgs Messages) DeviceSessionLocked() string {
 
 // DeviceSessionUntrusted says "设备尚未信任此电脑或缺少配对记录，请在手机上点“信任”。"
 // in the language the app shows.
-func DeviceSessionUntrusted() string { return In(i18n.Locale()).DeviceSessionUntrusted() }
+func DeviceSessionUntrusted() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceSessionUntrusted() })
+}
 
 // DeviceSessionUntrusted says "设备尚未信任此电脑或缺少配对记录，请在手机上点“信任”。"
 // in the language of msgs.
@@ -572,7 +674,9 @@ func (msgs Messages) DeviceSessionUntrusted() string {
 
 // DeviceSideStoreUSBReady says "USB 文件共享就绪 · 文稿容器可访问"
 // in the language the app shows.
-func DeviceSideStoreUSBReady() string { return In(i18n.Locale()).DeviceSideStoreUSBReady() }
+func DeviceSideStoreUSBReady() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceSideStoreUSBReady() })
+}
 
 // DeviceSideStoreUSBReady says "USB 文件共享就绪 · 文稿容器可访问"
 // in the language of msgs.
@@ -582,7 +686,9 @@ func (msgs Messages) DeviceSideStoreUSBReady() string {
 
 // TransferUSBVerified says "文稿容器可访问（只读列举通过）。点击传送后将写入并校验哈希。"
 // in the language the app shows.
-func TransferUSBVerified() string { return In(i18n.Locale()).TransferUSBVerified() }
+func TransferUSBVerified() string {
+	return i18n.Say(func(l string) string { return In(l).TransferUSBVerified() })
+}
 
 // TransferUSBVerified says "文稿容器可访问（只读列举通过）。点击传送后将写入并校验哈希。"
 // in the language of msgs.
@@ -592,7 +698,9 @@ func (msgs Messages) TransferUSBVerified() string {
 
 // TransferSectionTitle says "交接准备"
 // in the language the app shows.
-func TransferSectionTitle() string { return In(i18n.Locale()).TransferSectionTitle() }
+func TransferSectionTitle() string {
+	return i18n.Say(func(l string) string { return In(l).TransferSectionTitle() })
+}
 
 // TransferSectionTitle says "交接准备"
 // in the language of msgs.
@@ -602,7 +710,9 @@ func (msgs Messages) TransferSectionTitle() string {
 
 // TransferGuideTitle says "准备传输 IPA"
 // in the language the app shows.
-func TransferGuideTitle() string { return In(i18n.Locale()).TransferGuideTitle() }
+func TransferGuideTitle() string {
+	return i18n.Say(func(l string) string { return In(l).TransferGuideTitle() })
+}
 
 // TransferGuideTitle says "准备传输 IPA"
 // in the language of msgs.
@@ -612,7 +722,9 @@ func (msgs Messages) TransferGuideTitle() string {
 
 // TransferGuideSubtitle says "把准备好的 IPA 交给 iPhone，然后在 SideStore 中导入与签名。"
 // in the language the app shows.
-func TransferGuideSubtitle() string { return In(i18n.Locale()).TransferGuideSubtitle() }
+func TransferGuideSubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).TransferGuideSubtitle() })
+}
 
 // TransferGuideSubtitle says "把准备好的 IPA 交给 iPhone，然后在 SideStore 中导入与签名。"
 // in the language of msgs.
@@ -622,7 +734,9 @@ func (msgs Messages) TransferGuideSubtitle() string {
 
 // TransferUSBStatusLabel says "USB 文件共享"
 // in the language the app shows.
-func TransferUSBStatusLabel() string { return In(i18n.Locale()).TransferUSBStatusLabel() }
+func TransferUSBStatusLabel() string {
+	return i18n.Say(func(l string) string { return In(l).TransferUSBStatusLabel() })
+}
 
 // TransferUSBStatusLabel says "USB 文件共享"
 // in the language of msgs.
@@ -632,7 +746,9 @@ func (msgs Messages) TransferUSBStatusLabel() string {
 
 // TransferUSBUnverified says "当前设备尚未验证 SideStore 容器是否可写且可见。"
 // in the language the app shows.
-func TransferUSBUnverified() string { return In(i18n.Locale()).TransferUSBUnverified() }
+func TransferUSBUnverified() string {
+	return i18n.Say(func(l string) string { return In(l).TransferUSBUnverified() })
+}
 
 // TransferUSBUnverified says "当前设备尚未验证 SideStore 容器是否可写且可见。"
 // in the language of msgs.
@@ -642,7 +758,9 @@ func (msgs Messages) TransferUSBUnverified() string {
 
 // TransferExportAlt says "导出 IPA 到 Mac"
 // in the language the app shows.
-func TransferExportAlt() string { return In(i18n.Locale()).TransferExportAlt() }
+func TransferExportAlt() string {
+	return i18n.Say(func(l string) string { return In(l).TransferExportAlt() })
+}
 
 // TransferExportAlt says "导出 IPA 到 Mac"
 // in the language of msgs.
@@ -652,7 +770,9 @@ func (msgs Messages) TransferExportAlt() string {
 
 // TransferExportAltDesc says "保存到本地文件夹（如下载目录），再通过隔空投送或文件 App 人工导入。"
 // in the language the app shows.
-func TransferExportAltDesc() string { return In(i18n.Locale()).TransferExportAltDesc() }
+func TransferExportAltDesc() string {
+	return i18n.Say(func(l string) string { return In(l).TransferExportAltDesc() })
+}
 
 // TransferExportAltDesc says "保存到本地文件夹（如下载目录），再通过隔空投送或文件 App 人工导入。"
 // in the language of msgs.
@@ -662,7 +782,9 @@ func (msgs Messages) TransferExportAltDesc() string {
 
 // TransferNextSteps says "下一步操作"
 // in the language the app shows.
-func TransferNextSteps() string { return In(i18n.Locale()).TransferNextSteps() }
+func TransferNextSteps() string {
+	return i18n.Say(func(l string) string { return In(l).TransferNextSteps() })
+}
 
 // TransferNextSteps says "下一步操作"
 // in the language of msgs.
@@ -672,7 +794,9 @@ func (msgs Messages) TransferNextSteps() string {
 
 // TransferNextStep1 says "1. 在 iPhone 上打开“文件”应用，确认已收到该 IPA。"
 // in the language the app shows.
-func TransferNextStep1() string { return In(i18n.Locale()).TransferNextStep1() }
+func TransferNextStep1() string {
+	return i18n.Say(func(l string) string { return In(l).TransferNextStep1() })
+}
 
 // TransferNextStep1 says "1. 在 iPhone 上打开“文件”应用，确认已收到该 IPA。"
 // in the language of msgs.
@@ -682,7 +806,9 @@ func (msgs Messages) TransferNextStep1() string {
 
 // TransferNextStep2 says "2. 请在 iPhone 上开启 LocalDevVPN（即使已连接电脑 USB 也需要开启）。"
 // in the language the app shows.
-func TransferNextStep2() string { return In(i18n.Locale()).TransferNextStep2() }
+func TransferNextStep2() string {
+	return i18n.Say(func(l string) string { return In(l).TransferNextStep2() })
+}
 
 // TransferNextStep2 says "2. 请在 iPhone 上开启 LocalDevVPN（即使已连接电脑 USB 也需要开启）。"
 // in the language of msgs.
@@ -692,7 +818,9 @@ func (msgs Messages) TransferNextStep2() string {
 
 // TransferNextStep3 says "3. 在 SideStore 中选择并导入该 IPA，完成重签与安装。"
 // in the language the app shows.
-func TransferNextStep3() string { return In(i18n.Locale()).TransferNextStep3() }
+func TransferNextStep3() string {
+	return i18n.Say(func(l string) string { return In(l).TransferNextStep3() })
+}
 
 // TransferNextStep3 says "3. 在 SideStore 中选择并导入该 IPA，完成重签与安装。"
 // in the language of msgs.
@@ -702,7 +830,9 @@ func (msgs Messages) TransferNextStep3() string {
 
 // TransferStartHandoff says "传送到 SideStore"
 // in the language the app shows.
-func TransferStartHandoff() string { return In(i18n.Locale()).TransferStartHandoff() }
+func TransferStartHandoff() string {
+	return i18n.Say(func(l string) string { return In(l).TransferStartHandoff() })
+}
 
 // TransferStartHandoff says "传送到 SideStore"
 // in the language of msgs.
@@ -712,7 +842,9 @@ func (msgs Messages) TransferStartHandoff() string {
 
 // TransferNotStarted says "交接：未开始"
 // in the language the app shows.
-func TransferNotStarted() string { return In(i18n.Locale()).TransferNotStarted() }
+func TransferNotStarted() string {
+	return i18n.Say(func(l string) string { return In(l).TransferNotStarted() })
+}
 
 // TransferNotStarted says "交接：未开始"
 // in the language of msgs.
@@ -722,7 +854,9 @@ func (msgs Messages) TransferNotStarted() string {
 
 // TransferDoneNotInstalled says "文件已传送，尚未安装"
 // in the language the app shows.
-func TransferDoneNotInstalled() string { return In(i18n.Locale()).TransferDoneNotInstalled() }
+func TransferDoneNotInstalled() string {
+	return i18n.Say(func(l string) string { return In(l).TransferDoneNotInstalled() })
+}
 
 // TransferDoneNotInstalled says "文件已传送，尚未安装"
 // in the language of msgs.
@@ -732,7 +866,9 @@ func (msgs Messages) TransferDoneNotInstalled() string {
 
 // TransferFailed says "交接失败"
 // in the language the app shows.
-func TransferFailed() string { return In(i18n.Locale()).TransferFailed() }
+func TransferFailed() string {
+	return i18n.Say(func(l string) string { return In(l).TransferFailed() })
+}
 
 // TransferFailed says "交接失败"
 // in the language of msgs.
@@ -743,7 +879,7 @@ func (msgs Messages) TransferFailed() string {
 // TransferStatusPrefix says "交接：{status}"
 // in the language the app shows.
 func TransferStatusPrefix(status string) string {
-	return In(i18n.Locale()).TransferStatusPrefix(status)
+	return i18n.Say(func(l string) string { return In(l).TransferStatusPrefix(status) })
 }
 
 // TransferStatusPrefix says "交接：{status}"
@@ -754,7 +890,9 @@ func (msgs Messages) TransferStatusPrefix(status string) string {
 
 // TransferDoneBannerTitle says "文件已传送到手机"
 // in the language the app shows.
-func TransferDoneBannerTitle() string { return In(i18n.Locale()).TransferDoneBannerTitle() }
+func TransferDoneBannerTitle() string {
+	return i18n.Say(func(l string) string { return In(l).TransferDoneBannerTitle() })
+}
 
 // TransferDoneBannerTitle says "文件已传送到手机"
 // in the language of msgs.
@@ -764,7 +902,9 @@ func (msgs Messages) TransferDoneBannerTitle() string {
 
 // TransferDoneBannerSubtitle says "尚未确认安装"
 // in the language the app shows.
-func TransferDoneBannerSubtitle() string { return In(i18n.Locale()).TransferDoneBannerSubtitle() }
+func TransferDoneBannerSubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).TransferDoneBannerSubtitle() })
+}
 
 // TransferDoneBannerSubtitle says "尚未确认安装"
 // in the language of msgs.
@@ -774,7 +914,9 @@ func (msgs Messages) TransferDoneBannerSubtitle() string {
 
 // TransferDoneBannerGuide says "请在 iPhone 上打开“文件”应用，然后导入到 SideStore 完成签名与安装。"
 // in the language the app shows.
-func TransferDoneBannerGuide() string { return In(i18n.Locale()).TransferDoneBannerGuide() }
+func TransferDoneBannerGuide() string {
+	return i18n.Say(func(l string) string { return In(l).TransferDoneBannerGuide() })
+}
 
 // TransferDoneBannerGuide says "请在 iPhone 上打开“文件”应用，然后导入到 SideStore 完成签名与安装。"
 // in the language of msgs.
@@ -784,7 +926,9 @@ func (msgs Messages) TransferDoneBannerGuide() string {
 
 // TransferAfterExportAction says "立即传送到 SideStore"
 // in the language the app shows.
-func TransferAfterExportAction() string { return In(i18n.Locale()).TransferAfterExportAction() }
+func TransferAfterExportAction() string {
+	return i18n.Say(func(l string) string { return In(l).TransferAfterExportAction() })
+}
 
 // TransferAfterExportAction says "立即传送到 SideStore"
 // in the language of msgs.
@@ -794,7 +938,9 @@ func (msgs Messages) TransferAfterExportAction() string {
 
 // LibraryTitle says "IPA 库"
 // in the language the app shows.
-func LibraryTitle() string { return In(i18n.Locale()).LibraryTitle() }
+func LibraryTitle() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryTitle() })
+}
 
 // LibraryTitle says "IPA 库"
 // in the language of msgs.
@@ -804,7 +950,9 @@ func (msgs Messages) LibraryTitle() string {
 
 // LibrarySubtitle says "检查来源、加密状态、组件影响，并预览修改后导出新包。"
 // in the language the app shows.
-func LibrarySubtitle() string { return In(i18n.Locale()).LibrarySubtitle() }
+func LibrarySubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).LibrarySubtitle() })
+}
 
 // LibrarySubtitle says "检查来源、加密状态、组件影响，并预览修改后导出新包。"
 // in the language of msgs.
@@ -814,7 +962,9 @@ func (msgs Messages) LibrarySubtitle() string {
 
 // LibraryEmptyTitle says "IPA 库为空"
 // in the language the app shows.
-func LibraryEmptyTitle() string { return In(i18n.Locale()).LibraryEmptyTitle() }
+func LibraryEmptyTitle() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryEmptyTitle() })
+}
 
 // LibraryEmptyTitle says "IPA 库为空"
 // in the language of msgs.
@@ -824,7 +974,9 @@ func (msgs Messages) LibraryEmptyTitle() string {
 
 // LibraryEmptySubtitle says "导入 IPA 文件以开始使用。支持离线检查与修改。"
 // in the language the app shows.
-func LibraryEmptySubtitle() string { return In(i18n.Locale()).LibraryEmptySubtitle() }
+func LibraryEmptySubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryEmptySubtitle() })
+}
 
 // LibraryEmptySubtitle says "导入 IPA 文件以开始使用。支持离线检查与修改。"
 // in the language of msgs.
@@ -834,7 +986,9 @@ func (msgs Messages) LibraryEmptySubtitle() string {
 
 // LibraryOfflineSupported says "支持离线使用"
 // in the language the app shows.
-func LibraryOfflineSupported() string { return In(i18n.Locale()).LibraryOfflineSupported() }
+func LibraryOfflineSupported() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryOfflineSupported() })
+}
 
 // LibraryOfflineSupported says "支持离线使用"
 // in the language of msgs.
@@ -844,7 +998,9 @@ func (msgs Messages) LibraryOfflineSupported() string {
 
 // LibraryCheckingTitle says "正在检查 IPA…"
 // in the language the app shows.
-func LibraryCheckingTitle() string { return In(i18n.Locale()).LibraryCheckingTitle() }
+func LibraryCheckingTitle() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryCheckingTitle() })
+}
 
 // LibraryCheckingTitle says "正在检查 IPA…"
 // in the language of msgs.
@@ -854,7 +1010,9 @@ func (msgs Messages) LibraryCheckingTitle() string {
 
 // LibraryCheckingSubtitle says "正在解析 ZIP 安全边界、Info.plist、组件和 Mach-O 加密标志。"
 // in the language the app shows.
-func LibraryCheckingSubtitle() string { return In(i18n.Locale()).LibraryCheckingSubtitle() }
+func LibraryCheckingSubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryCheckingSubtitle() })
+}
 
 // LibraryCheckingSubtitle says "正在解析 ZIP 安全边界、Info.plist、组件和 Mach-O 加密标志。"
 // in the language of msgs.
@@ -864,7 +1022,9 @@ func (msgs Messages) LibraryCheckingSubtitle() string {
 
 // LibraryCheckStep1 says "检查 IPA"
 // in the language the app shows.
-func LibraryCheckStep1() string { return In(i18n.Locale()).LibraryCheckStep1() }
+func LibraryCheckStep1() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryCheckStep1() })
+}
 
 // LibraryCheckStep1 says "检查 IPA"
 // in the language of msgs.
@@ -874,7 +1034,9 @@ func (msgs Messages) LibraryCheckStep1() string {
 
 // LibraryCheckStep2 says "准备修改"
 // in the language the app shows.
-func LibraryCheckStep2() string { return In(i18n.Locale()).LibraryCheckStep2() }
+func LibraryCheckStep2() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryCheckStep2() })
+}
 
 // LibraryCheckStep2 says "准备修改"
 // in the language of msgs.
@@ -884,7 +1046,9 @@ func (msgs Messages) LibraryCheckStep2() string {
 
 // LibraryCheckStep3 says "准备就绪"
 // in the language the app shows.
-func LibraryCheckStep3() string { return In(i18n.Locale()).LibraryCheckStep3() }
+func LibraryCheckStep3() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryCheckStep3() })
+}
 
 // LibraryCheckStep3 says "准备就绪"
 // in the language of msgs.
@@ -894,7 +1058,9 @@ func (msgs Messages) LibraryCheckStep3() string {
 
 // LibraryCancel says "取消"
 // in the language the app shows.
-func LibraryCancel() string { return In(i18n.Locale()).LibraryCancel() }
+func LibraryCancel() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryCancel() })
+}
 
 // LibraryCancel says "取消"
 // in the language of msgs.
@@ -904,7 +1070,9 @@ func (msgs Messages) LibraryCancel() string {
 
 // LibraryCanceled says "已取消检查"
 // in the language the app shows.
-func LibraryCanceled() string { return In(i18n.Locale()).LibraryCanceled() }
+func LibraryCanceled() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryCanceled() })
+}
 
 // LibraryCanceled says "已取消检查"
 // in the language of msgs.
@@ -914,7 +1082,9 @@ func (msgs Messages) LibraryCanceled() string {
 
 // LibraryEncryptedTitle says "IPA 已加密（FairPlay）"
 // in the language the app shows.
-func LibraryEncryptedTitle() string { return In(i18n.Locale()).LibraryEncryptedTitle() }
+func LibraryEncryptedTitle() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryEncryptedTitle() })
+}
 
 // LibraryEncryptedTitle says "IPA 已加密（FairPlay）"
 // in the language of msgs.
@@ -924,7 +1094,9 @@ func (msgs Messages) LibraryEncryptedTitle() string {
 
 // LibraryEncryptedSubtitle says "该 IPA 包含加密的 Mach-O（cryptid 1），无法在桌端或 SideStore 重签。请选择未加密的底包。"
 // in the language the app shows.
-func LibraryEncryptedSubtitle() string { return In(i18n.Locale()).LibraryEncryptedSubtitle() }
+func LibraryEncryptedSubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryEncryptedSubtitle() })
+}
 
 // LibraryEncryptedSubtitle says "该 IPA 包含加密的 Mach-O（cryptid 1），无法在桌端或 SideStore 重签。请选择未加密的底包。"
 // in the language of msgs.
@@ -934,7 +1106,9 @@ func (msgs Messages) LibraryEncryptedSubtitle() string {
 
 // LibraryChooseAnother says "选择其他 IPA"
 // in the language the app shows.
-func LibraryChooseAnother() string { return In(i18n.Locale()).LibraryChooseAnother() }
+func LibraryChooseAnother() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryChooseAnother() })
+}
 
 // LibraryChooseAnother says "选择其他 IPA"
 // in the language of msgs.
@@ -944,7 +1118,9 @@ func (msgs Messages) LibraryChooseAnother() string {
 
 // LibraryViewDetails says "查看详情"
 // in the language the app shows.
-func LibraryViewDetails() string { return In(i18n.Locale()).LibraryViewDetails() }
+func LibraryViewDetails() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryViewDetails() })
+}
 
 // LibraryViewDetails says "查看详情"
 // in the language of msgs.
@@ -954,7 +1130,9 @@ func (msgs Messages) LibraryViewDetails() string {
 
 // LibraryInspectFailed says "检查失败：{err}"
 // in the language the app shows.
-func LibraryInspectFailed(err string) string { return In(i18n.Locale()).LibraryInspectFailed(err) }
+func LibraryInspectFailed(err string) string {
+	return i18n.Say(func(l string) string { return In(l).LibraryInspectFailed(err) })
+}
 
 // LibraryInspectFailed says "检查失败：{err}"
 // in the language of msgs.
@@ -964,7 +1142,9 @@ func (msgs Messages) LibraryInspectFailed(err string) string {
 
 // LibraryInspectFailedHint says "请检查该文件是否为完整、有效的 iOS 应用归档。"
 // in the language the app shows.
-func LibraryInspectFailedHint() string { return In(i18n.Locale()).LibraryInspectFailedHint() }
+func LibraryInspectFailedHint() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryInspectFailedHint() })
+}
 
 // LibraryInspectFailedHint says "请检查该文件是否为完整、有效的 iOS 应用归档。"
 // in the language of msgs.
@@ -974,7 +1154,9 @@ func (msgs Messages) LibraryInspectFailedHint() string {
 
 // LibraryWaitingInspect says "等待检查"
 // in the language the app shows.
-func LibraryWaitingInspect() string { return In(i18n.Locale()).LibraryWaitingInspect() }
+func LibraryWaitingInspect() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryWaitingInspect() })
+}
 
 // LibraryWaitingInspect says "等待检查"
 // in the language of msgs.
@@ -984,7 +1166,9 @@ func (msgs Messages) LibraryWaitingInspect() string {
 
 // LibraryPrepareBtn says "准备修改与导出"
 // in the language the app shows.
-func LibraryPrepareBtn() string { return In(i18n.Locale()).LibraryPrepareBtn() }
+func LibraryPrepareBtn() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryPrepareBtn() })
+}
 
 // LibraryPrepareBtn says "准备修改与导出"
 // in the language of msgs.
@@ -994,7 +1178,9 @@ func (msgs Messages) LibraryPrepareBtn() string {
 
 // LibraryUnknownName says "未知名称"
 // in the language the app shows.
-func LibraryUnknownName() string { return In(i18n.Locale()).LibraryUnknownName() }
+func LibraryUnknownName() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryUnknownName() })
+}
 
 // LibraryUnknownName says "未知名称"
 // in the language of msgs.
@@ -1004,7 +1190,9 @@ func (msgs Messages) LibraryUnknownName() string {
 
 // LibraryUnknown says "未知"
 // in the language the app shows.
-func LibraryUnknown() string { return In(i18n.Locale()).LibraryUnknown() }
+func LibraryUnknown() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryUnknown() })
+}
 
 // LibraryUnknown says "未知"
 // in the language of msgs.
@@ -1014,7 +1202,9 @@ func (msgs Messages) LibraryUnknown() string {
 
 // LibraryBundleID says "Bundle ID"
 // in the language the app shows.
-func LibraryBundleID() string { return In(i18n.Locale()).LibraryBundleID() }
+func LibraryBundleID() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryBundleID() })
+}
 
 // LibraryBundleID says "Bundle ID"
 // in the language of msgs.
@@ -1024,7 +1214,9 @@ func (msgs Messages) LibraryBundleID() string {
 
 // LibraryVersion says "版本"
 // in the language the app shows.
-func LibraryVersion() string { return In(i18n.Locale()).LibraryVersion() }
+func LibraryVersion() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryVersion() })
+}
 
 // LibraryVersion says "版本"
 // in the language of msgs.
@@ -1034,7 +1226,9 @@ func (msgs Messages) LibraryVersion() string {
 
 // LibraryMinOS says "最低系统"
 // in the language the app shows.
-func LibraryMinOS() string { return In(i18n.Locale()).LibraryMinOS() }
+func LibraryMinOS() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryMinOS() })
+}
 
 // LibraryMinOS says "最低系统"
 // in the language of msgs.
@@ -1044,7 +1238,9 @@ func (msgs Messages) LibraryMinOS() string {
 
 // LibraryCompatibility says "兼容性"
 // in the language the app shows.
-func LibraryCompatibility() string { return In(i18n.Locale()).LibraryCompatibility() }
+func LibraryCompatibility() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryCompatibility() })
+}
 
 // LibraryCompatibility says "兼容性"
 // in the language of msgs.
@@ -1054,7 +1250,9 @@ func (msgs Messages) LibraryCompatibility() string {
 
 // LibraryCheckStatus says "检查状态"
 // in the language the app shows.
-func LibraryCheckStatus() string { return In(i18n.Locale()).LibraryCheckStatus() }
+func LibraryCheckStatus() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryCheckStatus() })
+}
 
 // LibraryCheckStatus says "检查状态"
 // in the language of msgs.
@@ -1064,7 +1262,9 @@ func (msgs Messages) LibraryCheckStatus() string {
 
 // LibraryArch says "二进制架构"
 // in the language the app shows.
-func LibraryArch() string { return In(i18n.Locale()).LibraryArch() }
+func LibraryArch() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryArch() })
+}
 
 // LibraryArch says "二进制架构"
 // in the language of msgs.
@@ -1074,7 +1274,9 @@ func (msgs Messages) LibraryArch() string {
 
 // LibrarySHA256 says "SHA-256"
 // in the language the app shows.
-func LibrarySHA256() string { return In(i18n.Locale()).LibrarySHA256() }
+func LibrarySHA256() string {
+	return i18n.Say(func(l string) string { return In(l).LibrarySHA256() })
+}
 
 // LibrarySHA256 says "SHA-256"
 // in the language of msgs.
@@ -1084,7 +1286,9 @@ func (msgs Messages) LibrarySHA256() string {
 
 // LibraryAdvanced says "高级详情"
 // in the language the app shows.
-func LibraryAdvanced() string { return In(i18n.Locale()).LibraryAdvanced() }
+func LibraryAdvanced() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryAdvanced() })
+}
 
 // LibraryAdvanced says "高级详情"
 // in the language of msgs.
@@ -1094,7 +1298,9 @@ func (msgs Messages) LibraryAdvanced() string {
 
 // LibraryToggleAdvanced says "展开/收起"
 // in the language the app shows.
-func LibraryToggleAdvanced() string { return In(i18n.Locale()).LibraryToggleAdvanced() }
+func LibraryToggleAdvanced() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryToggleAdvanced() })
+}
 
 // LibraryToggleAdvanced says "展开/收起"
 // in the language of msgs.
@@ -1104,7 +1310,9 @@ func (msgs Messages) LibraryToggleAdvanced() string {
 
 // LibraryComponentCount says "包内组件数：{count}"
 // in the language the app shows.
-func LibraryComponentCount(count int) string { return In(i18n.Locale()).LibraryComponentCount(count) }
+func LibraryComponentCount(count int) string {
+	return i18n.Say(func(l string) string { return In(l).LibraryComponentCount(count) })
+}
 
 // LibraryComponentCount says "包内组件数：{count}"
 // in the language of msgs.
@@ -1114,7 +1322,9 @@ func (msgs Messages) LibraryComponentCount(count int) string {
 
 // LibraryDylibCount says "动态库数量：{count}"
 // in the language the app shows.
-func LibraryDylibCount(count int) string { return In(i18n.Locale()).LibraryDylibCount(count) }
+func LibraryDylibCount(count int) string {
+	return i18n.Say(func(l string) string { return In(l).LibraryDylibCount(count) })
+}
 
 // LibraryDylibCount says "动态库数量：{count}"
 // in the language of msgs.
@@ -1124,7 +1334,9 @@ func (msgs Messages) LibraryDylibCount(count int) string {
 
 // LibraryComponentsList says "组件清单（默认保留，可按需勾选移除）"
 // in the language the app shows.
-func LibraryComponentsList() string { return In(i18n.Locale()).LibraryComponentsList() }
+func LibraryComponentsList() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryComponentsList() })
+}
 
 // LibraryComponentsList says "组件清单（默认保留，可按需勾选移除）"
 // in the language of msgs.
@@ -1134,7 +1346,9 @@ func (msgs Messages) LibraryComponentsList() string {
 
 // LibraryURLSchemes says "URL Scheme：{schemes}"
 // in the language the app shows.
-func LibraryURLSchemes(schemes string) string { return In(i18n.Locale()).LibraryURLSchemes(schemes) }
+func LibraryURLSchemes(schemes string) string {
+	return i18n.Say(func(l string) string { return In(l).LibraryURLSchemes(schemes) })
+}
 
 // LibraryURLSchemes says "URL Scheme：{schemes}"
 // in the language of msgs.
@@ -1144,7 +1358,9 @@ func (msgs Messages) LibraryURLSchemes(schemes string) string {
 
 // LibraryFindingsTitle says "检查记录："
 // in the language the app shows.
-func LibraryFindingsTitle() string { return In(i18n.Locale()).LibraryFindingsTitle() }
+func LibraryFindingsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryFindingsTitle() })
+}
 
 // LibraryFindingsTitle says "检查记录："
 // in the language of msgs.
@@ -1154,7 +1370,9 @@ func (msgs Messages) LibraryFindingsTitle() string {
 
 // LibraryPreviewDiff says "查看差异"
 // in the language the app shows.
-func LibraryPreviewDiff() string { return In(i18n.Locale()).LibraryPreviewDiff() }
+func LibraryPreviewDiff() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryPreviewDiff() })
+}
 
 // LibraryPreviewDiff says "查看差异"
 // in the language of msgs.
@@ -1165,7 +1383,7 @@ func (msgs Messages) LibraryPreviewDiff() string {
 // LibraryRemoveComponent says "移除：{path} ({kind})"
 // in the language the app shows.
 func LibraryRemoveComponent(path string, kind string) string {
-	return In(i18n.Locale()).LibraryRemoveComponent(path, kind)
+	return i18n.Say(func(l string) string { return In(l).LibraryRemoveComponent(path, kind) })
 }
 
 // LibraryRemoveComponent says "移除：{path} ({kind})"
@@ -1177,7 +1395,7 @@ func (msgs Messages) LibraryRemoveComponent(path string, kind string) string {
 // LibraryFileInfo says "{filename} · {version}"
 // in the language the app shows.
 func LibraryFileInfo(filename string, version string) string {
-	return In(i18n.Locale()).LibraryFileInfo(filename, version)
+	return i18n.Say(func(l string) string { return In(l).LibraryFileInfo(filename, version) })
 }
 
 // LibraryFileInfo says "{filename} · {version}"
@@ -1188,7 +1406,9 @@ func (msgs Messages) LibraryFileInfo(filename string, version string) string {
 
 // LibraryComponentsEmpty says "此归档仅包含主应用，无扩展或 Watch 组件。"
 // in the language the app shows.
-func LibraryComponentsEmpty() string { return In(i18n.Locale()).LibraryComponentsEmpty() }
+func LibraryComponentsEmpty() string {
+	return i18n.Say(func(l string) string { return In(l).LibraryComponentsEmpty() })
+}
 
 // LibraryComponentsEmpty says "此归档仅包含主应用，无扩展或 Watch 组件。"
 // in the language of msgs.
@@ -1198,7 +1418,9 @@ func (msgs Messages) LibraryComponentsEmpty() string {
 
 // SeverityBlock says "阻断"
 // in the language the app shows.
-func SeverityBlock() string { return In(i18n.Locale()).SeverityBlock() }
+func SeverityBlock() string {
+	return i18n.Say(func(l string) string { return In(l).SeverityBlock() })
+}
 
 // SeverityBlock says "阻断"
 // in the language of msgs.
@@ -1208,7 +1430,9 @@ func (msgs Messages) SeverityBlock() string {
 
 // SeverityWarn says "警告"
 // in the language the app shows.
-func SeverityWarn() string { return In(i18n.Locale()).SeverityWarn() }
+func SeverityWarn() string {
+	return i18n.Say(func(l string) string { return In(l).SeverityWarn() })
+}
 
 // SeverityWarn says "警告"
 // in the language of msgs.
@@ -1218,7 +1442,9 @@ func (msgs Messages) SeverityWarn() string {
 
 // SeverityUnknown says "未知"
 // in the language the app shows.
-func SeverityUnknown() string { return In(i18n.Locale()).SeverityUnknown() }
+func SeverityUnknown() string {
+	return i18n.Say(func(l string) string { return In(l).SeverityUnknown() })
+}
 
 // SeverityUnknown says "未知"
 // in the language of msgs.
@@ -1228,7 +1454,9 @@ func (msgs Messages) SeverityUnknown() string {
 
 // FindingFairplay says "至少一个 Mach-O 的 cryptid 为 1。它仍受 FairPlay 保护，修改或重签不能去掉这层保护。"
 // in the language the app shows.
-func FindingFairplay() string { return In(i18n.Locale()).FindingFairplay() }
+func FindingFairplay() string {
+	return i18n.Say(func(l string) string { return In(l).FindingFairplay() })
+}
 
 // FindingFairplay says "至少一个 Mach-O 的 cryptid 为 1。它仍受 FairPlay 保护，修改或重签不能去掉这层保护。"
 // in the language of msgs.
@@ -1238,7 +1466,9 @@ func (msgs Messages) FindingFairplay() string {
 
 // FindingCryptidMissing says "有可执行文件没有加密标志，不能判断它能否重签。"
 // in the language the app shows.
-func FindingCryptidMissing() string { return In(i18n.Locale()).FindingCryptidMissing() }
+func FindingCryptidMissing() string {
+	return i18n.Say(func(l string) string { return In(l).FindingCryptidMissing() })
+}
 
 // FindingCryptidMissing says "有可执行文件没有加密标志，不能判断它能否重签。"
 // in the language of msgs.
@@ -1248,7 +1478,9 @@ func (msgs Messages) FindingCryptidMissing() string {
 
 // FindingProvenance says "cryptid 为 0、没有独立 dylib，或哈希一致，都不能证明这是官方未修改的包。"
 // in the language the app shows.
-func FindingProvenance() string { return In(i18n.Locale()).FindingProvenance() }
+func FindingProvenance() string {
+	return i18n.Say(func(l string) string { return In(l).FindingProvenance() })
+}
 
 // FindingProvenance says "cryptid 为 0、没有独立 dylib，或哈希一致，都不能证明这是官方未修改的包。"
 // in the language of msgs.
@@ -1258,7 +1490,9 @@ func (msgs Messages) FindingProvenance() string {
 
 // FindingDylib says "发现独立动态库（dylib）。这只说明文件存在，不能单独判定来源或是否注入。"
 // in the language the app shows.
-func FindingDylib() string { return In(i18n.Locale()).FindingDylib() }
+func FindingDylib() string {
+	return i18n.Say(func(l string) string { return In(l).FindingDylib() })
+}
 
 // FindingDylib says "发现独立动态库（dylib）。这只说明文件存在，不能单独判定来源或是否注入。"
 // in the language of msgs.
@@ -1268,7 +1502,9 @@ func (msgs Messages) FindingDylib() string {
 
 // FindingRegName says "显示名包含非 ASCII 字符。签名器可能把它用作 App ID …"
 // in the language the app shows.
-func FindingRegName() string { return In(i18n.Locale()).FindingRegName() }
+func FindingRegName() string {
+	return i18n.Say(func(l string) string { return In(l).FindingRegName() })
+}
 
 // FindingRegName says "显示名包含非 ASCII 字符。签名器可能把它用作 App ID …"
 // in the language of msgs.
@@ -1278,7 +1514,9 @@ func (msgs Messages) FindingRegName() string {
 
 // FindingMultipleApps says "发现多个主应用。"
 // in the language the app shows.
-func FindingMultipleApps() string { return In(i18n.Locale()).FindingMultipleApps() }
+func FindingMultipleApps() string {
+	return i18n.Say(func(l string) string { return In(l).FindingMultipleApps() })
+}
 
 // FindingMultipleApps says "发现多个主应用。"
 // in the language of msgs.
@@ -1288,7 +1526,9 @@ func (msgs Messages) FindingMultipleApps() string {
 
 // FindingNoMainApp says "没有找到主应用 Info.plist。"
 // in the language the app shows.
-func FindingNoMainApp() string { return In(i18n.Locale()).FindingNoMainApp() }
+func FindingNoMainApp() string {
+	return i18n.Say(func(l string) string { return In(l).FindingNoMainApp() })
+}
 
 // FindingNoMainApp says "没有找到主应用 Info.plist。"
 // in the language of msgs.
@@ -1298,7 +1538,9 @@ func (msgs Messages) FindingNoMainApp() string {
 
 // FindingResign says "修改 plist 后原签名失效。导出的包必须重新签名后才能安装。"
 // in the language the app shows.
-func FindingResign() string { return In(i18n.Locale()).FindingResign() }
+func FindingResign() string {
+	return i18n.Say(func(l string) string { return In(l).FindingResign() })
+}
 
 // FindingResign says "修改 plist 后原签名失效。导出的包必须重新签名后才能安装。"
 // in the language of msgs.
@@ -1308,7 +1550,9 @@ func (msgs Messages) FindingResign() string {
 
 // FindingSideStoreID says "SideStore 可能给 Bundle ID 追加 Team ID。Watch 的伴随标识在签名后是否匹配，现在无法预测。"
 // in the language the app shows.
-func FindingSideStoreID() string { return In(i18n.Locale()).FindingSideStoreID() }
+func FindingSideStoreID() string {
+	return i18n.Say(func(l string) string { return In(l).FindingSideStoreID() })
+}
 
 // FindingSideStoreID says "SideStore 可能给 Bundle ID 追加 Team ID。Watch 的伴随标识在签名后是否匹配，现在无法预测。"
 // in the language of msgs.
@@ -1318,7 +1562,9 @@ func (msgs Messages) FindingSideStoreID() string {
 
 // FindingRemove says "移除后该组件提供的系统入口不可用。默认应保留。"
 // in the language the app shows.
-func FindingRemove() string { return In(i18n.Locale()).FindingRemove() }
+func FindingRemove() string {
+	return i18n.Say(func(l string) string { return In(l).FindingRemove() })
+}
 
 // FindingRemove says "移除后该组件提供的系统入口不可用。默认应保留。"
 // in the language of msgs.
@@ -1328,7 +1574,9 @@ func (msgs Messages) FindingRemove() string {
 
 // FindingWatch says "已按预览同步伴随标识。若签名器再次改写主标识，安装仍可能失败。"
 // in the language the app shows.
-func FindingWatch() string { return In(i18n.Locale()).FindingWatch() }
+func FindingWatch() string {
+	return i18n.Say(func(l string) string { return In(l).FindingWatch() })
+}
 
 // FindingWatch says "已按预览同步伴随标识。若签名器再次改写主标识，安装仍可能失败。"
 // in the language of msgs.
@@ -1338,7 +1586,9 @@ func (msgs Messages) FindingWatch() string {
 
 // DiffTitle says "修改差异"
 // in the language the app shows.
-func DiffTitle() string { return In(i18n.Locale()).DiffTitle() }
+func DiffTitle() string {
+	return i18n.Say(func(l string) string { return In(l).DiffTitle() })
+}
 
 // DiffTitle says "修改差异"
 // in the language of msgs.
@@ -1348,7 +1598,9 @@ func (msgs Messages) DiffTitle() string {
 
 // DiffSubtitle says "在导出新 IPA 前确认元数据修改、组件改动和签名影响。源文件保持只读。"
 // in the language the app shows.
-func DiffSubtitle() string { return In(i18n.Locale()).DiffSubtitle() }
+func DiffSubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).DiffSubtitle() })
+}
 
 // DiffSubtitle says "在导出新 IPA 前确认元数据修改、组件改动和签名影响。源文件保持只读。"
 // in the language of msgs.
@@ -1358,7 +1610,9 @@ func (msgs Messages) DiffSubtitle() string {
 
 // DiffNoPreview says "没有可预览的检查结果"
 // in the language the app shows.
-func DiffNoPreview() string { return In(i18n.Locale()).DiffNoPreview() }
+func DiffNoPreview() string {
+	return i18n.Say(func(l string) string { return In(l).DiffNoPreview() })
+}
 
 // DiffNoPreview says "没有可预览的检查结果"
 // in the language of msgs.
@@ -1368,7 +1622,9 @@ func (msgs Messages) DiffNoPreview() string {
 
 // DiffMetadataTitle says "应用元数据"
 // in the language the app shows.
-func DiffMetadataTitle() string { return In(i18n.Locale()).DiffMetadataTitle() }
+func DiffMetadataTitle() string {
+	return i18n.Say(func(l string) string { return In(l).DiffMetadataTitle() })
+}
 
 // DiffMetadataTitle says "应用元数据"
 // in the language of msgs.
@@ -1378,7 +1634,9 @@ func (msgs Messages) DiffMetadataTitle() string {
 
 // DiffDisplayName says "显示名称"
 // in the language the app shows.
-func DiffDisplayName() string { return In(i18n.Locale()).DiffDisplayName() }
+func DiffDisplayName() string {
+	return i18n.Say(func(l string) string { return In(l).DiffDisplayName() })
+}
 
 // DiffDisplayName says "显示名称"
 // in the language of msgs.
@@ -1388,7 +1646,9 @@ func (msgs Messages) DiffDisplayName() string {
 
 // DiffDisplayNamePlaceholder says "输入显示名称"
 // in the language the app shows.
-func DiffDisplayNamePlaceholder() string { return In(i18n.Locale()).DiffDisplayNamePlaceholder() }
+func DiffDisplayNamePlaceholder() string {
+	return i18n.Say(func(l string) string { return In(l).DiffDisplayNamePlaceholder() })
+}
 
 // DiffDisplayNamePlaceholder says "输入显示名称"
 // in the language of msgs.
@@ -1398,7 +1658,9 @@ func (msgs Messages) DiffDisplayNamePlaceholder() string {
 
 // DiffBundleID says "Bundle ID"
 // in the language the app shows.
-func DiffBundleID() string { return In(i18n.Locale()).DiffBundleID() }
+func DiffBundleID() string {
+	return i18n.Say(func(l string) string { return In(l).DiffBundleID() })
+}
 
 // DiffBundleID says "Bundle ID"
 // in the language of msgs.
@@ -1408,7 +1670,9 @@ func (msgs Messages) DiffBundleID() string {
 
 // DiffBundleIDPlaceholder says "输入 Bundle ID"
 // in the language the app shows.
-func DiffBundleIDPlaceholder() string { return In(i18n.Locale()).DiffBundleIDPlaceholder() }
+func DiffBundleIDPlaceholder() string {
+	return i18n.Say(func(l string) string { return In(l).DiffBundleIDPlaceholder() })
+}
 
 // DiffBundleIDPlaceholder says "输入 Bundle ID"
 // in the language of msgs.
@@ -1418,7 +1682,9 @@ func (msgs Messages) DiffBundleIDPlaceholder() string {
 
 // DiffLocalizedName says "本地化显示名（可选）"
 // in the language the app shows.
-func DiffLocalizedName() string { return In(i18n.Locale()).DiffLocalizedName() }
+func DiffLocalizedName() string {
+	return i18n.Say(func(l string) string { return In(l).DiffLocalizedName() })
+}
 
 // DiffLocalizedName says "本地化显示名（可选）"
 // in the language of msgs.
@@ -1428,7 +1694,9 @@ func (msgs Messages) DiffLocalizedName() string {
 
 // DiffLocalizedNamePlaceholder says "同步写入各 .lproj/InfoPlist.strings"
 // in the language the app shows.
-func DiffLocalizedNamePlaceholder() string { return In(i18n.Locale()).DiffLocalizedNamePlaceholder() }
+func DiffLocalizedNamePlaceholder() string {
+	return i18n.Say(func(l string) string { return In(l).DiffLocalizedNamePlaceholder() })
+}
 
 // DiffLocalizedNamePlaceholder says "同步写入各 .lproj/InfoPlist.strings"
 // in the language of msgs.
@@ -1438,7 +1706,9 @@ func (msgs Messages) DiffLocalizedNamePlaceholder() string {
 
 // DiffResignTitle says "修改后需要重新签名"
 // in the language the app shows.
-func DiffResignTitle() string { return In(i18n.Locale()).DiffResignTitle() }
+func DiffResignTitle() string {
+	return i18n.Say(func(l string) string { return In(l).DiffResignTitle() })
+}
 
 // DiffResignTitle says "修改后需要重新签名"
 // in the language of msgs.
@@ -1448,7 +1718,9 @@ func (msgs Messages) DiffResignTitle() string {
 
 // DiffResignDesc says "修改会使原签名失效。SideStore 安装时需重新签名。"
 // in the language the app shows.
-func DiffResignDesc() string { return In(i18n.Locale()).DiffResignDesc() }
+func DiffResignDesc() string {
+	return i18n.Say(func(l string) string { return In(l).DiffResignDesc() })
+}
 
 // DiffResignDesc says "修改会使原签名失效。SideStore 安装时需重新签名。"
 // in the language of msgs.
@@ -1458,7 +1730,9 @@ func (msgs Messages) DiffResignDesc() string {
 
 // DiffIDChangedTitle says "最终 ID 可能发生变化"
 // in the language the app shows.
-func DiffIDChangedTitle() string { return In(i18n.Locale()).DiffIDChangedTitle() }
+func DiffIDChangedTitle() string {
+	return i18n.Say(func(l string) string { return In(l).DiffIDChangedTitle() })
+}
 
 // DiffIDChangedTitle says "最终 ID 可能发生变化"
 // in the language of msgs.
@@ -1468,7 +1742,9 @@ func (msgs Messages) DiffIDChangedTitle() string {
 
 // DiffIDChangedDesc says "SideStore 可能会追加 Team ID 前缀。"
 // in the language the app shows.
-func DiffIDChangedDesc() string { return In(i18n.Locale()).DiffIDChangedDesc() }
+func DiffIDChangedDesc() string {
+	return i18n.Say(func(l string) string { return In(l).DiffIDChangedDesc() })
+}
 
 // DiffIDChangedDesc says "SideStore 可能会追加 Team ID 前缀。"
 // in the language of msgs.
@@ -1478,7 +1754,9 @@ func (msgs Messages) DiffIDChangedDesc() string {
 
 // DiffPreviewTitle says "预览变更"
 // in the language the app shows.
-func DiffPreviewTitle() string { return In(i18n.Locale()).DiffPreviewTitle() }
+func DiffPreviewTitle() string {
+	return i18n.Say(func(l string) string { return In(l).DiffPreviewTitle() })
+}
 
 // DiffPreviewTitle says "预览变更"
 // in the language of msgs.
@@ -1488,7 +1766,9 @@ func (msgs Messages) DiffPreviewTitle() string {
 
 // DiffBefore says "修改前"
 // in the language the app shows.
-func DiffBefore() string { return In(i18n.Locale()).DiffBefore() }
+func DiffBefore() string {
+	return i18n.Say(func(l string) string { return In(l).DiffBefore() })
+}
 
 // DiffBefore says "修改前"
 // in the language of msgs.
@@ -1498,7 +1778,9 @@ func (msgs Messages) DiffBefore() string {
 
 // DiffAfter says "修改后"
 // in the language the app shows.
-func DiffAfter() string { return In(i18n.Locale()).DiffAfter() }
+func DiffAfter() string {
+	return i18n.Say(func(l string) string { return In(l).DiffAfter() })
+}
 
 // DiffAfter says "修改后"
 // in the language of msgs.
@@ -1508,7 +1790,9 @@ func (msgs Messages) DiffAfter() string {
 
 // DiffItemsTitle says "文件变更项"
 // in the language the app shows.
-func DiffItemsTitle() string { return In(i18n.Locale()).DiffItemsTitle() }
+func DiffItemsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).DiffItemsTitle() })
+}
 
 // DiffItemsTitle says "文件变更项"
 // in the language of msgs.
@@ -1518,7 +1802,9 @@ func (msgs Messages) DiffItemsTitle() string {
 
 // DiffNoChanges says "还没有修改。组件和 URL Scheme 默认保留。"
 // in the language the app shows.
-func DiffNoChanges() string { return In(i18n.Locale()).DiffNoChanges() }
+func DiffNoChanges() string {
+	return i18n.Say(func(l string) string { return In(l).DiffNoChanges() })
+}
 
 // DiffNoChanges says "还没有修改。组件和 URL Scheme 默认保留。"
 // in the language of msgs.
@@ -1528,7 +1814,9 @@ func (msgs Messages) DiffNoChanges() string {
 
 // DiffFindingsTitle says "检查提示"
 // in the language the app shows.
-func DiffFindingsTitle() string { return In(i18n.Locale()).DiffFindingsTitle() }
+func DiffFindingsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).DiffFindingsTitle() })
+}
 
 // DiffFindingsTitle says "检查提示"
 // in the language of msgs.
@@ -1538,7 +1826,9 @@ func (msgs Messages) DiffFindingsTitle() string {
 
 // DiffExportBtn says "导出 IPA"
 // in the language the app shows.
-func DiffExportBtn() string { return In(i18n.Locale()).DiffExportBtn() }
+func DiffExportBtn() string {
+	return i18n.Say(func(l string) string { return In(l).DiffExportBtn() })
+}
 
 // DiffExportBtn says "导出 IPA"
 // in the language of msgs.
@@ -1548,7 +1838,9 @@ func (msgs Messages) DiffExportBtn() string {
 
 // DiffExporting says "正在导出…"
 // in the language the app shows.
-func DiffExporting() string { return In(i18n.Locale()).DiffExporting() }
+func DiffExporting() string {
+	return i18n.Say(func(l string) string { return In(l).DiffExporting() })
+}
 
 // DiffExporting says "正在导出…"
 // in the language of msgs.
@@ -1558,7 +1850,9 @@ func (msgs Messages) DiffExporting() string {
 
 // DiffExportSuccess says "已导出新 IPA：{path}"
 // in the language the app shows.
-func DiffExportSuccess(path string) string { return In(i18n.Locale()).DiffExportSuccess(path) }
+func DiffExportSuccess(path string) string {
+	return i18n.Say(func(l string) string { return In(l).DiffExportSuccess(path) })
+}
 
 // DiffExportSuccess says "已导出新 IPA：{path}"
 // in the language of msgs.
@@ -1568,7 +1862,9 @@ func (msgs Messages) DiffExportSuccess(path string) string {
 
 // DiffExportFailed says "导出失败：{err}"
 // in the language the app shows.
-func DiffExportFailed(err string) string { return In(i18n.Locale()).DiffExportFailed(err) }
+func DiffExportFailed(err string) string {
+	return i18n.Say(func(l string) string { return In(l).DiffExportFailed(err) })
+}
 
 // DiffExportFailed says "导出失败：{err}"
 // in the language of msgs.
@@ -1578,7 +1874,9 @@ func (msgs Messages) DiffExportFailed(err string) string {
 
 // DiffFieldComponent says "组件"
 // in the language the app shows.
-func DiffFieldComponent() string { return In(i18n.Locale()).DiffFieldComponent() }
+func DiffFieldComponent() string {
+	return i18n.Say(func(l string) string { return In(l).DiffFieldComponent() })
+}
 
 // DiffFieldComponent says "组件"
 // in the language of msgs.
@@ -1588,7 +1886,9 @@ func (msgs Messages) DiffFieldComponent() string {
 
 // DiffFieldBundleID says "Bundle ID"
 // in the language the app shows.
-func DiffFieldBundleID() string { return In(i18n.Locale()).DiffFieldBundleID() }
+func DiffFieldBundleID() string {
+	return i18n.Say(func(l string) string { return In(l).DiffFieldBundleID() })
+}
 
 // DiffFieldBundleID says "Bundle ID"
 // in the language of msgs.
@@ -1598,7 +1898,9 @@ func (msgs Messages) DiffFieldBundleID() string {
 
 // DiffFieldDisplayName says "显示名"
 // in the language the app shows.
-func DiffFieldDisplayName() string { return In(i18n.Locale()).DiffFieldDisplayName() }
+func DiffFieldDisplayName() string {
+	return i18n.Say(func(l string) string { return In(l).DiffFieldDisplayName() })
+}
 
 // DiffFieldDisplayName says "显示名"
 // in the language of msgs.
@@ -1608,7 +1910,9 @@ func (msgs Messages) DiffFieldDisplayName() string {
 
 // DiffFieldLocalizedName says "本地化名"
 // in the language the app shows.
-func DiffFieldLocalizedName() string { return In(i18n.Locale()).DiffFieldLocalizedName() }
+func DiffFieldLocalizedName() string {
+	return i18n.Say(func(l string) string { return In(l).DiffFieldLocalizedName() })
+}
 
 // DiffFieldLocalizedName says "本地化名"
 // in the language of msgs.
@@ -1618,7 +1922,9 @@ func (msgs Messages) DiffFieldLocalizedName() string {
 
 // DiffFieldWatchID says "Watch 伴随标识"
 // in the language the app shows.
-func DiffFieldWatchID() string { return In(i18n.Locale()).DiffFieldWatchID() }
+func DiffFieldWatchID() string {
+	return i18n.Say(func(l string) string { return In(l).DiffFieldWatchID() })
+}
 
 // DiffFieldWatchID says "Watch 伴随标识"
 // in the language of msgs.
@@ -1628,7 +1934,9 @@ func (msgs Messages) DiffFieldWatchID() string {
 
 // DiffActionRemove says "移除"
 // in the language the app shows.
-func DiffActionRemove() string { return In(i18n.Locale()).DiffActionRemove() }
+func DiffActionRemove() string {
+	return i18n.Say(func(l string) string { return In(l).DiffActionRemove() })
+}
 
 // DiffActionRemove says "移除"
 // in the language of msgs.
@@ -1638,7 +1946,9 @@ func (msgs Messages) DiffActionRemove() string {
 
 // DiffComponentKindApp says "主应用"
 // in the language the app shows.
-func DiffComponentKindApp() string { return In(i18n.Locale()).DiffComponentKindApp() }
+func DiffComponentKindApp() string {
+	return i18n.Say(func(l string) string { return In(l).DiffComponentKindApp() })
+}
 
 // DiffComponentKindApp says "主应用"
 // in the language of msgs.
@@ -1648,7 +1958,9 @@ func (msgs Messages) DiffComponentKindApp() string {
 
 // DiffComponentKindExt says "扩展"
 // in the language the app shows.
-func DiffComponentKindExt() string { return In(i18n.Locale()).DiffComponentKindExt() }
+func DiffComponentKindExt() string {
+	return i18n.Say(func(l string) string { return In(l).DiffComponentKindExt() })
+}
 
 // DiffComponentKindExt says "扩展"
 // in the language of msgs.
@@ -1658,7 +1970,9 @@ func (msgs Messages) DiffComponentKindExt() string {
 
 // DiffComponentKindWatch says "Watch 应用"
 // in the language the app shows.
-func DiffComponentKindWatch() string { return In(i18n.Locale()).DiffComponentKindWatch() }
+func DiffComponentKindWatch() string {
+	return i18n.Say(func(l string) string { return In(l).DiffComponentKindWatch() })
+}
 
 // DiffComponentKindWatch says "Watch 应用"
 // in the language of msgs.
@@ -1668,7 +1982,9 @@ func (msgs Messages) DiffComponentKindWatch() string {
 
 // DiffComponentKindWatchExt says "Watch 扩展"
 // in the language the app shows.
-func DiffComponentKindWatchExt() string { return In(i18n.Locale()).DiffComponentKindWatchExt() }
+func DiffComponentKindWatchExt() string {
+	return i18n.Say(func(l string) string { return In(l).DiffComponentKindWatchExt() })
+}
 
 // DiffComponentKindWatchExt says "Watch 扩展"
 // in the language of msgs.
@@ -1678,7 +1994,9 @@ func (msgs Messages) DiffComponentKindWatchExt() string {
 
 // GuideStepOf says "第 {step} 步，共 {total} 步"
 // in the language the app shows.
-func GuideStepOf(step int, total int) string { return In(i18n.Locale()).GuideStepOf(step, total) }
+func GuideStepOf(step int, total int) string {
+	return i18n.Say(func(l string) string { return In(l).GuideStepOf(step, total) })
+}
 
 // GuideStepOf says "第 {step} 步，共 {total} 步"
 // in the language of msgs.
@@ -1688,7 +2006,9 @@ func (msgs Messages) GuideStepOf(step int, total int) string {
 
 // GuideStep1Tab says "1. 连接设备"
 // in the language the app shows.
-func GuideStep1Tab() string { return In(i18n.Locale()).GuideStep1Tab() }
+func GuideStep1Tab() string {
+	return i18n.Say(func(l string) string { return In(l).GuideStep1Tab() })
+}
 
 // GuideStep1Tab says "1. 连接设备"
 // in the language of msgs.
@@ -1698,7 +2018,9 @@ func (msgs Messages) GuideStep1Tab() string {
 
 // GuideStep2Tab says "2. 准备 IPA"
 // in the language the app shows.
-func GuideStep2Tab() string { return In(i18n.Locale()).GuideStep2Tab() }
+func GuideStep2Tab() string {
+	return i18n.Say(func(l string) string { return In(l).GuideStep2Tab() })
+}
 
 // GuideStep2Tab says "2. 准备 IPA"
 // in the language of msgs.
@@ -1708,7 +2030,9 @@ func (msgs Messages) GuideStep2Tab() string {
 
 // GuideStep3Tab says "3. 传送到手机"
 // in the language the app shows.
-func GuideStep3Tab() string { return In(i18n.Locale()).GuideStep3Tab() }
+func GuideStep3Tab() string {
+	return i18n.Say(func(l string) string { return In(l).GuideStep3Tab() })
+}
 
 // GuideStep3Tab says "3. 传送到手机"
 // in the language of msgs.
@@ -1718,7 +2042,9 @@ func (msgs Messages) GuideStep3Tab() string {
 
 // GuideStep1Title says "连接 iPhone"
 // in the language the app shows.
-func GuideStep1Title() string { return In(i18n.Locale()).GuideStep1Title() }
+func GuideStep1Title() string {
+	return i18n.Say(func(l string) string { return In(l).GuideStep1Title() })
+}
 
 // GuideStep1Title says "连接 iPhone"
 // in the language of msgs.
@@ -1728,7 +2054,9 @@ func (msgs Messages) GuideStep1Title() string {
 
 // GuideStep1Desc says "解锁手机，连接数据线，并在手机上点信任。没有设备也可以先检查 IPA。"
 // in the language the app shows.
-func GuideStep1Desc() string { return In(i18n.Locale()).GuideStep1Desc() }
+func GuideStep1Desc() string {
+	return i18n.Say(func(l string) string { return In(l).GuideStep1Desc() })
+}
 
 // GuideStep1Desc says "解锁手机，连接数据线，并在手机上点信任。没有设备也可以先检查 IPA。"
 // in the language of msgs.
@@ -1738,7 +2066,9 @@ func (msgs Messages) GuideStep1Desc() string {
 
 // GuideStep1Waiting says "等待连接 iPhone"
 // in the language the app shows.
-func GuideStep1Waiting() string { return In(i18n.Locale()).GuideStep1Waiting() }
+func GuideStep1Waiting() string {
+	return i18n.Say(func(l string) string { return In(l).GuideStep1Waiting() })
+}
 
 // GuideStep1Waiting says "等待连接 iPhone"
 // in the language of msgs.
@@ -1748,7 +2078,9 @@ func (msgs Messages) GuideStep1Waiting() string {
 
 // GuideStep1Connected says "已检测到连接的 iPhone"
 // in the language the app shows.
-func GuideStep1Connected() string { return In(i18n.Locale()).GuideStep1Connected() }
+func GuideStep1Connected() string {
+	return i18n.Say(func(l string) string { return In(l).GuideStep1Connected() })
+}
 
 // GuideStep1Connected says "已检测到连接的 iPhone"
 // in the language of msgs.
@@ -1758,7 +2090,9 @@ func (msgs Messages) GuideStep1Connected() string {
 
 // GuideStep1CableHint says "请确保数据线已牢固连接，且未处于受限配件锁定模式。"
 // in the language the app shows.
-func GuideStep1CableHint() string { return In(i18n.Locale()).GuideStep1CableHint() }
+func GuideStep1CableHint() string {
+	return i18n.Say(func(l string) string { return In(l).GuideStep1CableHint() })
+}
 
 // GuideStep1CableHint says "请确保数据线已牢固连接，且未处于受限配件锁定模式。"
 // in the language of msgs.
@@ -1768,7 +2102,9 @@ func (msgs Messages) GuideStep1CableHint() string {
 
 // GuideStep2Title says "准备并检查 IPA"
 // in the language the app shows.
-func GuideStep2Title() string { return In(i18n.Locale()).GuideStep2Title() }
+func GuideStep2Title() string {
+	return i18n.Say(func(l string) string { return In(l).GuideStep2Title() })
+}
 
 // GuideStep2Title says "准备并检查 IPA"
 // in the language of msgs.
@@ -1778,7 +2114,9 @@ func (msgs Messages) GuideStep2Title() string {
 
 // GuideStep2Desc says "导入你的 IPA 底包。KoiSide 会离线检查加密状态与组件关联，不会更改原包。"
 // in the language the app shows.
-func GuideStep2Desc() string { return In(i18n.Locale()).GuideStep2Desc() }
+func GuideStep2Desc() string {
+	return i18n.Say(func(l string) string { return In(l).GuideStep2Desc() })
+}
 
 // GuideStep2Desc says "导入你的 IPA 底包。KoiSide 会离线检查加密状态与组件关联，不会更改原包。"
 // in the language of msgs.
@@ -1788,7 +2126,9 @@ func (msgs Messages) GuideStep2Desc() string {
 
 // GuideStep2Ready says "已导入 {count} 个 IPA，可进入工作台预览修改或直接准备交接。"
 // in the language the app shows.
-func GuideStep2Ready(count int) string { return In(i18n.Locale()).GuideStep2Ready(count) }
+func GuideStep2Ready(count int) string {
+	return i18n.Say(func(l string) string { return In(l).GuideStep2Ready(count) })
+}
 
 // GuideStep2Ready says "已导入 {count} 个 IPA，可进入工作台预览修改或直接准备交接。"
 // in the language of msgs.
@@ -1798,7 +2138,9 @@ func (msgs Messages) GuideStep2Ready(count int) string {
 
 // GuideStep2Empty says "当前尚未导入 IPA，你可以现在导入或稍后在首页操作。"
 // in the language the app shows.
-func GuideStep2Empty() string { return In(i18n.Locale()).GuideStep2Empty() }
+func GuideStep2Empty() string {
+	return i18n.Say(func(l string) string { return In(l).GuideStep2Empty() })
+}
 
 // GuideStep2Empty says "当前尚未导入 IPA，你可以现在导入或稍后在首页操作。"
 // in the language of msgs.
@@ -1808,7 +2150,9 @@ func (msgs Messages) GuideStep2Empty() string {
 
 // GuideStep3Title says "交接给 SideStore"
 // in the language the app shows.
-func GuideStep3Title() string { return In(i18n.Locale()).GuideStep3Title() }
+func GuideStep3Title() string {
+	return i18n.Say(func(l string) string { return In(l).GuideStep3Title() })
+}
 
 // GuideStep3Title says "交接给 SideStore"
 // in the language of msgs.
@@ -1818,7 +2162,9 @@ func (msgs Messages) GuideStep3Title() string {
 
 // GuideStep3Desc says "USB 传输或导出完成后，需要在手机端打开文件并由 SideStore 签名安装与日常续签。"
 // in the language the app shows.
-func GuideStep3Desc() string { return In(i18n.Locale()).GuideStep3Desc() }
+func GuideStep3Desc() string {
+	return i18n.Say(func(l string) string { return In(l).GuideStep3Desc() })
+}
 
 // GuideStep3Desc says "USB 传输或导出完成后，需要在手机端打开文件并由 SideStore 签名安装与日常续签。"
 // in the language of msgs.
@@ -1828,7 +2174,9 @@ func (msgs Messages) GuideStep3Desc() string {
 
 // GuideStep3Note says "在 SideStore 导入、安装与刷新前必须开启 LocalDevVPN…"
 // in the language the app shows.
-func GuideStep3Note() string { return In(i18n.Locale()).GuideStep3Note() }
+func GuideStep3Note() string {
+	return i18n.Say(func(l string) string { return In(l).GuideStep3Note() })
+}
 
 // GuideStep3Note says "在 SideStore 导入、安装与刷新前必须开启 LocalDevVPN…"
 // in the language of msgs.
@@ -1838,7 +2186,9 @@ func (msgs Messages) GuideStep3Note() string {
 
 // GuideRetry says "重新检测"
 // in the language the app shows.
-func GuideRetry() string { return In(i18n.Locale()).GuideRetry() }
+func GuideRetry() string {
+	return i18n.Say(func(l string) string { return In(l).GuideRetry() })
+}
 
 // GuideRetry says "重新检测"
 // in the language of msgs.
@@ -1848,7 +2198,9 @@ func (msgs Messages) GuideRetry() string {
 
 // GuideConnectLater says "稍后连接"
 // in the language the app shows.
-func GuideConnectLater() string { return In(i18n.Locale()).GuideConnectLater() }
+func GuideConnectLater() string {
+	return i18n.Say(func(l string) string { return In(l).GuideConnectLater() })
+}
 
 // GuideConnectLater says "稍后连接"
 // in the language of msgs.
@@ -1858,7 +2210,9 @@ func (msgs Messages) GuideConnectLater() string {
 
 // GuideSkip says "跳过引导"
 // in the language the app shows.
-func GuideSkip() string { return In(i18n.Locale()).GuideSkip() }
+func GuideSkip() string {
+	return i18n.Say(func(l string) string { return In(l).GuideSkip() })
+}
 
 // GuideSkip says "跳过引导"
 // in the language of msgs.
@@ -1868,7 +2222,9 @@ func (msgs Messages) GuideSkip() string {
 
 // GuideContinue says "继续"
 // in the language the app shows.
-func GuideContinue() string { return In(i18n.Locale()).GuideContinue() }
+func GuideContinue() string {
+	return i18n.Say(func(l string) string { return In(l).GuideContinue() })
+}
 
 // GuideContinue says "继续"
 // in the language of msgs.
@@ -1878,7 +2234,9 @@ func (msgs Messages) GuideContinue() string {
 
 // GuideFinish says "完成并前往首页"
 // in the language the app shows.
-func GuideFinish() string { return In(i18n.Locale()).GuideFinish() }
+func GuideFinish() string {
+	return i18n.Say(func(l string) string { return In(l).GuideFinish() })
+}
 
 // GuideFinish says "完成并前往首页"
 // in the language of msgs.
@@ -1888,7 +2246,9 @@ func (msgs Messages) GuideFinish() string {
 
 // GuideSkipNote says "跳过不会标记为已完成，也不会删除已导入的文件。"
 // in the language the app shows.
-func GuideSkipNote() string { return In(i18n.Locale()).GuideSkipNote() }
+func GuideSkipNote() string {
+	return i18n.Say(func(l string) string { return In(l).GuideSkipNote() })
+}
 
 // GuideSkipNote says "跳过不会标记为已完成，也不会删除已导入的文件。"
 // in the language of msgs.
@@ -1898,7 +2258,9 @@ func (msgs Messages) GuideSkipNote() string {
 
 // GuideRestart says "重新进入引导"
 // in the language the app shows.
-func GuideRestart() string { return In(i18n.Locale()).GuideRestart() }
+func GuideRestart() string {
+	return i18n.Say(func(l string) string { return In(l).GuideRestart() })
+}
 
 // GuideRestart says "重新进入引导"
 // in the language of msgs.
@@ -1908,7 +2270,9 @@ func (msgs Messages) GuideRestart() string {
 
 // ToolsTitle says "工具"
 // in the language the app shows.
-func ToolsTitle() string { return In(i18n.Locale()).ToolsTitle() }
+func ToolsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).ToolsTitle() })
+}
 
 // ToolsTitle says "工具"
 // in the language of msgs.
@@ -1918,7 +2282,9 @@ func (msgs Messages) ToolsTitle() string {
 
 // ToolsSubtitle says "安装和配置侧载所需的核心工具。官方渠道与指引。"
 // in the language the app shows.
-func ToolsSubtitle() string { return In(i18n.Locale()).ToolsSubtitle() }
+func ToolsSubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).ToolsSubtitle() })
+}
 
 // ToolsSubtitle says "安装和配置侧载所需的核心工具。官方渠道与指引。"
 // in the language of msgs.
@@ -1928,7 +2294,9 @@ func (msgs Messages) ToolsSubtitle() string {
 
 // ToolsOpenGuide says "打开官方说明"
 // in the language the app shows.
-func ToolsOpenGuide() string { return In(i18n.Locale()).ToolsOpenGuide() }
+func ToolsOpenGuide() string {
+	return i18n.Say(func(l string) string { return In(l).ToolsOpenGuide() })
+}
 
 // ToolsOpenGuide says "打开官方说明"
 // in the language of msgs.
@@ -1938,7 +2306,9 @@ func (msgs Messages) ToolsOpenGuide() string {
 
 // ToolsStatusPrefix says "状态：{state}"
 // in the language the app shows.
-func ToolsStatusPrefix(state string) string { return In(i18n.Locale()).ToolsStatusPrefix(state) }
+func ToolsStatusPrefix(state string) string {
+	return i18n.Say(func(l string) string { return In(l).ToolsStatusPrefix(state) })
+}
 
 // ToolsStatusPrefix says "状态：{state}"
 // in the language of msgs.
@@ -1948,7 +2318,9 @@ func (msgs Messages) ToolsStatusPrefix(state string) string {
 
 // ToolSideStoreState says "运行状态未知"
 // in the language the app shows.
-func ToolSideStoreState() string { return In(i18n.Locale()).ToolSideStoreState() }
+func ToolSideStoreState() string {
+	return i18n.Say(func(l string) string { return In(l).ToolSideStoreState() })
+}
 
 // ToolSideStoreState says "运行状态未知"
 // in the language of msgs.
@@ -1958,7 +2330,9 @@ func (msgs Messages) ToolSideStoreState() string {
 
 // ToolSideStoreNext says "在手机上手动导入 IPA、签名并安装。"
 // in the language the app shows.
-func ToolSideStoreNext() string { return In(i18n.Locale()).ToolSideStoreNext() }
+func ToolSideStoreNext() string {
+	return i18n.Say(func(l string) string { return In(l).ToolSideStoreNext() })
+}
 
 // ToolSideStoreNext says "在手机上手动导入 IPA、签名并安装。"
 // in the language of msgs.
@@ -1968,7 +2342,9 @@ func (msgs Messages) ToolSideStoreNext() string {
 
 // ToolVPNState says "连接状态未知"
 // in the language the app shows.
-func ToolVPNState() string { return In(i18n.Locale()).ToolVPNState() }
+func ToolVPNState() string {
+	return i18n.Say(func(l string) string { return In(l).ToolVPNState() })
+}
 
 // ToolVPNState says "连接状态未知"
 // in the language of msgs.
@@ -1978,7 +2354,9 @@ func (msgs Messages) ToolVPNState() string {
 
 // ToolVPNNext says "从 App Store 安装后，按手机上的提示连接。"
 // in the language the app shows.
-func ToolVPNNext() string { return In(i18n.Locale()).ToolVPNNext() }
+func ToolVPNNext() string {
+	return i18n.Say(func(l string) string { return In(l).ToolVPNNext() })
+}
 
 // ToolVPNNext says "从 App Store 安装后，按手机上的提示连接。"
 // in the language of msgs.
@@ -1988,7 +2366,9 @@ func (msgs Messages) ToolVPNNext() string {
 
 // ToolLCState says "安装状态未知"
 // in the language the app shows.
-func ToolLCState() string { return In(i18n.Locale()).ToolLCState() }
+func ToolLCState() string {
+	return i18n.Say(func(l string) string { return In(l).ToolLCState() })
+}
 
 // ToolLCState says "安装状态未知"
 // in the language of msgs.
@@ -1998,7 +2378,9 @@ func (msgs Messages) ToolLCState() string {
 
 // ToolLCNext says "按官方说明通过 SideStore 安装；名额以实际版本为准。"
 // in the language the app shows.
-func ToolLCNext() string { return In(i18n.Locale()).ToolLCNext() }
+func ToolLCNext() string {
+	return i18n.Say(func(l string) string { return In(l).ToolLCNext() })
+}
 
 // ToolLCNext says "按官方说明通过 SideStore 安装；名额以实际版本为准。"
 // in the language of msgs.
@@ -2008,7 +2390,9 @@ func (msgs Messages) ToolLCNext() string {
 
 // SettingsTitle says "设置"
 // in the language the app shows.
-func SettingsTitle() string { return In(i18n.Locale()).SettingsTitle() }
+func SettingsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsTitle() })
+}
 
 // SettingsTitle says "设置"
 // in the language of msgs.
@@ -2018,7 +2402,9 @@ func (msgs Messages) SettingsTitle() string {
 
 // SettingsSubtitle says "KoiSide 的基础偏好设置。"
 // in the language the app shows.
-func SettingsSubtitle() string { return In(i18n.Locale()).SettingsSubtitle() }
+func SettingsSubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsSubtitle() })
+}
 
 // SettingsSubtitle says "KoiSide 的基础偏好设置。"
 // in the language of msgs.
@@ -2028,7 +2414,9 @@ func (msgs Messages) SettingsSubtitle() string {
 
 // SettingsGeneral says "通用"
 // in the language the app shows.
-func SettingsGeneral() string { return In(i18n.Locale()).SettingsGeneral() }
+func SettingsGeneral() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsGeneral() })
+}
 
 // SettingsGeneral says "通用"
 // in the language of msgs.
@@ -2038,7 +2426,9 @@ func (msgs Messages) SettingsGeneral() string {
 
 // SettingsAppearance says "外观"
 // in the language the app shows.
-func SettingsAppearance() string { return In(i18n.Locale()).SettingsAppearance() }
+func SettingsAppearance() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsAppearance() })
+}
 
 // SettingsAppearance says "外观"
 // in the language of msgs.
@@ -2048,7 +2438,9 @@ func (msgs Messages) SettingsAppearance() string {
 
 // SettingsAppearanceDesc says "界面外观默认跟随 macOS 系统设置。"
 // in the language the app shows.
-func SettingsAppearanceDesc() string { return In(i18n.Locale()).SettingsAppearanceDesc() }
+func SettingsAppearanceDesc() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsAppearanceDesc() })
+}
 
 // SettingsAppearanceDesc says "界面外观默认跟随 macOS 系统设置。"
 // in the language of msgs.
@@ -2058,7 +2450,9 @@ func (msgs Messages) SettingsAppearanceDesc() string {
 
 // SettingsThemeSystem says "跟随系统"
 // in the language the app shows.
-func SettingsThemeSystem() string { return In(i18n.Locale()).SettingsThemeSystem() }
+func SettingsThemeSystem() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsThemeSystem() })
+}
 
 // SettingsThemeSystem says "跟随系统"
 // in the language of msgs.
@@ -2068,7 +2462,9 @@ func (msgs Messages) SettingsThemeSystem() string {
 
 // SettingsThemeLight says "浅色"
 // in the language the app shows.
-func SettingsThemeLight() string { return In(i18n.Locale()).SettingsThemeLight() }
+func SettingsThemeLight() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsThemeLight() })
+}
 
 // SettingsThemeLight says "浅色"
 // in the language of msgs.
@@ -2078,7 +2474,9 @@ func (msgs Messages) SettingsThemeLight() string {
 
 // SettingsThemeDark says "深色"
 // in the language the app shows.
-func SettingsThemeDark() string { return In(i18n.Locale()).SettingsThemeDark() }
+func SettingsThemeDark() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsThemeDark() })
+}
 
 // SettingsThemeDark says "深色"
 // in the language of msgs.
@@ -2088,7 +2486,9 @@ func (msgs Messages) SettingsThemeDark() string {
 
 // SettingsLanguage says "语言"
 // in the language the app shows.
-func SettingsLanguage() string { return In(i18n.Locale()).SettingsLanguage() }
+func SettingsLanguage() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsLanguage() })
+}
 
 // SettingsLanguage says "语言"
 // in the language of msgs.
@@ -2098,7 +2498,9 @@ func (msgs Messages) SettingsLanguage() string {
 
 // SettingsLanguageDesc says "选择界面显示语言，切换后立即生效。"
 // in the language the app shows.
-func SettingsLanguageDesc() string { return In(i18n.Locale()).SettingsLanguageDesc() }
+func SettingsLanguageDesc() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsLanguageDesc() })
+}
 
 // SettingsLanguageDesc says "选择界面显示语言，切换后立即生效。"
 // in the language of msgs.
@@ -2108,7 +2510,9 @@ func (msgs Messages) SettingsLanguageDesc() string {
 
 // SettingsLangSystem says "跟随系统"
 // in the language the app shows.
-func SettingsLangSystem() string { return In(i18n.Locale()).SettingsLangSystem() }
+func SettingsLangSystem() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsLangSystem() })
+}
 
 // SettingsLangSystem says "跟随系统"
 // in the language of msgs.
@@ -2118,7 +2522,9 @@ func (msgs Messages) SettingsLangSystem() string {
 
 // SettingsLangZhHans says "简体中文"
 // in the language the app shows.
-func SettingsLangZhHans() string { return In(i18n.Locale()).SettingsLangZhHans() }
+func SettingsLangZhHans() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsLangZhHans() })
+}
 
 // SettingsLangZhHans says "简体中文"
 // in the language of msgs.
@@ -2128,7 +2534,9 @@ func (msgs Messages) SettingsLangZhHans() string {
 
 // SettingsLangEn says "English"
 // in the language the app shows.
-func SettingsLangEn() string { return In(i18n.Locale()).SettingsLangEn() }
+func SettingsLangEn() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsLangEn() })
+}
 
 // SettingsLangEn says "English"
 // in the language of msgs.
@@ -2138,7 +2546,9 @@ func (msgs Messages) SettingsLangEn() string {
 
 // SettingsLangRu says "Русский"
 // in the language the app shows.
-func SettingsLangRu() string { return In(i18n.Locale()).SettingsLangRu() }
+func SettingsLangRu() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsLangRu() })
+}
 
 // SettingsLangRu says "Русский"
 // in the language of msgs.
@@ -2148,7 +2558,9 @@ func (msgs Messages) SettingsLangRu() string {
 
 // SettingsLangJa says "日本語"
 // in the language the app shows.
-func SettingsLangJa() string { return In(i18n.Locale()).SettingsLangJa() }
+func SettingsLangJa() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsLangJa() })
+}
 
 // SettingsLangJa says "日本語"
 // in the language of msgs.
@@ -2158,7 +2570,9 @@ func (msgs Messages) SettingsLangJa() string {
 
 // SettingsLangEs says "Español"
 // in the language the app shows.
-func SettingsLangEs() string { return In(i18n.Locale()).SettingsLangEs() }
+func SettingsLangEs() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsLangEs() })
+}
 
 // SettingsLangEs says "Español"
 // in the language of msgs.
@@ -2168,7 +2582,9 @@ func (msgs Messages) SettingsLangEs() string {
 
 // SidebarExpand says "展开侧栏"
 // in the language the app shows.
-func SidebarExpand() string { return In(i18n.Locale()).SidebarExpand() }
+func SidebarExpand() string {
+	return i18n.Say(func(l string) string { return In(l).SidebarExpand() })
+}
 
 // SidebarExpand says "展开侧栏"
 // in the language of msgs.
@@ -2178,7 +2594,9 @@ func (msgs Messages) SidebarExpand() string {
 
 // SidebarCollapse says "收起侧栏"
 // in the language the app shows.
-func SidebarCollapse() string { return In(i18n.Locale()).SidebarCollapse() }
+func SidebarCollapse() string {
+	return i18n.Say(func(l string) string { return In(l).SidebarCollapse() })
+}
 
 // SidebarCollapse says "收起侧栏"
 // in the language of msgs.
@@ -2188,7 +2606,9 @@ func (msgs Messages) SidebarCollapse() string {
 
 // ProgressStageDownload says "正在下载"
 // in the language the app shows.
-func ProgressStageDownload() string { return In(i18n.Locale()).ProgressStageDownload() }
+func ProgressStageDownload() string {
+	return i18n.Say(func(l string) string { return In(l).ProgressStageDownload() })
+}
 
 // ProgressStageDownload says "正在下载"
 // in the language of msgs.
@@ -2198,7 +2618,9 @@ func (msgs Messages) ProgressStageDownload() string {
 
 // ProgressStagePreparing says "正在准备"
 // in the language the app shows.
-func ProgressStagePreparing() string { return In(i18n.Locale()).ProgressStagePreparing() }
+func ProgressStagePreparing() string {
+	return i18n.Say(func(l string) string { return In(l).ProgressStagePreparing() })
+}
 
 // ProgressStagePreparing says "正在准备"
 // in the language of msgs.
@@ -2208,7 +2630,9 @@ func (msgs Messages) ProgressStagePreparing() string {
 
 // ProgressStageCertificate says "正在准备证书"
 // in the language the app shows.
-func ProgressStageCertificate() string { return In(i18n.Locale()).ProgressStageCertificate() }
+func ProgressStageCertificate() string {
+	return i18n.Say(func(l string) string { return In(l).ProgressStageCertificate() })
+}
 
 // ProgressStageCertificate says "正在准备证书"
 // in the language of msgs.
@@ -2218,7 +2642,9 @@ func (msgs Messages) ProgressStageCertificate() string {
 
 // ProgressStageSigning says "正在签名"
 // in the language the app shows.
-func ProgressStageSigning() string { return In(i18n.Locale()).ProgressStageSigning() }
+func ProgressStageSigning() string {
+	return i18n.Say(func(l string) string { return In(l).ProgressStageSigning() })
+}
 
 // ProgressStageSigning says "正在签名"
 // in the language of msgs.
@@ -2228,7 +2654,9 @@ func (msgs Messages) ProgressStageSigning() string {
 
 // ProgressStageUSBInstall says "正在通过 USB 安装"
 // in the language the app shows.
-func ProgressStageUSBInstall() string { return In(i18n.Locale()).ProgressStageUSBInstall() }
+func ProgressStageUSBInstall() string {
+	return i18n.Say(func(l string) string { return In(l).ProgressStageUSBInstall() })
+}
 
 // ProgressStageUSBInstall says "正在通过 USB 安装"
 // in the language of msgs.
@@ -2238,7 +2666,9 @@ func (msgs Messages) ProgressStageUSBInstall() string {
 
 // ProgressStagePairing says "正在放置配对文件"
 // in the language the app shows.
-func ProgressStagePairing() string { return In(i18n.Locale()).ProgressStagePairing() }
+func ProgressStagePairing() string {
+	return i18n.Say(func(l string) string { return In(l).ProgressStagePairing() })
+}
 
 // ProgressStagePairing says "正在放置配对文件"
 // in the language of msgs.
@@ -2248,7 +2678,9 @@ func (msgs Messages) ProgressStagePairing() string {
 
 // ProgressStageComplete says "已完成"
 // in the language the app shows.
-func ProgressStageComplete() string { return In(i18n.Locale()).ProgressStageComplete() }
+func ProgressStageComplete() string {
+	return i18n.Say(func(l string) string { return In(l).ProgressStageComplete() })
+}
 
 // ProgressStageComplete says "已完成"
 // in the language of msgs.
@@ -2258,7 +2690,9 @@ func (msgs Messages) ProgressStageComplete() string {
 
 // ProgressStageConnectAFC says "正在连接设备存储"
 // in the language the app shows.
-func ProgressStageConnectAFC() string { return In(i18n.Locale()).ProgressStageConnectAFC() }
+func ProgressStageConnectAFC() string {
+	return i18n.Say(func(l string) string { return In(l).ProgressStageConnectAFC() })
+}
 
 // ProgressStageConnectAFC says "正在连接设备存储"
 // in the language of msgs.
@@ -2268,7 +2702,9 @@ func (msgs Messages) ProgressStageConnectAFC() string {
 
 // ProgressStageUploadApp says "正在上传应用"
 // in the language the app shows.
-func ProgressStageUploadApp() string { return In(i18n.Locale()).ProgressStageUploadApp() }
+func ProgressStageUploadApp() string {
+	return i18n.Say(func(l string) string { return In(l).ProgressStageUploadApp() })
+}
 
 // ProgressStageUploadApp says "正在上传应用"
 // in the language of msgs.
@@ -2278,7 +2714,9 @@ func (msgs Messages) ProgressStageUploadApp() string {
 
 // ProgressStageUploadIPA says "正在上传 IPA"
 // in the language the app shows.
-func ProgressStageUploadIPA() string { return In(i18n.Locale()).ProgressStageUploadIPA() }
+func ProgressStageUploadIPA() string {
+	return i18n.Say(func(l string) string { return In(l).ProgressStageUploadIPA() })
+}
 
 // ProgressStageUploadIPA says "正在上传 IPA"
 // in the language of msgs.
@@ -2289,7 +2727,7 @@ func (msgs Messages) ProgressStageUploadIPA() string {
 // ProgressStageConnectInstallProxy says "正在连接安装服务"
 // in the language the app shows.
 func ProgressStageConnectInstallProxy() string {
-	return In(i18n.Locale()).ProgressStageConnectInstallProxy()
+	return i18n.Say(func(l string) string { return In(l).ProgressStageConnectInstallProxy() })
 }
 
 // ProgressStageConnectInstallProxy says "正在连接安装服务"
@@ -2300,7 +2738,9 @@ func (msgs Messages) ProgressStageConnectInstallProxy() string {
 
 // ErrFriendlyUnexpected says "操作失败：{err}"
 // in the language the app shows.
-func ErrFriendlyUnexpected(err string) string { return In(i18n.Locale()).ErrFriendlyUnexpected(err) }
+func ErrFriendlyUnexpected(err string) string {
+	return i18n.Say(func(l string) string { return In(l).ErrFriendlyUnexpected(err) })
+}
 
 // ErrFriendlyUnexpected says "操作失败：{err}"
 // in the language of msgs.
@@ -2310,7 +2750,9 @@ func (msgs Messages) ErrFriendlyUnexpected(err string) string {
 
 // SettingsFileLocations says "文件位置"
 // in the language the app shows.
-func SettingsFileLocations() string { return In(i18n.Locale()).SettingsFileLocations() }
+func SettingsFileLocations() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsFileLocations() })
+}
 
 // SettingsFileLocations says "文件位置"
 // in the language of msgs.
@@ -2320,7 +2762,9 @@ func (msgs Messages) SettingsFileLocations() string {
 
 // SettingsFileLocationsDesc says "本地工作目录与默认导出位置，均保留在本机 Mac。"
 // in the language the app shows.
-func SettingsFileLocationsDesc() string { return In(i18n.Locale()).SettingsFileLocationsDesc() }
+func SettingsFileLocationsDesc() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsFileLocationsDesc() })
+}
 
 // SettingsFileLocationsDesc says "本地工作目录与默认导出位置，均保留在本机 Mac。"
 // in the language of msgs.
@@ -2330,7 +2774,9 @@ func (msgs Messages) SettingsFileLocationsDesc() string {
 
 // SettingsCacheDir says "本地数据目录：{path}"
 // in the language the app shows.
-func SettingsCacheDir(path string) string { return In(i18n.Locale()).SettingsCacheDir(path) }
+func SettingsCacheDir(path string) string {
+	return i18n.Say(func(l string) string { return In(l).SettingsCacheDir(path) })
+}
 
 // SettingsCacheDir says "本地数据目录：{path}"
 // in the language of msgs.
@@ -2340,7 +2786,9 @@ func (msgs Messages) SettingsCacheDir(path string) string {
 
 // SettingsPrivacy says "隐私与本地数据"
 // in the language the app shows.
-func SettingsPrivacy() string { return In(i18n.Locale()).SettingsPrivacy() }
+func SettingsPrivacy() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsPrivacy() })
+}
 
 // SettingsPrivacy says "隐私与本地数据"
 // in the language of msgs.
@@ -2350,7 +2798,9 @@ func (msgs Messages) SettingsPrivacy() string {
 
 // SettingsPrivacySummary says "日志仅保留在本机 Mac"
 // in the language the app shows.
-func SettingsPrivacySummary() string { return In(i18n.Locale()).SettingsPrivacySummary() }
+func SettingsPrivacySummary() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsPrivacySummary() })
+}
 
 // SettingsPrivacySummary says "日志仅保留在本机 Mac"
 // in the language of msgs.
@@ -2360,7 +2810,9 @@ func (msgs Messages) SettingsPrivacySummary() string {
 
 // SettingsPrivacyDesc says "所有日志与临时解压文件均保存在本地 Mac…"
 // in the language the app shows.
-func SettingsPrivacyDesc() string { return In(i18n.Locale()).SettingsPrivacyDesc() }
+func SettingsPrivacyDesc() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsPrivacyDesc() })
+}
 
 // SettingsPrivacyDesc says "所有日志与临时解压文件均保存在本地 Mac…"
 // in the language of msgs.
@@ -2370,7 +2822,9 @@ func (msgs Messages) SettingsPrivacyDesc() string {
 
 // SettingsLogsTitle says "本地诊断日志（已脱敏）"
 // in the language the app shows.
-func SettingsLogsTitle() string { return In(i18n.Locale()).SettingsLogsTitle() }
+func SettingsLogsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsLogsTitle() })
+}
 
 // SettingsLogsTitle says "本地诊断日志（已脱敏）"
 // in the language of msgs.
@@ -2380,7 +2834,9 @@ func (msgs Messages) SettingsLogsTitle() string {
 
 // SettingsLogsEmpty says "当前会话暂无操作记录。"
 // in the language the app shows.
-func SettingsLogsEmpty() string { return In(i18n.Locale()).SettingsLogsEmpty() }
+func SettingsLogsEmpty() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsLogsEmpty() })
+}
 
 // SettingsLogsEmpty says "当前会话暂无操作记录。"
 // in the language of msgs.
@@ -2390,7 +2846,9 @@ func (msgs Messages) SettingsLogsEmpty() string {
 
 // SettingsExportLogs says "导出日志"
 // in the language the app shows.
-func SettingsExportLogs() string { return In(i18n.Locale()).SettingsExportLogs() }
+func SettingsExportLogs() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsExportLogs() })
+}
 
 // SettingsExportLogs says "导出日志"
 // in the language of msgs.
@@ -2400,7 +2858,9 @@ func (msgs Messages) SettingsExportLogs() string {
 
 // SettingsClearLogs says "清空"
 // in the language the app shows.
-func SettingsClearLogs() string { return In(i18n.Locale()).SettingsClearLogs() }
+func SettingsClearLogs() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsClearLogs() })
+}
 
 // SettingsClearLogs says "清空"
 // in the language of msgs.
@@ -2410,7 +2870,9 @@ func (msgs Messages) SettingsClearLogs() string {
 
 // SettingsSupport says "支持与引导"
 // in the language the app shows.
-func SettingsSupport() string { return In(i18n.Locale()).SettingsSupport() }
+func SettingsSupport() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsSupport() })
+}
 
 // SettingsSupport says "支持与引导"
 // in the language of msgs.
@@ -2420,7 +2882,9 @@ func (msgs Messages) SettingsSupport() string {
 
 // SettingsServer says "KoiSide 服务端"
 // in the language the app shows.
-func SettingsServer() string { return In(i18n.Locale()).SettingsServer() }
+func SettingsServer() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsServer() })
+}
 
 // SettingsServer says "KoiSide 服务端"
 // in the language of msgs.
@@ -2430,7 +2894,9 @@ func (msgs Messages) SettingsServer() string {
 
 // SettingsServerURL says "服务端地址"
 // in the language the app shows.
-func SettingsServerURL() string { return In(i18n.Locale()).SettingsServerURL() }
+func SettingsServerURL() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsServerURL() })
+}
 
 // SettingsServerURL says "服务端地址"
 // in the language of msgs.
@@ -2440,7 +2906,9 @@ func (msgs Messages) SettingsServerURL() string {
 
 // SettingsServerToken says "服务端令牌"
 // in the language the app shows.
-func SettingsServerToken() string { return In(i18n.Locale()).SettingsServerToken() }
+func SettingsServerToken() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsServerToken() })
+}
 
 // SettingsServerToken says "服务端令牌"
 // in the language of msgs.
@@ -2450,7 +2918,9 @@ func (msgs Messages) SettingsServerToken() string {
 
 // SettingsServerCheck says "连接"
 // in the language the app shows.
-func SettingsServerCheck() string { return In(i18n.Locale()).SettingsServerCheck() }
+func SettingsServerCheck() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsServerCheck() })
+}
 
 // SettingsServerCheck says "连接"
 // in the language of msgs.
@@ -2460,7 +2930,9 @@ func (msgs Messages) SettingsServerCheck() string {
 
 // SettingsServerRecheck says "检查连接"
 // in the language the app shows.
-func SettingsServerRecheck() string { return In(i18n.Locale()).SettingsServerRecheck() }
+func SettingsServerRecheck() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsServerRecheck() })
+}
 
 // SettingsServerRecheck says "检查连接"
 // in the language of msgs.
@@ -2470,7 +2942,9 @@ func (msgs Messages) SettingsServerRecheck() string {
 
 // SettingsServerChecking says "正在检查服务端连接…"
 // in the language the app shows.
-func SettingsServerChecking() string { return In(i18n.Locale()).SettingsServerChecking() }
+func SettingsServerChecking() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsServerChecking() })
+}
 
 // SettingsServerChecking says "正在检查服务端连接…"
 // in the language of msgs.
@@ -2480,7 +2954,9 @@ func (msgs Messages) SettingsServerChecking() string {
 
 // SettingsServerReady says "已连接 · 可以同步"
 // in the language the app shows.
-func SettingsServerReady() string { return In(i18n.Locale()).SettingsServerReady() }
+func SettingsServerReady() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsServerReady() })
+}
 
 // SettingsServerReady says "已连接 · 可以同步"
 // in the language of msgs.
@@ -2490,7 +2966,9 @@ func (msgs Messages) SettingsServerReady() string {
 
 // SettingsServerStored says "已连接 · 服务端已保存开发者会话"
 // in the language the app shows.
-func SettingsServerStored() string { return In(i18n.Locale()).SettingsServerStored() }
+func SettingsServerStored() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsServerStored() })
+}
 
 // SettingsServerStored says "已连接 · 服务端已保存开发者会话"
 // in the language of msgs.
@@ -2500,7 +2978,9 @@ func (msgs Messages) SettingsServerStored() string {
 
 // SettingsServerDisabled says "已连接 · 服务端未启用会话同步"
 // in the language the app shows.
-func SettingsServerDisabled() string { return In(i18n.Locale()).SettingsServerDisabled() }
+func SettingsServerDisabled() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsServerDisabled() })
+}
 
 // SettingsServerDisabled says "已连接 · 服务端未启用会话同步"
 // in the language of msgs.
@@ -2510,7 +2990,9 @@ func (msgs Messages) SettingsServerDisabled() string {
 
 // SettingsServerSignin says "请先登录 Apple 开发者账号，再同步会话。"
 // in the language the app shows.
-func SettingsServerSignin() string { return In(i18n.Locale()).SettingsServerSignin() }
+func SettingsServerSignin() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsServerSignin() })
+}
 
 // SettingsServerSignin says "请先登录 Apple 开发者账号，再同步会话。"
 // in the language of msgs.
@@ -2520,7 +3002,9 @@ func (msgs Messages) SettingsServerSignin() string {
 
 // SettingsServerSync says "同步开发者会话"
 // in the language the app shows.
-func SettingsServerSync() string { return In(i18n.Locale()).SettingsServerSync() }
+func SettingsServerSync() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsServerSync() })
+}
 
 // SettingsServerSync says "同步开发者会话"
 // in the language of msgs.
@@ -2530,7 +3014,9 @@ func (msgs Messages) SettingsServerSync() string {
 
 // SettingsServerSyncing says "正在同步开发者会话…"
 // in the language the app shows.
-func SettingsServerSyncing() string { return In(i18n.Locale()).SettingsServerSyncing() }
+func SettingsServerSyncing() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsServerSyncing() })
+}
 
 // SettingsServerSyncing says "正在同步开发者会话…"
 // in the language of msgs.
@@ -2540,7 +3026,9 @@ func (msgs Messages) SettingsServerSyncing() string {
 
 // SettingsServerDetails says "通过 HTTPS 发送当前开发者会话，由服务端加密保存。"
 // in the language the app shows.
-func SettingsServerDetails() string { return In(i18n.Locale()).SettingsServerDetails() }
+func SettingsServerDetails() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsServerDetails() })
+}
 
 // SettingsServerDetails says "通过 HTTPS 发送当前开发者会话，由服务端加密保存。"
 // in the language of msgs.
@@ -2551,7 +3039,7 @@ func (msgs Messages) SettingsServerDetails() string {
 // SettingsServerConnectError says "连接失败。请检查 HTTPS 地址、证书和令牌。{detail}"
 // in the language the app shows.
 func SettingsServerConnectError(detail string) string {
-	return In(i18n.Locale()).SettingsServerConnectError(detail)
+	return i18n.Say(func(l string) string { return In(l).SettingsServerConnectError(detail) })
 }
 
 // SettingsServerConnectError says "连接失败。请检查 HTTPS 地址、证书和令牌。{detail}"
@@ -2563,7 +3051,7 @@ func (msgs Messages) SettingsServerConnectError(detail string) string {
 // SettingsServerSyncError says "同步失败。{detail}"
 // in the language the app shows.
 func SettingsServerSyncError(detail string) string {
-	return In(i18n.Locale()).SettingsServerSyncError(detail)
+	return i18n.Say(func(l string) string { return In(l).SettingsServerSyncError(detail) })
 }
 
 // SettingsServerSyncError says "同步失败。{detail}"
@@ -2574,7 +3062,9 @@ func (msgs Messages) SettingsServerSyncError(detail string) string {
 
 // SettingsServerSessionError says "无法读取开发者会话或其设备认证状态。请重新登录后重试。"
 // in the language the app shows.
-func SettingsServerSessionError() string { return In(i18n.Locale()).SettingsServerSessionError() }
+func SettingsServerSessionError() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsServerSessionError() })
+}
 
 // SettingsServerSessionError says "无法读取开发者会话或其设备认证状态。请重新登录后重试。"
 // in the language of msgs.
@@ -2584,7 +3074,9 @@ func (msgs Messages) SettingsServerSessionError() string {
 
 // SettingsServerSaveError says "无法将服务端连接保存到钥匙串。"
 // in the language the app shows.
-func SettingsServerSaveError() string { return In(i18n.Locale()).SettingsServerSaveError() }
+func SettingsServerSaveError() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsServerSaveError() })
+}
 
 // SettingsServerSaveError says "无法将服务端连接保存到钥匙串。"
 // in the language of msgs.
@@ -2594,7 +3086,9 @@ func (msgs Messages) SettingsServerSaveError() string {
 
 // SettingsServerRejected says "服务端未能通过 Apple 验证会话。请重新登录，或检查服务端能否访问 Apple 和 Anisette。"
 // in the language the app shows.
-func SettingsServerRejected() string { return In(i18n.Locale()).SettingsServerRejected() }
+func SettingsServerRejected() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsServerRejected() })
+}
 
 // SettingsServerRejected says "服务端未能通过 Apple 验证会话。请重新登录，或检查服务端能否访问 Apple 和 Anisette。"
 // in the language of msgs.
@@ -2604,7 +3098,9 @@ func (msgs Messages) SettingsServerRejected() string {
 
 // SettingsSupportDesc says "重新打开首次引导不会清除已导入的文件、设备状态或偏好设置。"
 // in the language the app shows.
-func SettingsSupportDesc() string { return In(i18n.Locale()).SettingsSupportDesc() }
+func SettingsSupportDesc() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsSupportDesc() })
+}
 
 // SettingsSupportDesc says "重新打开首次引导不会清除已导入的文件、设备状态或偏好设置。"
 // in the language of msgs.
@@ -2614,7 +3110,9 @@ func (msgs Messages) SettingsSupportDesc() string {
 
 // SettingsAbout says "关于 KoiSide"
 // in the language the app shows.
-func SettingsAbout() string { return In(i18n.Locale()).SettingsAbout() }
+func SettingsAbout() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsAbout() })
+}
 
 // SettingsAbout says "关于 KoiSide"
 // in the language of msgs.
@@ -2624,7 +3122,9 @@ func (msgs Messages) SettingsAbout() string {
 
 // SettingsAboutDesc says "为 iPhone 准备、签名和侧载 App，在每一步提供所需指引。"
 // in the language the app shows.
-func SettingsAboutDesc() string { return In(i18n.Locale()).SettingsAboutDesc() }
+func SettingsAboutDesc() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsAboutDesc() })
+}
 
 // SettingsAboutDesc says "为 iPhone 准备、签名和侧载 App，在每一步提供所需指引。"
 // in the language of msgs.
@@ -2634,7 +3134,9 @@ func (msgs Messages) SettingsAboutDesc() string {
 
 // DialogNoWindowOpen says "当前没有窗口，文件框未打开"
 // in the language the app shows.
-func DialogNoWindowOpen() string { return In(i18n.Locale()).DialogNoWindowOpen() }
+func DialogNoWindowOpen() string {
+	return i18n.Say(func(l string) string { return In(l).DialogNoWindowOpen() })
+}
 
 // DialogNoWindowOpen says "当前没有窗口，文件框未打开"
 // in the language of msgs.
@@ -2644,7 +3146,9 @@ func (msgs Messages) DialogNoWindowOpen() string {
 
 // DialogNoWindowSave says "当前没有窗口，保存框未打开"
 // in the language the app shows.
-func DialogNoWindowSave() string { return In(i18n.Locale()).DialogNoWindowSave() }
+func DialogNoWindowSave() string {
+	return i18n.Say(func(l string) string { return In(l).DialogNoWindowSave() })
+}
 
 // DialogNoWindowSave says "当前没有窗口，保存框未打开"
 // in the language of msgs.
@@ -2654,7 +3158,9 @@ func (msgs Messages) DialogNoWindowSave() string {
 
 // DialogOpenFailed says "文件框失败：{err}"
 // in the language the app shows.
-func DialogOpenFailed(err string) string { return In(i18n.Locale()).DialogOpenFailed(err) }
+func DialogOpenFailed(err string) string {
+	return i18n.Say(func(l string) string { return In(l).DialogOpenFailed(err) })
+}
 
 // DialogOpenFailed says "文件框失败：{err}"
 // in the language of msgs.
@@ -2664,7 +3170,9 @@ func (msgs Messages) DialogOpenFailed(err string) string {
 
 // DialogSaveFailed says "保存框失败：{err}"
 // in the language the app shows.
-func DialogSaveFailed(err string) string { return In(i18n.Locale()).DialogSaveFailed(err) }
+func DialogSaveFailed(err string) string {
+	return i18n.Say(func(l string) string { return In(l).DialogSaveFailed(err) })
+}
 
 // DialogSaveFailed says "保存框失败：{err}"
 // in the language of msgs.
@@ -2674,7 +3182,9 @@ func (msgs Messages) DialogSaveFailed(err string) string {
 
 // DialogOpenCanceled says "已取消选择"
 // in the language the app shows.
-func DialogOpenCanceled() string { return In(i18n.Locale()).DialogOpenCanceled() }
+func DialogOpenCanceled() string {
+	return i18n.Say(func(l string) string { return In(l).DialogOpenCanceled() })
+}
 
 // DialogOpenCanceled says "已取消选择"
 // in the language of msgs.
@@ -2684,7 +3194,9 @@ func (msgs Messages) DialogOpenCanceled() string {
 
 // DialogSaveCanceled says "已取消保存"
 // in the language the app shows.
-func DialogSaveCanceled() string { return In(i18n.Locale()).DialogSaveCanceled() }
+func DialogSaveCanceled() string {
+	return i18n.Say(func(l string) string { return In(l).DialogSaveCanceled() })
+}
 
 // DialogSaveCanceled says "已取消保存"
 // in the language of msgs.
@@ -2694,7 +3206,9 @@ func (msgs Messages) DialogSaveCanceled() string {
 
 // DialogWillSaveTo says "将保存到 {path}"
 // in the language the app shows.
-func DialogWillSaveTo(path string) string { return In(i18n.Locale()).DialogWillSaveTo(path) }
+func DialogWillSaveTo(path string) string {
+	return i18n.Say(func(l string) string { return In(l).DialogWillSaveTo(path) })
+}
 
 // DialogWillSaveTo says "将保存到 {path}"
 // in the language of msgs.
@@ -2704,7 +3218,9 @@ func (msgs Messages) DialogWillSaveTo(path string) string {
 
 // DialogSelectedFiles says "已选择 {count} 个 IPA"
 // in the language the app shows.
-func DialogSelectedFiles(count int) string { return In(i18n.Locale()).DialogSelectedFiles(count) }
+func DialogSelectedFiles(count int) string {
+	return i18n.Say(func(l string) string { return In(l).DialogSelectedFiles(count) })
+}
 
 // DialogSelectedFiles says "已选择 {count} 个 IPA"
 // in the language of msgs.
@@ -2714,7 +3230,9 @@ func (msgs Messages) DialogSelectedFiles(count int) string {
 
 // DialogExportDefaultFilename says "准备好的应用.ipa"
 // in the language the app shows.
-func DialogExportDefaultFilename() string { return In(i18n.Locale()).DialogExportDefaultFilename() }
+func DialogExportDefaultFilename() string {
+	return i18n.Say(func(l string) string { return In(l).DialogExportDefaultFilename() })
+}
 
 // DialogExportDefaultFilename says "准备好的应用.ipa"
 // in the language of msgs.
@@ -2724,7 +3242,9 @@ func (msgs Messages) DialogExportDefaultFilename() string {
 
 // RiskTitle says "导出后需要重新签名"
 // in the language the app shows.
-func RiskTitle() string { return In(i18n.Locale()).RiskTitle() }
+func RiskTitle() string {
+	return i18n.Say(func(l string) string { return In(l).RiskTitle() })
+}
 
 // RiskTitle says "导出后需要重新签名"
 // in the language of msgs.
@@ -2734,7 +3254,9 @@ func (msgs Messages) RiskTitle() string {
 
 // RiskBody says "修改会使原签名失效。SideStore 安装后的最终标识可能与预览不同。"
 // in the language the app shows.
-func RiskBody() string { return In(i18n.Locale()).RiskBody() }
+func RiskBody() string {
+	return i18n.Say(func(l string) string { return In(l).RiskBody() })
+}
 
 // RiskBody says "修改会使原签名失效。SideStore 安装后的最终标识可能与预览不同。"
 // in the language of msgs.
@@ -2744,7 +3266,9 @@ func (msgs Messages) RiskBody() string {
 
 // RiskAck says "知道了"
 // in the language the app shows.
-func RiskAck() string { return In(i18n.Locale()).RiskAck() }
+func RiskAck() string {
+	return i18n.Say(func(l string) string { return In(l).RiskAck() })
+}
 
 // RiskAck says "知道了"
 // in the language of msgs.
@@ -2754,7 +3278,9 @@ func (msgs Messages) RiskAck() string {
 
 // NavTask says "侧载任务"
 // in the language the app shows.
-func NavTask() string { return In(i18n.Locale()).NavTask() }
+func NavTask() string {
+	return i18n.Say(func(l string) string { return In(l).NavTask() })
+}
 
 // NavTask says "侧载任务"
 // in the language of msgs.
@@ -2764,7 +3290,9 @@ func (msgs Messages) NavTask() string {
 
 // NavHelpTools says "侧载帮助"
 // in the language the app shows.
-func NavHelpTools() string { return In(i18n.Locale()).NavHelpTools() }
+func NavHelpTools() string {
+	return i18n.Say(func(l string) string { return In(l).NavHelpTools() })
+}
 
 // NavHelpTools says "侧载帮助"
 // in the language of msgs.
@@ -2774,7 +3302,9 @@ func (msgs Messages) NavHelpTools() string {
 
 // NeedHelp says "需要帮助"
 // in the language the app shows.
-func NeedHelp() string { return In(i18n.Locale()).NeedHelp() }
+func NeedHelp() string {
+	return i18n.Say(func(l string) string { return In(l).NeedHelp() })
+}
 
 // NeedHelp says "需要帮助"
 // in the language of msgs.
@@ -2784,7 +3314,9 @@ func (msgs Messages) NeedHelp() string {
 
 // BackToTask says "回到侧载任务"
 // in the language the app shows.
-func BackToTask() string { return In(i18n.Locale()).BackToTask() }
+func BackToTask() string {
+	return i18n.Say(func(l string) string { return In(l).BackToTask() })
+}
 
 // BackToTask says "回到侧载任务"
 // in the language of msgs.
@@ -2794,7 +3326,9 @@ func (msgs Messages) BackToTask() string {
 
 // SidebarDeviceSingle says "单台 iPhone"
 // in the language the app shows.
-func SidebarDeviceSingle() string { return In(i18n.Locale()).SidebarDeviceSingle() }
+func SidebarDeviceSingle() string {
+	return i18n.Say(func(l string) string { return In(l).SidebarDeviceSingle() })
+}
 
 // SidebarDeviceSingle says "单台 iPhone"
 // in the language of msgs.
@@ -2805,7 +3339,7 @@ func (msgs Messages) SidebarDeviceSingle() string {
 // SidebarDeviceConnected says "{name} · {conn}"
 // in the language the app shows.
 func SidebarDeviceConnected(name string, conn string) string {
-	return In(i18n.Locale()).SidebarDeviceConnected(name, conn)
+	return i18n.Say(func(l string) string { return In(l).SidebarDeviceConnected(name, conn) })
 }
 
 // SidebarDeviceConnected says "{name} · {conn}"
@@ -2816,7 +3350,9 @@ func (msgs Messages) SidebarDeviceConnected(name string, conn string) string {
 
 // HomeHeroTitle says "把想用的 App 装到 iPhone"
 // in the language the app shows.
-func HomeHeroTitle() string { return In(i18n.Locale()).HomeHeroTitle() }
+func HomeHeroTitle() string {
+	return i18n.Say(func(l string) string { return In(l).HomeHeroTitle() })
+}
 
 // HomeHeroTitle says "把想用的 App 装到 iPhone"
 // in the language of msgs.
@@ -2826,7 +3362,9 @@ func (msgs Messages) HomeHeroTitle() string {
 
 // HomeHeroSubtitle says "选一份 IPA，KoiSide 会检查文件状态并帮你匹配适合的侧载路线。"
 // in the language the app shows.
-func HomeHeroSubtitle() string { return In(i18n.Locale()).HomeHeroSubtitle() }
+func HomeHeroSubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).HomeHeroSubtitle() })
+}
 
 // HomeHeroSubtitle says "选一份 IPA，KoiSide 会检查文件状态并帮你匹配适合的侧载路线。"
 // in the language of msgs.
@@ -2836,7 +3374,9 @@ func (msgs Messages) HomeHeroSubtitle() string {
 
 // HomeContinueTask says "继续当前任务"
 // in the language the app shows.
-func HomeContinueTask() string { return In(i18n.Locale()).HomeContinueTask() }
+func HomeContinueTask() string {
+	return i18n.Say(func(l string) string { return In(l).HomeContinueTask() })
+}
 
 // HomeContinueTask says "继续当前任务"
 // in the language of msgs.
@@ -2846,7 +3386,9 @@ func (msgs Messages) HomeContinueTask() string {
 
 // HomeStartNew says "侧载新的 App"
 // in the language the app shows.
-func HomeStartNew() string { return In(i18n.Locale()).HomeStartNew() }
+func HomeStartNew() string {
+	return i18n.Say(func(l string) string { return In(l).HomeStartNew() })
+}
 
 // HomeStartNew says "侧载新的 App"
 // in the language of msgs.
@@ -2856,7 +3398,9 @@ func (msgs Messages) HomeStartNew() string {
 
 // HomeSideloadedMaintain says "已安装侧载 App 维护"
 // in the language the app shows.
-func HomeSideloadedMaintain() string { return In(i18n.Locale()).HomeSideloadedMaintain() }
+func HomeSideloadedMaintain() string {
+	return i18n.Say(func(l string) string { return In(l).HomeSideloadedMaintain() })
+}
 
 // HomeSideloadedMaintain says "已安装侧载 App 维护"
 // in the language of msgs.
@@ -2866,7 +3410,9 @@ func (msgs Messages) HomeSideloadedMaintain() string {
 
 // HomeHelpSummaryTitle says "每次侧载都能查看步骤"
 // in the language the app shows.
-func HomeHelpSummaryTitle() string { return In(i18n.Locale()).HomeHelpSummaryTitle() }
+func HomeHelpSummaryTitle() string {
+	return i18n.Say(func(l string) string { return In(l).HomeHelpSummaryTitle() })
+}
 
 // HomeHelpSummaryTitle says "每次侧载都能查看步骤"
 // in the language of msgs.
@@ -2876,7 +3422,9 @@ func (msgs Messages) HomeHelpSummaryTitle() string {
 
 // HomeHelpSummaryDesc says "设置、交接、找回文件与 7 天续签说明会在需要时出现。"
 // in the language the app shows.
-func HomeHelpSummaryDesc() string { return In(i18n.Locale()).HomeHelpSummaryDesc() }
+func HomeHelpSummaryDesc() string {
+	return i18n.Say(func(l string) string { return In(l).HomeHelpSummaryDesc() })
+}
 
 // HomeHelpSummaryDesc says "设置、交接、找回文件与 7 天续签说明会在需要时出现。"
 // in the language of msgs.
@@ -2886,7 +3434,9 @@ func (msgs Messages) HomeHelpSummaryDesc() string {
 
 // HomeOpenHelp says "打开侧载帮助"
 // in the language the app shows.
-func HomeOpenHelp() string { return In(i18n.Locale()).HomeOpenHelp() }
+func HomeOpenHelp() string {
+	return i18n.Say(func(l string) string { return In(l).HomeOpenHelp() })
+}
 
 // HomeOpenHelp says "打开侧载帮助"
 // in the language of msgs.
@@ -2896,7 +3446,9 @@ func (msgs Messages) HomeOpenHelp() string {
 
 // HomeViewDevice says "查看设备"
 // in the language the app shows.
-func HomeViewDevice() string { return In(i18n.Locale()).HomeViewDevice() }
+func HomeViewDevice() string {
+	return i18n.Say(func(l string) string { return In(l).HomeViewDevice() })
+}
 
 // HomeViewDevice says "查看设备"
 // in the language of msgs.
@@ -2906,7 +3458,9 @@ func (msgs Messages) HomeViewDevice() string {
 
 // TaskStage1 says "1. 检查 IPA"
 // in the language the app shows.
-func TaskStage1() string { return In(i18n.Locale()).TaskStage1() }
+func TaskStage1() string {
+	return i18n.Say(func(l string) string { return In(l).TaskStage1() })
+}
 
 // TaskStage1 says "1. 检查 IPA"
 // in the language of msgs.
@@ -2916,7 +3470,9 @@ func (msgs Messages) TaskStage1() string {
 
 // TaskStage2 says "2. 选安装方式"
 // in the language the app shows.
-func TaskStage2() string { return In(i18n.Locale()).TaskStage2() }
+func TaskStage2() string {
+	return i18n.Say(func(l string) string { return In(l).TaskStage2() })
+}
 
 // TaskStage2 says "2. 选安装方式"
 // in the language of msgs.
@@ -2926,7 +3482,9 @@ func (msgs Messages) TaskStage2() string {
 
 // TaskStage3 says "3. 准备 IPA"
 // in the language the app shows.
-func TaskStage3() string { return In(i18n.Locale()).TaskStage3() }
+func TaskStage3() string {
+	return i18n.Say(func(l string) string { return In(l).TaskStage3() })
+}
 
 // TaskStage3 says "3. 准备 IPA"
 // in the language of msgs.
@@ -2936,7 +3494,9 @@ func (msgs Messages) TaskStage3() string {
 
 // TaskStage4 says "4. 交接与安装"
 // in the language the app shows.
-func TaskStage4() string { return In(i18n.Locale()).TaskStage4() }
+func TaskStage4() string {
+	return i18n.Say(func(l string) string { return In(l).TaskStage4() })
+}
 
 // TaskStage4 says "4. 交接与安装"
 // in the language of msgs.
@@ -2946,7 +3506,9 @@ func (msgs Messages) TaskStage4() string {
 
 // TaskStage5 says "5. 维护与续签"
 // in the language the app shows.
-func TaskStage5() string { return In(i18n.Locale()).TaskStage5() }
+func TaskStage5() string {
+	return i18n.Say(func(l string) string { return In(l).TaskStage5() })
+}
 
 // TaskStage5 says "5. 维护与续签"
 // in the language of msgs.
@@ -2956,7 +3518,9 @@ func (msgs Messages) TaskStage5() string {
 
 // CheckReadyBannerTitle says "可以继续准备"
 // in the language the app shows.
-func CheckReadyBannerTitle() string { return In(i18n.Locale()).CheckReadyBannerTitle() }
+func CheckReadyBannerTitle() string {
+	return i18n.Say(func(l string) string { return In(l).CheckReadyBannerTitle() })
+}
 
 // CheckReadyBannerTitle says "可以继续准备"
 // in the language of msgs.
@@ -2966,7 +3530,9 @@ func (msgs Messages) CheckReadyBannerTitle() string {
 
 // CheckReadyBannerDesc says "包结构通过检查。已检查的主程序与组件中未检测到加密标志。"
 // in the language the app shows.
-func CheckReadyBannerDesc() string { return In(i18n.Locale()).CheckReadyBannerDesc() }
+func CheckReadyBannerDesc() string {
+	return i18n.Say(func(l string) string { return In(l).CheckReadyBannerDesc() })
+}
 
 // CheckReadyBannerDesc says "包结构通过检查。已检查的主程序与组件中未检测到加密标志。"
 // in the language of msgs.
@@ -2976,7 +3542,9 @@ func (msgs Messages) CheckReadyBannerDesc() string {
 
 // CheckUncertainTitle says "兼容性还无法确认"
 // in the language the app shows.
-func CheckUncertainTitle() string { return In(i18n.Locale()).CheckUncertainTitle() }
+func CheckUncertainTitle() string {
+	return i18n.Say(func(l string) string { return In(l).CheckUncertainTitle() })
+}
 
 // CheckUncertainTitle says "兼容性还无法确认"
 // in the language of msgs.
@@ -2986,7 +3554,9 @@ func (msgs Messages) CheckUncertainTitle() string {
 
 // CheckUncertainDesc says "存在未能读取加密标志或状态不明的组件。请查看检查详情后决定是否继续或换包。"
 // in the language the app shows.
-func CheckUncertainDesc() string { return In(i18n.Locale()).CheckUncertainDesc() }
+func CheckUncertainDesc() string {
+	return i18n.Say(func(l string) string { return In(l).CheckUncertainDesc() })
+}
 
 // CheckUncertainDesc says "存在未能读取加密标志或状态不明的组件。请查看检查详情后决定是否继续或换包。"
 // in the language of msgs.
@@ -2996,7 +3566,9 @@ func (msgs Messages) CheckUncertainDesc() string {
 
 // CheckDamagedTitle says "无法读取此 IPA"
 // in the language the app shows.
-func CheckDamagedTitle() string { return In(i18n.Locale()).CheckDamagedTitle() }
+func CheckDamagedTitle() string {
+	return i18n.Say(func(l string) string { return In(l).CheckDamagedTitle() })
+}
 
 // CheckDamagedTitle says "无法读取此 IPA"
 // in the language of msgs.
@@ -3006,7 +3578,9 @@ func (msgs Messages) CheckDamagedTitle() string {
 
 // CheckDamagedDesc says "压缩包损坏或缺失主应用 Info.plist，当前文件无法继续准备。"
 // in the language the app shows.
-func CheckDamagedDesc() string { return In(i18n.Locale()).CheckDamagedDesc() }
+func CheckDamagedDesc() string {
+	return i18n.Say(func(l string) string { return In(l).CheckDamagedDesc() })
+}
 
 // CheckDamagedDesc says "压缩包损坏或缺失主应用 Info.plist，当前文件无法继续准备。"
 // in the language of msgs.
@@ -3016,7 +3590,9 @@ func (msgs Messages) CheckDamagedDesc() string {
 
 // CheckSourceLabel says "文件来源备注"
 // in the language the app shows.
-func CheckSourceLabel() string { return In(i18n.Locale()).CheckSourceLabel() }
+func CheckSourceLabel() string {
+	return i18n.Say(func(l string) string { return In(l).CheckSourceLabel() })
+}
 
 // CheckSourceLabel says "文件来源备注"
 // in the language of msgs.
@@ -3026,7 +3602,9 @@ func (msgs Messages) CheckSourceLabel() string {
 
 // CheckSourceGitHub says "开源项目发布包（GitHub Release）"
 // in the language the app shows.
-func CheckSourceGitHub() string { return In(i18n.Locale()).CheckSourceGitHub() }
+func CheckSourceGitHub() string {
+	return i18n.Say(func(l string) string { return In(l).CheckSourceGitHub() })
+}
 
 // CheckSourceGitHub says "开源项目发布包（GitHub Release）"
 // in the language of msgs.
@@ -3036,7 +3614,9 @@ func (msgs Messages) CheckSourceGitHub() string {
 
 // CheckSourceSelfBuilt says "自己构建 / 导出的包"
 // in the language the app shows.
-func CheckSourceSelfBuilt() string { return In(i18n.Locale()).CheckSourceSelfBuilt() }
+func CheckSourceSelfBuilt() string {
+	return i18n.Say(func(l string) string { return In(l).CheckSourceSelfBuilt() })
+}
 
 // CheckSourceSelfBuilt says "自己构建 / 导出的包"
 // in the language of msgs.
@@ -3046,7 +3626,9 @@ func (msgs Messages) CheckSourceSelfBuilt() string {
 
 // CheckSourceLocalUnknown says "本地 IPA（来源未知）"
 // in the language the app shows.
-func CheckSourceLocalUnknown() string { return In(i18n.Locale()).CheckSourceLocalUnknown() }
+func CheckSourceLocalUnknown() string {
+	return i18n.Say(func(l string) string { return In(l).CheckSourceLocalUnknown() })
+}
 
 // CheckSourceLocalUnknown says "本地 IPA（来源未知）"
 // in the language of msgs.
@@ -3056,7 +3638,9 @@ func (msgs Messages) CheckSourceLocalUnknown() string {
 
 // CheckSourceNote says "来源由用户标注，静态检查不验证发布者身份。"
 // in the language the app shows.
-func CheckSourceNote() string { return In(i18n.Locale()).CheckSourceNote() }
+func CheckSourceNote() string {
+	return i18n.Say(func(l string) string { return In(l).CheckSourceNote() })
+}
 
 // CheckSourceNote says "来源由用户标注，静态检查不验证发布者身份。"
 // in the language of msgs.
@@ -3066,7 +3650,9 @@ func (msgs Messages) CheckSourceNote() string {
 
 // CheckChooseRouteBtn says "选择安装方式"
 // in the language the app shows.
-func CheckChooseRouteBtn() string { return In(i18n.Locale()).CheckChooseRouteBtn() }
+func CheckChooseRouteBtn() string {
+	return i18n.Say(func(l string) string { return In(l).CheckChooseRouteBtn() })
+}
 
 // CheckChooseRouteBtn says "选择安装方式"
 // in the language of msgs.
@@ -3076,7 +3662,9 @@ func (msgs Messages) CheckChooseRouteBtn() string {
 
 // RouteTitle says "选择适合你的安装方式"
 // in the language the app shows.
-func RouteTitle() string { return In(i18n.Locale()).RouteTitle() }
+func RouteTitle() string {
+	return i18n.Say(func(l string) string { return In(l).RouteTitle() })
+}
 
 // RouteTitle says "选择适合你的安装方式"
 // in the language of msgs.
@@ -3086,7 +3674,9 @@ func (msgs Messages) RouteTitle() string {
 
 // RouteSubtitle says "根据你的应用数量和已有签名条件选择路线；换一个 App 时可随时重选。"
 // in the language the app shows.
-func RouteSubtitle() string { return In(i18n.Locale()).RouteSubtitle() }
+func RouteSubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).RouteSubtitle() })
+}
 
 // RouteSubtitle says "根据你的应用数量和已有签名条件选择路线；换一个 App 时可随时重选。"
 // in the language of msgs.
@@ -3096,7 +3686,9 @@ func (msgs Messages) RouteSubtitle() string {
 
 // RouteSideStoreTitle says "独立安装 · 免费个人签名（推荐）"
 // in the language the app shows.
-func RouteSideStoreTitle() string { return In(i18n.Locale()).RouteSideStoreTitle() }
+func RouteSideStoreTitle() string {
+	return i18n.Say(func(l string) string { return In(l).RouteSideStoreTitle() })
+}
 
 // RouteSideStoreTitle says "独立安装 · 免费个人签名（推荐）"
 // in the language of msgs.
@@ -3106,7 +3698,9 @@ func (msgs Messages) RouteSideStoreTitle() string {
 
 // RouteSideStoreDesc says "适合装少量独立 App，直接从主屏幕打开。通过 SideStore 在手机上安装与每 7 天续签。"
 // in the language the app shows.
-func RouteSideStoreDesc() string { return In(i18n.Locale()).RouteSideStoreDesc() }
+func RouteSideStoreDesc() string {
+	return i18n.Say(func(l string) string { return In(l).RouteSideStoreDesc() })
+}
 
 // RouteSideStoreDesc says "适合装少量独立 App，直接从主屏幕打开。通过 SideStore 在手机上安装与每 7 天续签。"
 // in the language of msgs.
@@ -3116,7 +3710,9 @@ func (msgs Messages) RouteSideStoreDesc() string {
 
 // RouteContainerTitle says "在 LiveContainer 里运行"
 // in the language the app shows.
-func RouteContainerTitle() string { return In(i18n.Locale()).RouteContainerTitle() }
+func RouteContainerTitle() string {
+	return i18n.Say(func(l string) string { return In(l).RouteContainerTitle() })
+}
 
 // RouteContainerTitle says "在 LiveContainer 里运行"
 // in the language of msgs.
@@ -3126,7 +3722,9 @@ func (msgs Messages) RouteContainerTitle() string {
 
 // RouteContainerDesc says "个人免费签名名额紧张时（上限约 3 个 App ID / …"
 // in the language the app shows.
-func RouteContainerDesc() string { return In(i18n.Locale()).RouteContainerDesc() }
+func RouteContainerDesc() string {
+	return i18n.Say(func(l string) string { return In(l).RouteContainerDesc() })
+}
 
 // RouteContainerDesc says "个人免费签名名额紧张时（上限约 3 个 App ID / …"
 // in the language of msgs.
@@ -3136,7 +3734,9 @@ func (msgs Messages) RouteContainerDesc() string {
 
 // RouteAdvancedTitle says "桌面直接签名并安装（USB 直装）"
 // in the language the app shows.
-func RouteAdvancedTitle() string { return In(i18n.Locale()).RouteAdvancedTitle() }
+func RouteAdvancedTitle() string {
+	return i18n.Say(func(l string) string { return In(l).RouteAdvancedTitle() })
+}
 
 // RouteAdvancedTitle says "桌面直接签名并安装（USB 直装）"
 // in the language of msgs.
@@ -3146,7 +3746,9 @@ func (msgs Messages) RouteAdvancedTitle() string {
 
 // RouteAdvancedDesc says "用已登录的 Apple 账号在 Mac 上直接签名并通过 USB 安装到 iPhone…"
 // in the language the app shows.
-func RouteAdvancedDesc() string { return In(i18n.Locale()).RouteAdvancedDesc() }
+func RouteAdvancedDesc() string {
+	return i18n.Say(func(l string) string { return In(l).RouteAdvancedDesc() })
+}
 
 // RouteAdvancedDesc says "用已登录的 Apple 账号在 Mac 上直接签名并通过 USB 安装到 iPhone…"
 // in the language of msgs.
@@ -3156,7 +3758,9 @@ func (msgs Messages) RouteAdvancedDesc() string {
 
 // RouteSlotNotice says "当前设备已检测到 {count} 个开发/个人签名应用，免费个人团队同时可激活的独立应用与 A…"
 // in the language the app shows.
-func RouteSlotNotice(count int) string { return In(i18n.Locale()).RouteSlotNotice(count) }
+func RouteSlotNotice(count int) string {
+	return i18n.Say(func(l string) string { return In(l).RouteSlotNotice(count) })
+}
 
 // RouteSlotNotice says "当前设备已检测到 {count} 个开发/个人签名应用，免费个人团队同时可激活的独立应用与 A…"
 // in the language of msgs.
@@ -3166,7 +3770,9 @@ func (msgs Messages) RouteSlotNotice(count int) string {
 
 // RouteLiveContainerEvalTitle says "评估 LiveContainer 是否适合"
 // in the language the app shows.
-func RouteLiveContainerEvalTitle() string { return In(i18n.Locale()).RouteLiveContainerEvalTitle() }
+func RouteLiveContainerEvalTitle() string {
+	return i18n.Say(func(l string) string { return In(l).RouteLiveContainerEvalTitle() })
+}
 
 // RouteLiveContainerEvalTitle says "评估 LiveContainer 是否适合"
 // in the language of msgs.
@@ -3176,7 +3782,9 @@ func (msgs Messages) RouteLiveContainerEvalTitle() string {
 
 // RouteLiveContainerEvalDesc says "需要同时体验更多 App …"
 // in the language the app shows.
-func RouteLiveContainerEvalDesc() string { return In(i18n.Locale()).RouteLiveContainerEvalDesc() }
+func RouteLiveContainerEvalDesc() string {
+	return i18n.Say(func(l string) string { return In(l).RouteLiveContainerEvalDesc() })
+}
 
 // RouteLiveContainerEvalDesc says "需要同时体验更多 App …"
 // in the language of msgs.
@@ -3186,7 +3794,9 @@ func (msgs Messages) RouteLiveContainerEvalDesc() string {
 
 // RouteLiveContainerStandalone says "独立版本：已安装 SideStore 时可按官方说明导入容器宿主。"
 // in the language the app shows.
-func RouteLiveContainerStandalone() string { return In(i18n.Locale()).RouteLiveContainerStandalone() }
+func RouteLiveContainerStandalone() string {
+	return i18n.Say(func(l string) string { return In(l).RouteLiveContainerStandalone() })
+}
 
 // RouteLiveContainerStandalone says "独立版本：已安装 SideStore 时可按官方说明导入容器宿主。"
 // in the language of msgs.
@@ -3196,7 +3806,9 @@ func (msgs Messages) RouteLiveContainerStandalone() string {
 
 // RouteLiveContainerIntegrated says "与 SideStore 合装：适合节省免费个人签名名额的场景。"
 // in the language the app shows.
-func RouteLiveContainerIntegrated() string { return In(i18n.Locale()).RouteLiveContainerIntegrated() }
+func RouteLiveContainerIntegrated() string {
+	return i18n.Say(func(l string) string { return In(l).RouteLiveContainerIntegrated() })
+}
 
 // RouteLiveContainerIntegrated says "与 SideStore 合装：适合节省免费个人签名名额的场景。"
 // in the language of msgs.
@@ -3206,7 +3818,9 @@ func (msgs Messages) RouteLiveContainerIntegrated() string {
 
 // RouteLiveContainerGuideTitle says "在 LiveContainer 中导入 IPA"
 // in the language the app shows.
-func RouteLiveContainerGuideTitle() string { return In(i18n.Locale()).RouteLiveContainerGuideTitle() }
+func RouteLiveContainerGuideTitle() string {
+	return i18n.Say(func(l string) string { return In(l).RouteLiveContainerGuideTitle() })
+}
 
 // RouteLiveContainerGuideTitle says "在 LiveContainer 中导入 IPA"
 // in the language of msgs.
@@ -3216,7 +3830,9 @@ func (msgs Messages) RouteLiveContainerGuideTitle() string {
 
 // RouteLiveContainerSteps says "1. 按官方版本指南完成 LiveContainer 宿主配置。\n2. 将准备好的 IPA 保存到 iPhone“文件”。\n3…"
 // in the language the app shows.
-func RouteLiveContainerSteps() string { return In(i18n.Locale()).RouteLiveContainerSteps() }
+func RouteLiveContainerSteps() string {
+	return i18n.Say(func(l string) string { return In(l).RouteLiveContainerSteps() })
+}
 
 // RouteLiveContainerSteps says "1. 按官方版本指南完成 LiveContainer 宿主配置。\n2. 将准备好的 IPA 保存到 iPhone“文件”。\n3…"
 // in the language of msgs.
@@ -3226,7 +3842,9 @@ func (msgs Messages) RouteLiveContainerSteps() string {
 
 // RouteAdvancedPhaseNotice says "将使用当前已登录的 Apple 账号签发证书与描述文件并直接通过 USB …"
 // in the language the app shows.
-func RouteAdvancedPhaseNotice() string { return In(i18n.Locale()).RouteAdvancedPhaseNotice() }
+func RouteAdvancedPhaseNotice() string {
+	return i18n.Say(func(l string) string { return In(l).RouteAdvancedPhaseNotice() })
+}
 
 // RouteAdvancedPhaseNotice says "将使用当前已登录的 Apple 账号签发证书与描述文件并直接通过 USB …"
 // in the language of msgs.
@@ -3236,7 +3854,9 @@ func (msgs Messages) RouteAdvancedPhaseNotice() string {
 
 // RouteContinueBtn says "按此路线继续"
 // in the language the app shows.
-func RouteContinueBtn() string { return In(i18n.Locale()).RouteContinueBtn() }
+func RouteContinueBtn() string {
+	return i18n.Say(func(l string) string { return In(l).RouteContinueBtn() })
+}
 
 // RouteContinueBtn says "按此路线继续"
 // in the language of msgs.
@@ -3246,7 +3866,9 @@ func (msgs Messages) RouteContinueBtn() string {
 
 // PrepareTitle says "要修改这个 IPA 吗？"
 // in the language the app shows.
-func PrepareTitle() string { return In(i18n.Locale()).PrepareTitle() }
+func PrepareTitle() string {
+	return i18n.Say(func(l string) string { return In(l).PrepareTitle() })
+}
 
 // PrepareTitle says "要修改这个 IPA 吗？"
 // in the language of msgs.
@@ -3256,7 +3878,9 @@ func (msgs Messages) PrepareTitle() string {
 
 // PrepareSubtitle says "只想按原样安装，可以直接继续；需要多开副本或区分名称时再修改标识。"
 // in the language the app shows.
-func PrepareSubtitle() string { return In(i18n.Locale()).PrepareSubtitle() }
+func PrepareSubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).PrepareSubtitle() })
+}
 
 // PrepareSubtitle says "只想按原样安装，可以直接继续；需要多开副本或区分名称时再修改标识。"
 // in the language of msgs.
@@ -3266,7 +3890,9 @@ func (msgs Messages) PrepareSubtitle() string {
 
 // PrepareKeepAsIsTitle says "按原样继续"
 // in the language the app shows.
-func PrepareKeepAsIsTitle() string { return In(i18n.Locale()).PrepareKeepAsIsTitle() }
+func PrepareKeepAsIsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).PrepareKeepAsIsTitle() })
+}
 
 // PrepareKeepAsIsTitle says "按原样继续"
 // in the language of msgs.
@@ -3276,7 +3902,9 @@ func (msgs Messages) PrepareKeepAsIsTitle() string {
 
 // PrepareKeepAsIsDesc says "保留当前显示名称、Bundle ID 与原签名（若未加密）。"
 // in the language the app shows.
-func PrepareKeepAsIsDesc() string { return In(i18n.Locale()).PrepareKeepAsIsDesc() }
+func PrepareKeepAsIsDesc() string {
+	return i18n.Say(func(l string) string { return In(l).PrepareKeepAsIsDesc() })
+}
 
 // PrepareKeepAsIsDesc says "保留当前显示名称、Bundle ID 与原签名（若未加密）。"
 // in the language of msgs.
@@ -3286,7 +3914,9 @@ func (msgs Messages) PrepareKeepAsIsDesc() string {
 
 // PrepareKeepAsIsBtn says "按原样交接"
 // in the language the app shows.
-func PrepareKeepAsIsBtn() string { return In(i18n.Locale()).PrepareKeepAsIsBtn() }
+func PrepareKeepAsIsBtn() string {
+	return i18n.Say(func(l string) string { return In(l).PrepareKeepAsIsBtn() })
+}
 
 // PrepareKeepAsIsBtn says "按原样交接"
 // in the language of msgs.
@@ -3296,7 +3926,9 @@ func (msgs Messages) PrepareKeepAsIsBtn() string {
 
 // PrepareEditTitle says "修改显示名称或 Bundle ID"
 // in the language the app shows.
-func PrepareEditTitle() string { return In(i18n.Locale()).PrepareEditTitle() }
+func PrepareEditTitle() string {
+	return i18n.Say(func(l string) string { return In(l).PrepareEditTitle() })
+}
 
 // PrepareEditTitle says "修改显示名称或 Bundle ID"
 // in the language of msgs.
@@ -3306,7 +3938,9 @@ func (msgs Messages) PrepareEditTitle() string {
 
 // PrepareEditDesc says "更新已有应用或另装独立副本；修改后原签名失效，需由 SideStore 重签。"
 // in the language the app shows.
-func PrepareEditDesc() string { return In(i18n.Locale()).PrepareEditDesc() }
+func PrepareEditDesc() string {
+	return i18n.Say(func(l string) string { return In(l).PrepareEditDesc() })
+}
 
 // PrepareEditDesc says "更新已有应用或另装独立副本；修改后原签名失效，需由 SideStore 重签。"
 // in the language of msgs.
@@ -3316,7 +3950,9 @@ func (msgs Messages) PrepareEditDesc() string {
 
 // PrepareEditBtn says "修改并预览差异"
 // in the language the app shows.
-func PrepareEditBtn() string { return In(i18n.Locale()).PrepareEditBtn() }
+func PrepareEditBtn() string {
+	return i18n.Say(func(l string) string { return In(l).PrepareEditBtn() })
+}
 
 // PrepareEditBtn says "修改并预览差异"
 // in the language of msgs.
@@ -3326,7 +3962,9 @@ func (msgs Messages) PrepareEditBtn() string {
 
 // PrepareIntentTitle says "你的修改目标"
 // in the language the app shows.
-func PrepareIntentTitle() string { return In(i18n.Locale()).PrepareIntentTitle() }
+func PrepareIntentTitle() string {
+	return i18n.Say(func(l string) string { return In(l).PrepareIntentTitle() })
+}
 
 // PrepareIntentTitle says "你的修改目标"
 // in the language of msgs.
@@ -3336,7 +3974,9 @@ func (msgs Messages) PrepareIntentTitle() string {
 
 // PrepareIntentUpdate says "更新已有 App"
 // in the language the app shows.
-func PrepareIntentUpdate() string { return In(i18n.Locale()).PrepareIntentUpdate() }
+func PrepareIntentUpdate() string {
+	return i18n.Say(func(l string) string { return In(l).PrepareIntentUpdate() })
+}
 
 // PrepareIntentUpdate says "更新已有 App"
 // in the language of msgs.
@@ -3346,7 +3986,9 @@ func (msgs Messages) PrepareIntentUpdate() string {
 
 // PrepareIntentCopy says "另装副本"
 // in the language the app shows.
-func PrepareIntentCopy() string { return In(i18n.Locale()).PrepareIntentCopy() }
+func PrepareIntentCopy() string {
+	return i18n.Say(func(l string) string { return In(l).PrepareIntentCopy() })
+}
 
 // PrepareIntentCopy says "另装副本"
 // in the language of msgs.
@@ -3356,7 +3998,9 @@ func (msgs Messages) PrepareIntentCopy() string {
 
 // PrepareIntentUpdateHint says "保留原 Bundle ID，注意核对手机端签名者身份。"
 // in the language the app shows.
-func PrepareIntentUpdateHint() string { return In(i18n.Locale()).PrepareIntentUpdateHint() }
+func PrepareIntentUpdateHint() string {
+	return i18n.Say(func(l string) string { return In(l).PrepareIntentUpdateHint() })
+}
 
 // PrepareIntentUpdateHint says "保留原 Bundle ID，注意核对手机端签名者身份。"
 // in the language of msgs.
@@ -3366,7 +4010,9 @@ func (msgs Messages) PrepareIntentUpdateHint() string {
 
 // PrepareIntentCopyHint says "修改为独立 Bundle ID 以并存安装。"
 // in the language the app shows.
-func PrepareIntentCopyHint() string { return In(i18n.Locale()).PrepareIntentCopyHint() }
+func PrepareIntentCopyHint() string {
+	return i18n.Say(func(l string) string { return In(l).PrepareIntentCopyHint() })
+}
 
 // PrepareIntentCopyHint says "修改为独立 Bundle ID 以并存安装。"
 // in the language of msgs.
@@ -3377,7 +4023,7 @@ func (msgs Messages) PrepareIntentCopyHint() string {
 // PrepareConflictFound says "设备上已存在匹配标识：{name} ({bundleID} · v{version})…"
 // in the language the app shows.
 func PrepareConflictFound(name string, bundleID string, version string) string {
-	return In(i18n.Locale()).PrepareConflictFound(name, bundleID, version)
+	return i18n.Say(func(l string) string { return In(l).PrepareConflictFound(name, bundleID, version) })
 }
 
 // PrepareConflictFound says "设备上已存在匹配标识：{name} ({bundleID} · v{version})…"
@@ -3389,7 +4035,7 @@ func (msgs Messages) PrepareConflictFound(name string, bundleID string, version 
 // PrepareConflictClear says "未在当前已装列表中发现 {bundleID} 冲突。"
 // in the language the app shows.
 func PrepareConflictClear(bundleID string) string {
-	return In(i18n.Locale()).PrepareConflictClear(bundleID)
+	return i18n.Say(func(l string) string { return In(l).PrepareConflictClear(bundleID) })
 }
 
 // PrepareConflictClear says "未在当前已装列表中发现 {bundleID} 冲突。"
@@ -3400,7 +4046,9 @@ func (msgs Messages) PrepareConflictClear(bundleID string) string {
 
 // PrepareConflictUnknown says "尚未读取设备已装列表，无法核对 Bundle ID 冲突。"
 // in the language the app shows.
-func PrepareConflictUnknown() string { return In(i18n.Locale()).PrepareConflictUnknown() }
+func PrepareConflictUnknown() string {
+	return i18n.Say(func(l string) string { return In(l).PrepareConflictUnknown() })
+}
 
 // PrepareConflictUnknown says "尚未读取设备已装列表，无法核对 Bundle ID 冲突。"
 // in the language of msgs.
@@ -3410,7 +4058,9 @@ func (msgs Messages) PrepareConflictUnknown() string {
 
 // PrepareBundleIDInvalid says "Bundle ID 格式无效，请使用反向域名格式（如 com.example.app）。"
 // in the language the app shows.
-func PrepareBundleIDInvalid() string { return In(i18n.Locale()).PrepareBundleIDInvalid() }
+func PrepareBundleIDInvalid() string {
+	return i18n.Say(func(l string) string { return In(l).PrepareBundleIDInvalid() })
+}
 
 // PrepareBundleIDInvalid says "Bundle ID 格式无效，请使用反向域名格式（如 com.example.app）。"
 // in the language of msgs.
@@ -3420,7 +4070,9 @@ func (msgs Messages) PrepareBundleIDInvalid() string {
 
 // HandoffStageTitle says "交接与安装确认"
 // in the language the app shows.
-func HandoffStageTitle() string { return In(i18n.Locale()).HandoffStageTitle() }
+func HandoffStageTitle() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffStageTitle() })
+}
 
 // HandoffStageTitle says "交接与安装确认"
 // in the language of msgs.
@@ -3430,7 +4082,9 @@ func (msgs Messages) HandoffStageTitle() string {
 
 // HandoffStageSubtitle says "把准备好的 IPA 交给 iPhone，在 SideStore 安装后回来核对设备上的真实结果。"
 // in the language the app shows.
-func HandoffStageSubtitle() string { return In(i18n.Locale()).HandoffStageSubtitle() }
+func HandoffStageSubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffStageSubtitle() })
+}
 
 // HandoffStageSubtitle says "把准备好的 IPA 交给 iPhone，在 SideStore 安装后回来核对设备上的真实结果。"
 // in the language of msgs.
@@ -3440,7 +4094,9 @@ func (msgs Messages) HandoffStageSubtitle() string {
 
 // HandoffDevicePathTitle says "iPhone 上查找路径"
 // in the language the app shows.
-func HandoffDevicePathTitle() string { return In(i18n.Locale()).HandoffDevicePathTitle() }
+func HandoffDevicePathTitle() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffDevicePathTitle() })
+}
 
 // HandoffDevicePathTitle says "iPhone 上查找路径"
 // in the language of msgs.
@@ -3451,7 +4107,7 @@ func (msgs Messages) HandoffDevicePathTitle() string {
 // HandoffDevicePathValue says "文件 → 浏览 → 我的 iPhone → SideStore → {filename}"
 // in the language the app shows.
 func HandoffDevicePathValue(filename string) string {
-	return In(i18n.Locale()).HandoffDevicePathValue(filename)
+	return i18n.Say(func(l string) string { return In(l).HandoffDevicePathValue(filename) })
 }
 
 // HandoffDevicePathValue says "文件 → 浏览 → 我的 iPhone → SideStore → {filename}"
@@ -3462,7 +4118,9 @@ func (msgs Messages) HandoffDevicePathValue(filename string) string {
 
 // HandoffMacPathTitle says "Mac 导出路径"
 // in the language the app shows.
-func HandoffMacPathTitle() string { return In(i18n.Locale()).HandoffMacPathTitle() }
+func HandoffMacPathTitle() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffMacPathTitle() })
+}
 
 // HandoffMacPathTitle says "Mac 导出路径"
 // in the language of msgs.
@@ -3472,7 +4130,9 @@ func (msgs Messages) HandoffMacPathTitle() string {
 
 // HandoffVerifyTitle says "确认手机安装结果"
 // in the language the app shows.
-func HandoffVerifyTitle() string { return In(i18n.Locale()).HandoffVerifyTitle() }
+func HandoffVerifyTitle() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffVerifyTitle() })
+}
 
 // HandoffVerifyTitle says "确认手机安装结果"
 // in the language of msgs.
@@ -3483,7 +4143,7 @@ func (msgs Messages) HandoffVerifyTitle() string {
 // HandoffVerifyMatch says "设备已检测到匹配应用：{name} ({bundleID} · v{version})。请在手机上打开确认可正常运行。"
 // in the language the app shows.
 func HandoffVerifyMatch(name string, bundleID string, version string) string {
-	return In(i18n.Locale()).HandoffVerifyMatch(name, bundleID, version)
+	return i18n.Say(func(l string) string { return In(l).HandoffVerifyMatch(name, bundleID, version) })
 }
 
 // HandoffVerifyMatch says "设备已检测到匹配应用：{name} ({bundleID} · v{version})。请在手机上打开确认可正常运行。"
@@ -3495,7 +4155,7 @@ func (msgs Messages) HandoffVerifyMatch(name string, bundleID string, version st
 // HandoffVerifyNotFound says "暂未在设备已装列表中检测到 {bundleID}（含 Team ID 后缀）。完成 SideStore …"
 // in the language the app shows.
 func HandoffVerifyNotFound(bundleID string) string {
-	return In(i18n.Locale()).HandoffVerifyNotFound(bundleID)
+	return i18n.Say(func(l string) string { return In(l).HandoffVerifyNotFound(bundleID) })
 }
 
 // HandoffVerifyNotFound says "暂未在设备已装列表中检测到 {bundleID}（含 Team ID 后缀）。完成 SideStore …"
@@ -3506,7 +4166,9 @@ func (msgs Messages) HandoffVerifyNotFound(bundleID string) string {
 
 // HandoffVerifyCheckBtn says "刷新并核对设备"
 // in the language the app shows.
-func HandoffVerifyCheckBtn() string { return In(i18n.Locale()).HandoffVerifyCheckBtn() }
+func HandoffVerifyCheckBtn() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffVerifyCheckBtn() })
+}
 
 // HandoffVerifyCheckBtn says "刷新并核对设备"
 // in the language of msgs.
@@ -3516,7 +4178,9 @@ func (msgs Messages) HandoffVerifyCheckBtn() string {
 
 // HandoffUserConfirmBtn says "我已确认安装，查看续签维护"
 // in the language the app shows.
-func HandoffUserConfirmBtn() string { return In(i18n.Locale()).HandoffUserConfirmBtn() }
+func HandoffUserConfirmBtn() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffUserConfirmBtn() })
+}
 
 // HandoffUserConfirmBtn says "我已确认安装，查看续签维护"
 // in the language of msgs.
@@ -3526,7 +4190,9 @@ func (msgs Messages) HandoffUserConfirmBtn() string {
 
 // HandoffStageBadgeExported says "已导出到 Mac"
 // in the language the app shows.
-func HandoffStageBadgeExported() string { return In(i18n.Locale()).HandoffStageBadgeExported() }
+func HandoffStageBadgeExported() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffStageBadgeExported() })
+}
 
 // HandoffStageBadgeExported says "已导出到 Mac"
 // in the language of msgs.
@@ -3536,7 +4202,9 @@ func (msgs Messages) HandoffStageBadgeExported() string {
 
 // HandoffStageBadgeTransferred says "已传到 SideStore 文稿"
 // in the language the app shows.
-func HandoffStageBadgeTransferred() string { return In(i18n.Locale()).HandoffStageBadgeTransferred() }
+func HandoffStageBadgeTransferred() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffStageBadgeTransferred() })
+}
 
 // HandoffStageBadgeTransferred says "已传到 SideStore 文稿"
 // in the language of msgs.
@@ -3546,7 +4214,9 @@ func (msgs Messages) HandoffStageBadgeTransferred() string {
 
 // HandoffStageBadgeDetected says "设备已检测到安装"
 // in the language the app shows.
-func HandoffStageBadgeDetected() string { return In(i18n.Locale()).HandoffStageBadgeDetected() }
+func HandoffStageBadgeDetected() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffStageBadgeDetected() })
+}
 
 // HandoffStageBadgeDetected says "设备已检测到安装"
 // in the language of msgs.
@@ -3557,7 +4227,7 @@ func (msgs Messages) HandoffStageBadgeDetected() string {
 // HandoffStageBadgeUserConfirmed says "用户已确认安装"
 // in the language the app shows.
 func HandoffStageBadgeUserConfirmed() string {
-	return In(i18n.Locale()).HandoffStageBadgeUserConfirmed()
+	return i18n.Say(func(l string) string { return In(l).HandoffStageBadgeUserConfirmed() })
 }
 
 // HandoffStageBadgeUserConfirmed says "用户已确认安装"
@@ -3568,7 +4238,9 @@ func (msgs Messages) HandoffStageBadgeUserConfirmed() string {
 
 // MaintainTitle says "维护与 7 天续签"
 // in the language the app shows.
-func MaintainTitle() string { return In(i18n.Locale()).MaintainTitle() }
+func MaintainTitle() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainTitle() })
+}
 
 // MaintainTitle says "维护与 7 天续签"
 // in the language of msgs.
@@ -3578,7 +4250,9 @@ func (msgs Messages) MaintainTitle() string {
 
 // MaintainSubtitle says "免费个人团队签发的描述文件自签发日起有效 7 天，到期前需通过 SideStore 刷新。"
 // in the language the app shows.
-func MaintainSubtitle() string { return In(i18n.Locale()).MaintainSubtitle() }
+func MaintainSubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainSubtitle() })
+}
 
 // MaintainSubtitle says "免费个人团队签发的描述文件自签发日起有效 7 天，到期前需通过 SideStore 刷新。"
 // in the language of msgs.
@@ -3588,7 +4262,9 @@ func (msgs Messages) MaintainSubtitle() string {
 
 // MaintainStepsTitle says "日常续签步骤"
 // in the language the app shows.
-func MaintainStepsTitle() string { return In(i18n.Locale()).MaintainStepsTitle() }
+func MaintainStepsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainStepsTitle() })
+}
 
 // MaintainStepsTitle says "日常续签步骤"
 // in the language of msgs.
@@ -3598,7 +4274,9 @@ func (msgs Messages) MaintainStepsTitle() string {
 
 // MaintainStep1 says "1. 在 iPhone 上连接稳定的 Wi-Fi。"
 // in the language the app shows.
-func MaintainStep1() string { return In(i18n.Locale()).MaintainStep1() }
+func MaintainStep1() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainStep1() })
+}
 
 // MaintainStep1 says "1. 在 iPhone 上连接稳定的 Wi-Fi。"
 // in the language of msgs.
@@ -3608,7 +4286,9 @@ func (msgs Messages) MaintainStep1() string {
 
 // MaintainStep2 says "2. 打开 LocalDevVPN 并保持开启。"
 // in the language the app shows.
-func MaintainStep2() string { return In(i18n.Locale()).MaintainStep2() }
+func MaintainStep2() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainStep2() })
+}
 
 // MaintainStep2 says "2. 打开 LocalDevVPN 并保持开启。"
 // in the language of msgs.
@@ -3618,7 +4298,9 @@ func (msgs Messages) MaintainStep2() string {
 
 // MaintainStep3 says "3. 打开 SideStore → My Apps，点击对应 App 剩余天数按钮（或 Refresh All）。"
 // in the language the app shows.
-func MaintainStep3() string { return In(i18n.Locale()).MaintainStep3() }
+func MaintainStep3() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainStep3() })
+}
 
 // MaintainStep3 says "3. 打开 SideStore → My Apps，点击对应 App 剩余天数按钮（或 Refresh All）。"
 // in the language of msgs.
@@ -3628,7 +4310,9 @@ func (msgs Messages) MaintainStep3() string {
 
 // MaintainExpiryNote says "在 SideStore → 我的 App 中查看剩余天数。若 iOS …"
 // in the language the app shows.
-func MaintainExpiryNote() string { return In(i18n.Locale()).MaintainExpiryNote() }
+func MaintainExpiryNote() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainExpiryNote() })
+}
 
 // MaintainExpiryNote says "在 SideStore → 我的 App 中查看剩余天数。若 iOS …"
 // in the language of msgs.
@@ -3638,7 +4322,9 @@ func (msgs Messages) MaintainExpiryNote() string {
 
 // MaintainRecoveryBtn says "刷新失败或已到期？"
 // in the language the app shows.
-func MaintainRecoveryBtn() string { return In(i18n.Locale()).MaintainRecoveryBtn() }
+func MaintainRecoveryBtn() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainRecoveryBtn() })
+}
 
 // MaintainRecoveryBtn says "刷新失败或已到期？"
 // in the language of msgs.
@@ -3648,7 +4334,9 @@ func (msgs Messages) MaintainRecoveryBtn() string {
 
 // MaintainRecoveryTitle says "续签与到期恢复"
 // in the language the app shows.
-func MaintainRecoveryTitle() string { return In(i18n.Locale()).MaintainRecoveryTitle() }
+func MaintainRecoveryTitle() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainRecoveryTitle() })
+}
 
 // MaintainRecoveryTitle says "续签与到期恢复"
 // in the language of msgs.
@@ -3658,7 +4346,9 @@ func (msgs Messages) MaintainRecoveryTitle() string {
 
 // MaintainRecoverySubtitle says "先确认 SideStore 能否打开。如果是合装版，先试着打开 LiveContainer。"
 // in the language the app shows.
-func MaintainRecoverySubtitle() string { return In(i18n.Locale()).MaintainRecoverySubtitle() }
+func MaintainRecoverySubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainRecoverySubtitle() })
+}
 
 // MaintainRecoverySubtitle says "先确认 SideStore 能否打开。如果是合装版，先试着打开 LiveContainer。"
 // in the language of msgs.
@@ -3668,7 +4358,9 @@ func (msgs Messages) MaintainRecoverySubtitle() string {
 
 // MaintainRecoveryOpenableTitle says "SideStore 还可以打开"
 // in the language the app shows.
-func MaintainRecoveryOpenableTitle() string { return In(i18n.Locale()).MaintainRecoveryOpenableTitle() }
+func MaintainRecoveryOpenableTitle() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainRecoveryOpenableTitle() })
+}
 
 // MaintainRecoveryOpenableTitle says "SideStore 还可以打开"
 // in the language of msgs.
@@ -3678,7 +4370,9 @@ func (msgs Messages) MaintainRecoveryOpenableTitle() string {
 
 // MaintainRecoveryOpenableDesc says "确认 Wi-Fi 与 LocalDevVPN 已开启，检查 Apple 账号会话未过期后，在 My Apps 重试刷新。"
 // in the language the app shows.
-func MaintainRecoveryOpenableDesc() string { return In(i18n.Locale()).MaintainRecoveryOpenableDesc() }
+func MaintainRecoveryOpenableDesc() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainRecoveryOpenableDesc() })
+}
 
 // MaintainRecoveryOpenableDesc says "确认 Wi-Fi 与 LocalDevVPN 已开启，检查 Apple 账号会话未过期后，在 My Apps 重试刷新。"
 // in the language of msgs.
@@ -3688,7 +4382,9 @@ func (msgs Messages) MaintainRecoveryOpenableDesc() string {
 
 // MaintainRecoveryExpiredTitle says "LiveContainer 或 SideStore 已经打不开"
 // in the language the app shows.
-func MaintainRecoveryExpiredTitle() string { return In(i18n.Locale()).MaintainRecoveryExpiredTitle() }
+func MaintainRecoveryExpiredTitle() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainRecoveryExpiredTitle() })
+}
 
 // MaintainRecoveryExpiredTitle says "LiveContainer 或 SideStore 已经打不开"
 // in the language of msgs.
@@ -3698,7 +4394,9 @@ func (msgs Messages) MaintainRecoveryExpiredTitle() string {
 
 // MaintainRecoveryExpiredDesc says "先保留手机上的应用。解锁 iPhone 并通过 USB 连接 Mac，使用原来的 Apple …"
 // in the language the app shows.
-func MaintainRecoveryExpiredDesc() string { return In(i18n.Locale()).MaintainRecoveryExpiredDesc() }
+func MaintainRecoveryExpiredDesc() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainRecoveryExpiredDesc() })
+}
 
 // MaintainRecoveryExpiredDesc says "先保留手机上的应用。解锁 iPhone 并通过 USB 连接 Mac，使用原来的 Apple …"
 // in the language of msgs.
@@ -3708,7 +4406,9 @@ func (msgs Messages) MaintainRecoveryExpiredDesc() string {
 
 // MaintainRecoveryLCBtn says "覆盖恢复 LiveContainer + SideStore"
 // in the language the app shows.
-func MaintainRecoveryLCBtn() string { return In(i18n.Locale()).MaintainRecoveryLCBtn() }
+func MaintainRecoveryLCBtn() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainRecoveryLCBtn() })
+}
 
 // MaintainRecoveryLCBtn says "覆盖恢复 LiveContainer + SideStore"
 // in the language of msgs.
@@ -3719,7 +4419,7 @@ func (msgs Messages) MaintainRecoveryLCBtn() string {
 // MaintainRecoveryTarget says "已安装的 Bundle ID：{bundle}"
 // in the language the app shows.
 func MaintainRecoveryTarget(bundle string) string {
-	return In(i18n.Locale()).MaintainRecoveryTarget(bundle)
+	return i18n.Say(func(l string) string { return In(l).MaintainRecoveryTarget(bundle) })
 }
 
 // MaintainRecoveryTarget says "已安装的 Bundle ID：{bundle}"
@@ -3731,7 +4431,7 @@ func (msgs Messages) MaintainRecoveryTarget(bundle string) string {
 // MaintainRecoveryOriginalInstaller says "如果原安装工具使用了不同的 Bundle ID…"
 // in the language the app shows.
 func MaintainRecoveryOriginalInstaller() string {
-	return In(i18n.Locale()).MaintainRecoveryOriginalInstaller()
+	return i18n.Say(func(l string) string { return In(l).MaintainRecoveryOriginalInstaller() })
 }
 
 // MaintainRecoveryOriginalInstaller says "如果原安装工具使用了不同的 Bundle ID…"
@@ -3742,7 +4442,9 @@ func (msgs Messages) MaintainRecoveryOriginalInstaller() string {
 
 // MaintainRecoveryAfterInstall says "恢复后，打开 LiveContainer 和内置 SideStore。连接 Wi-Fi 和 LocalDevVPN，在「我的 App…"
 // in the language the app shows.
-func MaintainRecoveryAfterInstall() string { return In(i18n.Locale()).MaintainRecoveryAfterInstall() }
+func MaintainRecoveryAfterInstall() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainRecoveryAfterInstall() })
+}
 
 // MaintainRecoveryAfterInstall says "恢复后，打开 LiveContainer 和内置 SideStore。连接 Wi-Fi 和 LocalDevVPN，在「我的 App…"
 // in the language of msgs.
@@ -3752,7 +4454,9 @@ func (msgs Messages) MaintainRecoveryAfterInstall() string {
 
 // MaintainVerifyProfile says "核对实际描述文件"
 // in the language the app shows.
-func MaintainVerifyProfile() string { return In(i18n.Locale()).MaintainVerifyProfile() }
+func MaintainVerifyProfile() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainVerifyProfile() })
+}
 
 // MaintainVerifyProfile says "核对实际描述文件"
 // in the language of msgs.
@@ -3762,7 +4466,9 @@ func (msgs Messages) MaintainVerifyProfile() string {
 
 // MaintainBackToMaintain says "返回续签说明"
 // in the language the app shows.
-func MaintainBackToMaintain() string { return In(i18n.Locale()).MaintainBackToMaintain() }
+func MaintainBackToMaintain() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainBackToMaintain() })
+}
 
 // MaintainBackToMaintain says "返回续签说明"
 // in the language of msgs.
@@ -3772,7 +4478,9 @@ func (msgs Messages) MaintainBackToMaintain() string {
 
 // HelpHubTitle says "侧载帮助与配套工具"
 // in the language the app shows.
-func HelpHubTitle() string { return In(i18n.Locale()).HelpHubTitle() }
+func HelpHubTitle() string {
+	return i18n.Say(func(l string) string { return In(l).HelpHubTitle() })
+}
 
 // HelpHubTitle says "侧载帮助与配套工具"
 // in the language of msgs.
@@ -3782,7 +4490,9 @@ func (msgs Messages) HelpHubTitle() string {
 
 // HelpHubSubtitle says "按当前遇到的问题快速查找指引，或查阅 SideStore / LocalDevVPN / LiveContainer 官方文档。"
 // in the language the app shows.
-func HelpHubSubtitle() string { return In(i18n.Locale()).HelpHubSubtitle() }
+func HelpHubSubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).HelpHubSubtitle() })
+}
 
 // HelpHubSubtitle says "按当前遇到的问题快速查找指引，或查阅 SideStore / LocalDevVPN / LiveContainer 官方文档。"
 // in the language of msgs.
@@ -3792,7 +4502,9 @@ func (msgs Messages) HelpHubSubtitle() string {
 
 // HelpTopicConnectTitle says "设备连不上，或未弹出“信任”"
 // in the language the app shows.
-func HelpTopicConnectTitle() string { return In(i18n.Locale()).HelpTopicConnectTitle() }
+func HelpTopicConnectTitle() string {
+	return i18n.Say(func(l string) string { return In(l).HelpTopicConnectTitle() })
+}
 
 // HelpTopicConnectTitle says "设备连不上，或未弹出“信任”"
 // in the language of msgs.
@@ -3802,7 +4514,9 @@ func (msgs Messages) HelpTopicConnectTitle() string {
 
 // HelpTopicConnectDesc says "检查数据线供电/传输、解锁 iPhone 屏幕、确认没有处于受限配件模式，再重新检测。"
 // in the language the app shows.
-func HelpTopicConnectDesc() string { return In(i18n.Locale()).HelpTopicConnectDesc() }
+func HelpTopicConnectDesc() string {
+	return i18n.Say(func(l string) string { return In(l).HelpTopicConnectDesc() })
+}
 
 // HelpTopicConnectDesc says "检查数据线供电/传输、解锁 iPhone 屏幕、确认没有处于受限配件模式，再重新检测。"
 // in the language of msgs.
@@ -3812,7 +4526,9 @@ func (msgs Messages) HelpTopicConnectDesc() string {
 
 // HelpTopicSetupTitle says "SideStore 设置与恢复"
 // in the language the app shows.
-func HelpTopicSetupTitle() string { return In(i18n.Locale()).HelpTopicSetupTitle() }
+func HelpTopicSetupTitle() string {
+	return i18n.Say(func(l string) string { return In(l).HelpTopicSetupTitle() })
+}
 
 // HelpTopicSetupTitle says "SideStore 设置与恢复"
 // in the language of msgs.
@@ -3822,7 +4538,9 @@ func (msgs Messages) HelpTopicSetupTitle() string {
 
 // HelpTopicSetupDesc says "包含开启开发者模式、信任开发者证书、开启 LocalDevVPN 与首次刷新 SideStore 自身。"
 // in the language the app shows.
-func HelpTopicSetupDesc() string { return In(i18n.Locale()).HelpTopicSetupDesc() }
+func HelpTopicSetupDesc() string {
+	return i18n.Say(func(l string) string { return In(l).HelpTopicSetupDesc() })
+}
 
 // HelpTopicSetupDesc says "包含开启开发者模式、信任开发者证书、开启 LocalDevVPN 与首次刷新 SideStore 自身。"
 // in the language of msgs.
@@ -3832,7 +4550,9 @@ func (msgs Messages) HelpTopicSetupDesc() string {
 
 // HelpTopicMissingFileTitle says "在手机上找不到传过去的 IPA"
 // in the language the app shows.
-func HelpTopicMissingFileTitle() string { return In(i18n.Locale()).HelpTopicMissingFileTitle() }
+func HelpTopicMissingFileTitle() string {
+	return i18n.Say(func(l string) string { return In(l).HelpTopicMissingFileTitle() })
+}
 
 // HelpTopicMissingFileTitle says "在手机上找不到传过去的 IPA"
 // in the language of msgs.
@@ -3842,7 +4562,9 @@ func (msgs Messages) HelpTopicMissingFileTitle() string {
 
 // HelpTopicMissingFileDesc says "核对「我的 iPhone → SideStore」目录或 Mac 导出文件夹，必要时改用隔空投送。"
 // in the language the app shows.
-func HelpTopicMissingFileDesc() string { return In(i18n.Locale()).HelpTopicMissingFileDesc() }
+func HelpTopicMissingFileDesc() string {
+	return i18n.Say(func(l string) string { return In(l).HelpTopicMissingFileDesc() })
+}
 
 // HelpTopicMissingFileDesc says "核对「我的 iPhone → SideStore」目录或 Mac 导出文件夹，必要时改用隔空投送。"
 // in the language of msgs.
@@ -3852,7 +4574,9 @@ func (msgs Messages) HelpTopicMissingFileDesc() string {
 
 // HelpTopicRefreshTitle says "App 快到期或刷新失败"
 // in the language the app shows.
-func HelpTopicRefreshTitle() string { return In(i18n.Locale()).HelpTopicRefreshTitle() }
+func HelpTopicRefreshTitle() string {
+	return i18n.Say(func(l string) string { return In(l).HelpTopicRefreshTitle() })
+}
 
 // HelpTopicRefreshTitle says "App 快到期或刷新失败"
 // in the language of msgs.
@@ -3862,7 +4586,9 @@ func (msgs Messages) HelpTopicRefreshTitle() string {
 
 // HelpTopicRefreshDesc says "查看 7 天续签步骤，或恢复过期的 LiveContainer 和 SideStore。"
 // in the language the app shows.
-func HelpTopicRefreshDesc() string { return In(i18n.Locale()).HelpTopicRefreshDesc() }
+func HelpTopicRefreshDesc() string {
+	return i18n.Say(func(l string) string { return In(l).HelpTopicRefreshDesc() })
+}
 
 // HelpTopicRefreshDesc says "查看 7 天续签步骤，或恢复过期的 LiveContainer 和 SideStore。"
 // in the language of msgs.
@@ -3872,7 +4598,9 @@ func (msgs Messages) HelpTopicRefreshDesc() string {
 
 // DeviceAppsFilterAll says "全部应用 ({count})"
 // in the language the app shows.
-func DeviceAppsFilterAll(count int) string { return In(i18n.Locale()).DeviceAppsFilterAll(count) }
+func DeviceAppsFilterAll(count int) string {
+	return i18n.Say(func(l string) string { return In(l).DeviceAppsFilterAll(count) })
+}
 
 // DeviceAppsFilterAll says "全部应用 ({count})"
 // in the language of msgs.
@@ -3883,7 +4611,7 @@ func (msgs Messages) DeviceAppsFilterAll(count int) string {
 // DeviceAppsFilterSideloaded says "侧载与个人签名 ({count})"
 // in the language the app shows.
 func DeviceAppsFilterSideloaded(count int) string {
-	return In(i18n.Locale()).DeviceAppsFilterSideloaded(count)
+	return i18n.Say(func(l string) string { return In(l).DeviceAppsFilterSideloaded(count) })
 }
 
 // DeviceAppsFilterSideloaded says "侧载与个人签名 ({count})"
@@ -3894,7 +4622,9 @@ func (msgs Messages) DeviceAppsFilterSideloaded(count int) string {
 
 // DeviceAppsSearchPlaceholder says "搜索应用名称、Bundle ID 或 Team ID…"
 // in the language the app shows.
-func DeviceAppsSearchPlaceholder() string { return In(i18n.Locale()).DeviceAppsSearchPlaceholder() }
+func DeviceAppsSearchPlaceholder() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceAppsSearchPlaceholder() })
+}
 
 // DeviceAppsSearchPlaceholder says "搜索应用名称、Bundle ID 或 Team ID…"
 // in the language of msgs.
@@ -3904,7 +4634,9 @@ func (msgs Messages) DeviceAppsSearchPlaceholder() string {
 
 // DeviceAppsNoMatch says "没有找到匹配的应用。"
 // in the language the app shows.
-func DeviceAppsNoMatch() string { return In(i18n.Locale()).DeviceAppsNoMatch() }
+func DeviceAppsNoMatch() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceAppsNoMatch() })
+}
 
 // DeviceAppsNoMatch says "没有找到匹配的应用。"
 // in the language of msgs.
@@ -3914,7 +4646,9 @@ func (msgs Messages) DeviceAppsNoMatch() string {
 
 // DeviceDocsTitle says "SideStore 文稿目录 (/Documents)"
 // in the language the app shows.
-func DeviceDocsTitle() string { return In(i18n.Locale()).DeviceDocsTitle() }
+func DeviceDocsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceDocsTitle() })
+}
 
 // DeviceDocsTitle says "SideStore 文稿目录 (/Documents)"
 // in the language of msgs.
@@ -3924,7 +4658,9 @@ func (msgs Messages) DeviceDocsTitle() string {
 
 // DeviceLCDocsTitle says "LiveContainer 文稿目录 (/Documents)"
 // in the language the app shows.
-func DeviceLCDocsTitle() string { return In(i18n.Locale()).DeviceLCDocsTitle() }
+func DeviceLCDocsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceLCDocsTitle() })
+}
 
 // DeviceLCDocsTitle says "LiveContainer 文稿目录 (/Documents)"
 // in the language of msgs.
@@ -3934,7 +4670,9 @@ func (msgs Messages) DeviceLCDocsTitle() string {
 
 // DeviceDocsItemsCount says "{count} 项"
 // in the language the app shows.
-func DeviceDocsItemsCount(count int) string { return In(i18n.Locale()).DeviceDocsItemsCount(count) }
+func DeviceDocsItemsCount(count int) string {
+	return i18n.Say(func(l string) string { return In(l).DeviceDocsItemsCount(count) })
+}
 
 // DeviceDocsItemsCount says "{count} 项"
 // in the language of msgs.
@@ -3944,7 +4682,9 @@ func (msgs Messages) DeviceDocsItemsCount(count int) string {
 
 // DeviceDocsEmpty says "目录为空"
 // in the language the app shows.
-func DeviceDocsEmpty() string { return In(i18n.Locale()).DeviceDocsEmpty() }
+func DeviceDocsEmpty() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceDocsEmpty() })
+}
 
 // DeviceDocsEmpty says "目录为空"
 // in the language of msgs.
@@ -3955,7 +4695,7 @@ func (msgs Messages) DeviceDocsEmpty() string {
 // RouteStatusInstalled says "已安装 {version}"
 // in the language the app shows.
 func RouteStatusInstalled(version string) string {
-	return In(i18n.Locale()).RouteStatusInstalled(version)
+	return i18n.Say(func(l string) string { return In(l).RouteStatusInstalled(version) })
 }
 
 // RouteStatusInstalled says "已安装 {version}"
@@ -3966,7 +4706,9 @@ func (msgs Messages) RouteStatusInstalled(version string) string {
 
 // RouteStatusEmbeddedLC says "已内置于 LiveContainer"
 // in the language the app shows.
-func RouteStatusEmbeddedLC() string { return In(i18n.Locale()).RouteStatusEmbeddedLC() }
+func RouteStatusEmbeddedLC() string {
+	return i18n.Say(func(l string) string { return In(l).RouteStatusEmbeddedLC() })
+}
 
 // RouteStatusEmbeddedLC says "已内置于 LiveContainer"
 // in the language of msgs.
@@ -3976,7 +4718,9 @@ func (msgs Messages) RouteStatusEmbeddedLC() string {
 
 // RouteStatusNotInstalled says "未安装"
 // in the language the app shows.
-func RouteStatusNotInstalled() string { return In(i18n.Locale()).RouteStatusNotInstalled() }
+func RouteStatusNotInstalled() string {
+	return i18n.Say(func(l string) string { return In(l).RouteStatusNotInstalled() })
+}
 
 // RouteStatusNotInstalled says "未安装"
 // in the language of msgs.
@@ -3986,7 +4730,9 @@ func (msgs Messages) RouteStatusNotInstalled() string {
 
 // RouteStatusUnknown says "状态未知"
 // in the language the app shows.
-func RouteStatusUnknown() string { return In(i18n.Locale()).RouteStatusUnknown() }
+func RouteStatusUnknown() string {
+	return i18n.Say(func(l string) string { return In(l).RouteStatusUnknown() })
+}
 
 // RouteStatusUnknown says "状态未知"
 // in the language of msgs.
@@ -3996,7 +4742,9 @@ func (msgs Messages) RouteStatusUnknown() string {
 
 // RouteStatusPhase2 says "桌面直装"
 // in the language the app shows.
-func RouteStatusPhase2() string { return In(i18n.Locale()).RouteStatusPhase2() }
+func RouteStatusPhase2() string {
+	return i18n.Say(func(l string) string { return In(l).RouteStatusPhase2() })
+}
 
 // RouteStatusPhase2 says "桌面直装"
 // in the language of msgs.
@@ -4007,7 +4755,7 @@ func (msgs Messages) RouteStatusPhase2() string {
 // RouteLiveContainerNotInstalledWarn says "当前手机尚未安装 LiveContainer。若免费个人签名名额不足 3 …"
 // in the language the app shows.
 func RouteLiveContainerNotInstalledWarn() string {
-	return In(i18n.Locale()).RouteLiveContainerNotInstalledWarn()
+	return i18n.Say(func(l string) string { return In(l).RouteLiveContainerNotInstalledWarn() })
 }
 
 // RouteLiveContainerNotInstalledWarn says "当前手机尚未安装 LiveContainer。若免费个人签名名额不足 3 …"
@@ -4018,7 +4766,9 @@ func (msgs Messages) RouteLiveContainerNotInstalledWarn() string {
 
 // TransferInProgress says "正在写入 SideStore 并校验哈希…"
 // in the language the app shows.
-func TransferInProgress() string { return In(i18n.Locale()).TransferInProgress() }
+func TransferInProgress() string {
+	return i18n.Say(func(l string) string { return In(l).TransferInProgress() })
+}
 
 // TransferInProgress says "正在写入 SideStore 并校验哈希…"
 // in the language of msgs.
@@ -4028,7 +4778,9 @@ func (msgs Messages) TransferInProgress() string {
 
 // TransferErrorDetail says "USB 传输失败：{err}"
 // in the language the app shows.
-func TransferErrorDetail(err string) string { return In(i18n.Locale()).TransferErrorDetail(err) }
+func TransferErrorDetail(err string) string {
+	return i18n.Say(func(l string) string { return In(l).TransferErrorDetail(err) })
+}
 
 // TransferErrorDetail says "USB 传输失败：{err}"
 // in the language of msgs.
@@ -4038,7 +4790,9 @@ func (msgs Messages) TransferErrorDetail(err string) string {
 
 // DeviceAppsRenewBtn says "一键续签"
 // in the language the app shows.
-func DeviceAppsRenewBtn() string { return In(i18n.Locale()).DeviceAppsRenewBtn() }
+func DeviceAppsRenewBtn() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceAppsRenewBtn() })
+}
 
 // DeviceAppsRenewBtn says "一键续签"
 // in the language of msgs.
@@ -4048,7 +4802,9 @@ func (msgs Messages) DeviceAppsRenewBtn() string {
 
 // DeviceAppsRenewing says "正在续签…"
 // in the language the app shows.
-func DeviceAppsRenewing() string { return In(i18n.Locale()).DeviceAppsRenewing() }
+func DeviceAppsRenewing() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceAppsRenewing() })
+}
 
 // DeviceAppsRenewing says "正在续签…"
 // in the language of msgs.
@@ -4058,7 +4814,9 @@ func (msgs Messages) DeviceAppsRenewing() string {
 
 // DeviceAppsDaysLeft says "剩余 {days} 天"
 // in the language the app shows.
-func DeviceAppsDaysLeft(days int) string { return In(i18n.Locale()).DeviceAppsDaysLeft(days) }
+func DeviceAppsDaysLeft(days int) string {
+	return i18n.Say(func(l string) string { return In(l).DeviceAppsDaysLeft(days) })
+}
 
 // DeviceAppsDaysLeft says "剩余 {days} 天"
 // in the language of msgs.
@@ -4068,7 +4826,9 @@ func (msgs Messages) DeviceAppsDaysLeft(days int) string {
 
 // DeviceAppsHoursLeft says "剩余 {hours} 小时"
 // in the language the app shows.
-func DeviceAppsHoursLeft(hours int) string { return In(i18n.Locale()).DeviceAppsHoursLeft(hours) }
+func DeviceAppsHoursLeft(hours int) string {
+	return i18n.Say(func(l string) string { return In(l).DeviceAppsHoursLeft(hours) })
+}
 
 // DeviceAppsHoursLeft says "剩余 {hours} 小时"
 // in the language of msgs.
@@ -4078,7 +4838,9 @@ func (msgs Messages) DeviceAppsHoursLeft(hours int) string {
 
 // DeviceAppsExpired says "已过期"
 // in the language the app shows.
-func DeviceAppsExpired() string { return In(i18n.Locale()).DeviceAppsExpired() }
+func DeviceAppsExpired() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceAppsExpired() })
+}
 
 // DeviceAppsExpired says "已过期"
 // in the language of msgs.
@@ -4088,7 +4850,9 @@ func (msgs Messages) DeviceAppsExpired() string {
 
 // DeviceAppsCertDiff says "与当前证书不一致"
 // in the language the app shows.
-func DeviceAppsCertDiff() string { return In(i18n.Locale()).DeviceAppsCertDiff() }
+func DeviceAppsCertDiff() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceAppsCertDiff() })
+}
 
 // DeviceAppsCertDiff says "与当前证书不一致"
 // in the language of msgs.
@@ -4099,7 +4863,7 @@ func (msgs Messages) DeviceAppsCertDiff() string {
 // DeviceAppsFilterManaged says "KoiSide 托管 ({count})"
 // in the language the app shows.
 func DeviceAppsFilterManaged(count int) string {
-	return In(i18n.Locale()).DeviceAppsFilterManaged(count)
+	return i18n.Say(func(l string) string { return In(l).DeviceAppsFilterManaged(count) })
 }
 
 // DeviceAppsFilterManaged says "KoiSide 托管 ({count})"
@@ -4110,7 +4874,9 @@ func (msgs Messages) DeviceAppsFilterManaged(count int) string {
 
 // TransferLiveContainerNote says "你选择了 LiveContainer 路线：可选择将 IPA …"
 // in the language the app shows.
-func TransferLiveContainerNote() string { return In(i18n.Locale()).TransferLiveContainerNote() }
+func TransferLiveContainerNote() string {
+	return i18n.Say(func(l string) string { return In(l).TransferLiveContainerNote() })
+}
 
 // TransferLiveContainerNote says "你选择了 LiveContainer 路线：可选择将 IPA …"
 // in the language of msgs.
@@ -4120,7 +4886,9 @@ func (msgs Messages) TransferLiveContainerNote() string {
 
 // MaintainTargetApp says "当前维护：{name}"
 // in the language the app shows.
-func MaintainTargetApp(name string) string { return In(i18n.Locale()).MaintainTargetApp(name) }
+func MaintainTargetApp(name string) string {
+	return i18n.Say(func(l string) string { return In(l).MaintainTargetApp(name) })
+}
 
 // MaintainTargetApp says "当前维护：{name}"
 // in the language of msgs.
@@ -4130,7 +4898,9 @@ func (msgs Messages) MaintainTargetApp(name string) string {
 
 // SettingsLogsExported says "日志已导出：{path}"
 // in the language the app shows.
-func SettingsLogsExported(path string) string { return In(i18n.Locale()).SettingsLogsExported(path) }
+func SettingsLogsExported(path string) string {
+	return i18n.Say(func(l string) string { return In(l).SettingsLogsExported(path) })
+}
 
 // SettingsLogsExported says "日志已导出：{path}"
 // in the language of msgs.
@@ -4140,7 +4910,9 @@ func (msgs Messages) SettingsLogsExported(path string) string {
 
 // NavAccount says "Apple 账号"
 // in the language the app shows.
-func NavAccount() string { return In(i18n.Locale()).NavAccount() }
+func NavAccount() string {
+	return i18n.Say(func(l string) string { return In(l).NavAccount() })
+}
 
 // NavAccount says "Apple 账号"
 // in the language of msgs.
@@ -4150,7 +4922,9 @@ func (msgs Messages) NavAccount() string {
 
 // AccountTitle says "Apple 账号与签名凭证"
 // in the language the app shows.
-func AccountTitle() string { return In(i18n.Locale()).AccountTitle() }
+func AccountTitle() string {
+	return i18n.Say(func(l string) string { return In(l).AccountTitle() })
+}
 
 // AccountTitle says "Apple 账号与签名凭证"
 // in the language of msgs.
@@ -4160,7 +4934,9 @@ func (msgs Messages) AccountTitle() string {
 
 // AccountSubtitle says "分别管理桌面签名与 App Store 下载两套独立会话；密码仅在你明确勾选时保存到 macOS Keycha…"
 // in the language the app shows.
-func AccountSubtitle() string { return In(i18n.Locale()).AccountSubtitle() }
+func AccountSubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).AccountSubtitle() })
+}
 
 // AccountSubtitle says "分别管理桌面签名与 App Store 下载两套独立会话；密码仅在你明确勾选时保存到 macOS Keycha…"
 // in the language of msgs.
@@ -4170,7 +4946,9 @@ func (msgs Messages) AccountSubtitle() string {
 
 // AccountTabDeveloper says "Apple 账号（签名）"
 // in the language the app shows.
-func AccountTabDeveloper() string { return In(i18n.Locale()).AccountTabDeveloper() }
+func AccountTabDeveloper() string {
+	return i18n.Say(func(l string) string { return In(l).AccountTabDeveloper() })
+}
 
 // AccountTabDeveloper says "Apple 账号（签名）"
 // in the language of msgs.
@@ -4180,7 +4958,9 @@ func (msgs Messages) AccountTabDeveloper() string {
 
 // AccountTabStore says "App Store 账号"
 // in the language the app shows.
-func AccountTabStore() string { return In(i18n.Locale()).AccountTabStore() }
+func AccountTabStore() string {
+	return i18n.Say(func(l string) string { return In(l).AccountTabStore() })
+}
 
 // AccountTabStore says "App Store 账号"
 // in the language of msgs.
@@ -4190,7 +4970,9 @@ func (msgs Messages) AccountTabStore() string {
 
 // AccountTabStatusSignedIn says "已登录"
 // in the language the app shows.
-func AccountTabStatusSignedIn() string { return In(i18n.Locale()).AccountTabStatusSignedIn() }
+func AccountTabStatusSignedIn() string {
+	return i18n.Say(func(l string) string { return In(l).AccountTabStatusSignedIn() })
+}
 
 // AccountTabStatusSignedIn says "已登录"
 // in the language of msgs.
@@ -4200,7 +4982,9 @@ func (msgs Messages) AccountTabStatusSignedIn() string {
 
 // AccountTabStatusSignedOut says "未登录"
 // in the language the app shows.
-func AccountTabStatusSignedOut() string { return In(i18n.Locale()).AccountTabStatusSignedOut() }
+func AccountTabStatusSignedOut() string {
+	return i18n.Say(func(l string) string { return In(l).AccountTabStatusSignedOut() })
+}
 
 // AccountTabStatusSignedOut says "未登录"
 // in the language of msgs.
@@ -4210,7 +4994,9 @@ func (msgs Messages) AccountTabStatusSignedOut() string {
 
 // AccountTabStatusSigningIn says "登录中"
 // in the language the app shows.
-func AccountTabStatusSigningIn() string { return In(i18n.Locale()).AccountTabStatusSigningIn() }
+func AccountTabStatusSigningIn() string {
+	return i18n.Say(func(l string) string { return In(l).AccountTabStatusSigningIn() })
+}
 
 // AccountTabStatusSigningIn says "登录中"
 // in the language of msgs.
@@ -4220,7 +5006,9 @@ func (msgs Messages) AccountTabStatusSigningIn() string {
 
 // AccountTabStatusRestoring says "恢复中"
 // in the language the app shows.
-func AccountTabStatusRestoring() string { return In(i18n.Locale()).AccountTabStatusRestoring() }
+func AccountTabStatusRestoring() string {
+	return i18n.Say(func(l string) string { return In(l).AccountTabStatusRestoring() })
+}
 
 // AccountTabStatusRestoring says "恢复中"
 // in the language of msgs.
@@ -4230,7 +5018,9 @@ func (msgs Messages) AccountTabStatusRestoring() string {
 
 // AccountTabStatusVerify says "待验证"
 // in the language the app shows.
-func AccountTabStatusVerify() string { return In(i18n.Locale()).AccountTabStatusVerify() }
+func AccountTabStatusVerify() string {
+	return i18n.Say(func(l string) string { return In(l).AccountTabStatusVerify() })
+}
 
 // AccountTabStatusVerify says "待验证"
 // in the language of msgs.
@@ -4240,7 +5030,9 @@ func (msgs Messages) AccountTabStatusVerify() string {
 
 // AccountRoleDevTitle says "Apple 账号（桌面签名）"
 // in the language the app shows.
-func AccountRoleDevTitle() string { return In(i18n.Locale()).AccountRoleDevTitle() }
+func AccountRoleDevTitle() string {
+	return i18n.Say(func(l string) string { return In(l).AccountRoleDevTitle() })
+}
 
 // AccountRoleDevTitle says "Apple 账号（桌面签名）"
 // in the language of msgs.
@@ -4250,7 +5042,9 @@ func (msgs Messages) AccountRoleDevTitle() string {
 
 // AccountRoleDevDesc says "用于桌面直接签名安装 SideStore、LiveContainer 与本地 IPA，并管理开发证书与 App ID …"
 // in the language the app shows.
-func AccountRoleDevDesc() string { return In(i18n.Locale()).AccountRoleDevDesc() }
+func AccountRoleDevDesc() string {
+	return i18n.Say(func(l string) string { return In(l).AccountRoleDevDesc() })
+}
 
 // AccountRoleDevDesc says "用于桌面直接签名安装 SideStore、LiveContainer 与本地 IPA，并管理开发证书与 App ID …"
 // in the language of msgs.
@@ -4260,7 +5054,9 @@ func (msgs Messages) AccountRoleDevDesc() string {
 
 // AccountRoleStoreTitle says "App Store 账号（下包与跨区）"
 // in the language the app shows.
-func AccountRoleStoreTitle() string { return In(i18n.Locale()).AccountRoleStoreTitle() }
+func AccountRoleStoreTitle() string {
+	return i18n.Say(func(l string) string { return In(l).AccountRoleStoreTitle() })
+}
 
 // AccountRoleStoreTitle says "App Store 账号（下包与跨区）"
 // in the language of msgs.
@@ -4270,7 +5066,9 @@ func (msgs Messages) AccountRoleStoreTitle() string {
 
 // AccountRoleStoreDesc says "用于在「商店」页获取免费授权、查询历史版本并下载 SINF 授权 IPA…"
 // in the language the app shows.
-func AccountRoleStoreDesc() string { return In(i18n.Locale()).AccountRoleStoreDesc() }
+func AccountRoleStoreDesc() string {
+	return i18n.Say(func(l string) string { return In(l).AccountRoleStoreDesc() })
+}
 
 // AccountRoleStoreDesc says "用于在「商店」页获取免费授权、查询历史版本并下载 SINF 授权 IPA…"
 // in the language of msgs.
@@ -4281,7 +5079,7 @@ func (msgs Messages) AccountRoleStoreDesc() string {
 // AccountStatusSignedIn says "已登录：{email}"
 // in the language the app shows.
 func AccountStatusSignedIn(email string) string {
-	return In(i18n.Locale()).AccountStatusSignedIn(email)
+	return i18n.Say(func(l string) string { return In(l).AccountStatusSignedIn(email) })
 }
 
 // AccountStatusSignedIn says "已登录：{email}"
@@ -4292,7 +5090,9 @@ func (msgs Messages) AccountStatusSignedIn(email string) string {
 
 // AccountStatusSignedOut says "未登录 Apple 账号"
 // in the language the app shows.
-func AccountStatusSignedOut() string { return In(i18n.Locale()).AccountStatusSignedOut() }
+func AccountStatusSignedOut() string {
+	return i18n.Say(func(l string) string { return In(l).AccountStatusSignedOut() })
+}
 
 // AccountStatusSignedOut says "未登录 Apple 账号"
 // in the language of msgs.
@@ -4302,7 +5102,9 @@ func (msgs Messages) AccountStatusSignedOut() string {
 
 // AccountSignInTitle says "登录 Apple 账号"
 // in the language the app shows.
-func AccountSignInTitle() string { return In(i18n.Locale()).AccountSignInTitle() }
+func AccountSignInTitle() string {
+	return i18n.Say(func(l string) string { return In(l).AccountSignInTitle() })
+}
 
 // AccountSignInTitle says "登录 Apple 账号"
 // in the language of msgs.
@@ -4312,7 +5114,9 @@ func (msgs Messages) AccountSignInTitle() string {
 
 // AccountEmailLabel says "Apple ID 邮箱"
 // in the language the app shows.
-func AccountEmailLabel() string { return In(i18n.Locale()).AccountEmailLabel() }
+func AccountEmailLabel() string {
+	return i18n.Say(func(l string) string { return In(l).AccountEmailLabel() })
+}
 
 // AccountEmailLabel says "Apple ID 邮箱"
 // in the language of msgs.
@@ -4322,7 +5126,9 @@ func (msgs Messages) AccountEmailLabel() string {
 
 // AccountEmailPlaceholder says "name@example.com"
 // in the language the app shows.
-func AccountEmailPlaceholder() string { return In(i18n.Locale()).AccountEmailPlaceholder() }
+func AccountEmailPlaceholder() string {
+	return i18n.Say(func(l string) string { return In(l).AccountEmailPlaceholder() })
+}
 
 // AccountEmailPlaceholder says "name@example.com"
 // in the language of msgs.
@@ -4332,7 +5138,9 @@ func (msgs Messages) AccountEmailPlaceholder() string {
 
 // AccountPasswordLabel says "密码"
 // in the language the app shows.
-func AccountPasswordLabel() string { return In(i18n.Locale()).AccountPasswordLabel() }
+func AccountPasswordLabel() string {
+	return i18n.Say(func(l string) string { return In(l).AccountPasswordLabel() })
+}
 
 // AccountPasswordLabel says "密码"
 // in the language of msgs.
@@ -4342,7 +5150,9 @@ func (msgs Messages) AccountPasswordLabel() string {
 
 // AccountPasswordPlaceholder says "输入 Apple ID 密码"
 // in the language the app shows.
-func AccountPasswordPlaceholder() string { return In(i18n.Locale()).AccountPasswordPlaceholder() }
+func AccountPasswordPlaceholder() string {
+	return i18n.Say(func(l string) string { return In(l).AccountPasswordPlaceholder() })
+}
 
 // AccountPasswordPlaceholder says "输入 Apple ID 密码"
 // in the language of msgs.
@@ -4352,7 +5162,9 @@ func (msgs Messages) AccountPasswordPlaceholder() string {
 
 // AccountRememberPassword says "记住密码到 macOS Keychain（可选）"
 // in the language the app shows.
-func AccountRememberPassword() string { return In(i18n.Locale()).AccountRememberPassword() }
+func AccountRememberPassword() string {
+	return i18n.Say(func(l string) string { return In(l).AccountRememberPassword() })
+}
 
 // AccountRememberPassword says "记住密码到 macOS Keychain（可选）"
 // in the language of msgs.
@@ -4362,7 +5174,9 @@ func (msgs Messages) AccountRememberPassword() string {
 
 // AccountRememberHint says "若不勾选，密码仅用于本次登录；签名私钥与配对记录单独存放在 Keychain。"
 // in the language the app shows.
-func AccountRememberHint() string { return In(i18n.Locale()).AccountRememberHint() }
+func AccountRememberHint() string {
+	return i18n.Say(func(l string) string { return In(l).AccountRememberHint() })
+}
 
 // AccountRememberHint says "若不勾选，密码仅用于本次登录；签名私钥与配对记录单独存放在 Keychain。"
 // in the language of msgs.
@@ -4372,7 +5186,9 @@ func (msgs Messages) AccountRememberHint() string {
 
 // AccountSignInBtn says "登录 Apple ID"
 // in the language the app shows.
-func AccountSignInBtn() string { return In(i18n.Locale()).AccountSignInBtn() }
+func AccountSignInBtn() string {
+	return i18n.Say(func(l string) string { return In(l).AccountSignInBtn() })
+}
 
 // AccountSignInBtn says "登录 Apple ID"
 // in the language of msgs.
@@ -4382,7 +5198,9 @@ func (msgs Messages) AccountSignInBtn() string {
 
 // AccountSigningIn says "正在登录并获取开发者会话…"
 // in the language the app shows.
-func AccountSigningIn() string { return In(i18n.Locale()).AccountSigningIn() }
+func AccountSigningIn() string {
+	return i18n.Say(func(l string) string { return In(l).AccountSigningIn() })
+}
 
 // AccountSigningIn says "正在登录并获取开发者会话…"
 // in the language of msgs.
@@ -4392,7 +5210,9 @@ func (msgs Messages) AccountSigningIn() string {
 
 // AccountRestoringSession says "正在恢复 Apple 开发者会话…"
 // in the language the app shows.
-func AccountRestoringSession() string { return In(i18n.Locale()).AccountRestoringSession() }
+func AccountRestoringSession() string {
+	return i18n.Say(func(l string) string { return In(l).AccountRestoringSession() })
+}
 
 // AccountRestoringSession says "正在恢复 Apple 开发者会话…"
 // in the language of msgs.
@@ -4402,7 +5222,9 @@ func (msgs Messages) AccountRestoringSession() string {
 
 // StoreAccountRestoringSession says "正在从钥匙串恢复 App Store 会话…"
 // in the language the app shows.
-func StoreAccountRestoringSession() string { return In(i18n.Locale()).StoreAccountRestoringSession() }
+func StoreAccountRestoringSession() string {
+	return i18n.Say(func(l string) string { return In(l).StoreAccountRestoringSession() })
+}
 
 // StoreAccountRestoringSession says "正在从钥匙串恢复 App Store 会话…"
 // in the language of msgs.
@@ -4412,7 +5234,9 @@ func (msgs Messages) StoreAccountRestoringSession() string {
 
 // AccountSignOutBtn says "退出登录"
 // in the language the app shows.
-func AccountSignOutBtn() string { return In(i18n.Locale()).AccountSignOutBtn() }
+func AccountSignOutBtn() string {
+	return i18n.Say(func(l string) string { return In(l).AccountSignOutBtn() })
+}
 
 // AccountSignOutBtn says "退出登录"
 // in the language of msgs.
@@ -4422,7 +5246,9 @@ func (msgs Messages) AccountSignOutBtn() string {
 
 // AccountSavedAccountsTitle says "已记住的账号"
 // in the language the app shows.
-func AccountSavedAccountsTitle() string { return In(i18n.Locale()).AccountSavedAccountsTitle() }
+func AccountSavedAccountsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).AccountSavedAccountsTitle() })
+}
 
 // AccountSavedAccountsTitle says "已记住的账号"
 // in the language of msgs.
@@ -4432,7 +5258,9 @@ func (msgs Messages) AccountSavedAccountsTitle() string {
 
 // AccountUseSavedBtn says "一键登录"
 // in the language the app shows.
-func AccountUseSavedBtn() string { return In(i18n.Locale()).AccountUseSavedBtn() }
+func AccountUseSavedBtn() string {
+	return i18n.Say(func(l string) string { return In(l).AccountUseSavedBtn() })
+}
 
 // AccountUseSavedBtn says "一键登录"
 // in the language of msgs.
@@ -4442,7 +5270,9 @@ func (msgs Messages) AccountUseSavedBtn() string {
 
 // AccountForgetSavedBtn says "移除"
 // in the language the app shows.
-func AccountForgetSavedBtn() string { return In(i18n.Locale()).AccountForgetSavedBtn() }
+func AccountForgetSavedBtn() string {
+	return i18n.Say(func(l string) string { return In(l).AccountForgetSavedBtn() })
+}
 
 // AccountForgetSavedBtn says "移除"
 // in the language of msgs.
@@ -4452,7 +5282,9 @@ func (msgs Messages) AccountForgetSavedBtn() string {
 
 // Account2FATitle says "双重认证验证码"
 // in the language the app shows.
-func Account2FATitle() string { return In(i18n.Locale()).Account2FATitle() }
+func Account2FATitle() string {
+	return i18n.Say(func(l string) string { return In(l).Account2FATitle() })
+}
 
 // Account2FATitle says "双重认证验证码"
 // in the language of msgs.
@@ -4462,7 +5294,9 @@ func (msgs Messages) Account2FATitle() string {
 
 // Account2FADesc says "请输入受信任设备上收到的 6 位 Apple 验证码，或改用短信验证。"
 // in the language the app shows.
-func Account2FADesc() string { return In(i18n.Locale()).Account2FADesc() }
+func Account2FADesc() string {
+	return i18n.Say(func(l string) string { return In(l).Account2FADesc() })
+}
 
 // Account2FADesc says "请输入受信任设备上收到的 6 位 Apple 验证码，或改用短信验证。"
 // in the language of msgs.
@@ -4472,7 +5306,9 @@ func (msgs Messages) Account2FADesc() string {
 
 // Account2FASMSDesc says "已向尾号 {digits} 的受信任手机发送短信验证码。"
 // in the language the app shows.
-func Account2FASMSDesc(digits string) string { return In(i18n.Locale()).Account2FASMSDesc(digits) }
+func Account2FASMSDesc(digits string) string {
+	return i18n.Say(func(l string) string { return In(l).Account2FASMSDesc(digits) })
+}
 
 // Account2FASMSDesc says "已向尾号 {digits} 的受信任手机发送短信验证码。"
 // in the language of msgs.
@@ -4482,7 +5318,9 @@ func (msgs Messages) Account2FASMSDesc(digits string) string {
 
 // Account2FACodePlaceholder says "6 位验证码"
 // in the language the app shows.
-func Account2FACodePlaceholder() string { return In(i18n.Locale()).Account2FACodePlaceholder() }
+func Account2FACodePlaceholder() string {
+	return i18n.Say(func(l string) string { return In(l).Account2FACodePlaceholder() })
+}
 
 // Account2FACodePlaceholder says "6 位验证码"
 // in the language of msgs.
@@ -4492,7 +5330,9 @@ func (msgs Messages) Account2FACodePlaceholder() string {
 
 // Account2FASubmit says "验证并继续"
 // in the language the app shows.
-func Account2FASubmit() string { return In(i18n.Locale()).Account2FASubmit() }
+func Account2FASubmit() string {
+	return i18n.Say(func(l string) string { return In(l).Account2FASubmit() })
+}
 
 // Account2FASubmit says "验证并继续"
 // in the language of msgs.
@@ -4502,7 +5342,9 @@ func (msgs Messages) Account2FASubmit() string {
 
 // Account2FAOpen says "输入验证码"
 // in the language the app shows.
-func Account2FAOpen() string { return In(i18n.Locale()).Account2FAOpen() }
+func Account2FAOpen() string {
+	return i18n.Say(func(l string) string { return In(l).Account2FAOpen() })
+}
 
 // Account2FAOpen says "输入验证码"
 // in the language of msgs.
@@ -4512,7 +5354,9 @@ func (msgs Messages) Account2FAOpen() string {
 
 // Account2FAResend says "重新发送"
 // in the language the app shows.
-func Account2FAResend() string { return In(i18n.Locale()).Account2FAResend() }
+func Account2FAResend() string {
+	return i18n.Say(func(l string) string { return In(l).Account2FAResend() })
+}
 
 // Account2FAResend says "重新发送"
 // in the language of msgs.
@@ -4522,7 +5366,9 @@ func (msgs Messages) Account2FAResend() string {
 
 // Account2FASendSMS says "改用短信：{number}"
 // in the language the app shows.
-func Account2FASendSMS(number string) string { return In(i18n.Locale()).Account2FASendSMS(number) }
+func Account2FASendSMS(number string) string {
+	return i18n.Say(func(l string) string { return In(l).Account2FASendSMS(number) })
+}
 
 // Account2FASendSMS says "改用短信：{number}"
 // in the language of msgs.
@@ -4532,7 +5378,9 @@ func (msgs Messages) Account2FASendSMS(number string) string {
 
 // AccountTeamLabel says "当前开发者团队"
 // in the language the app shows.
-func AccountTeamLabel() string { return In(i18n.Locale()).AccountTeamLabel() }
+func AccountTeamLabel() string {
+	return i18n.Say(func(l string) string { return In(l).AccountTeamLabel() })
+}
 
 // AccountTeamLabel says "当前开发者团队"
 // in the language of msgs.
@@ -4542,7 +5390,9 @@ func (msgs Messages) AccountTeamLabel() string {
 
 // AccountTeamFree says "免费个人团队"
 // in the language the app shows.
-func AccountTeamFree() string { return In(i18n.Locale()).AccountTeamFree() }
+func AccountTeamFree() string {
+	return i18n.Say(func(l string) string { return In(l).AccountTeamFree() })
+}
 
 // AccountTeamFree says "免费个人团队"
 // in the language of msgs.
@@ -4552,7 +5402,9 @@ func (msgs Messages) AccountTeamFree() string {
 
 // AccountTeamPaid says "付费开发者团队"
 // in the language the app shows.
-func AccountTeamPaid() string { return In(i18n.Locale()).AccountTeamPaid() }
+func AccountTeamPaid() string {
+	return i18n.Say(func(l string) string { return In(l).AccountTeamPaid() })
+}
 
 // AccountTeamPaid says "付费开发者团队"
 // in the language of msgs.
@@ -4562,7 +5414,9 @@ func (msgs Messages) AccountTeamPaid() string {
 
 // AccountCertsTitle says "开发证书与 App ID 名额"
 // in the language the app shows.
-func AccountCertsTitle() string { return In(i18n.Locale()).AccountCertsTitle() }
+func AccountCertsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).AccountCertsTitle() })
+}
 
 // AccountCertsTitle says "开发证书与 App ID 名额"
 // in the language of msgs.
@@ -4572,7 +5426,9 @@ func (msgs Messages) AccountCertsTitle() string {
 
 // AccountLoadCertsBtn says "刷新证书与名额"
 // in the language the app shows.
-func AccountLoadCertsBtn() string { return In(i18n.Locale()).AccountLoadCertsBtn() }
+func AccountLoadCertsBtn() string {
+	return i18n.Say(func(l string) string { return In(l).AccountLoadCertsBtn() })
+}
 
 // AccountLoadCertsBtn says "刷新证书与名额"
 // in the language of msgs.
@@ -4582,7 +5438,9 @@ func (msgs Messages) AccountLoadCertsBtn() string {
 
 // AccountCertEmpty says "点击“刷新证书与名额”读取 Apple Developer Portal 记录。"
 // in the language the app shows.
-func AccountCertEmpty() string { return In(i18n.Locale()).AccountCertEmpty() }
+func AccountCertEmpty() string {
+	return i18n.Say(func(l string) string { return In(l).AccountCertEmpty() })
+}
 
 // AccountCertEmpty says "点击“刷新证书与名额”读取 Apple Developer Portal 记录。"
 // in the language of msgs.
@@ -4592,7 +5450,9 @@ func (msgs Messages) AccountCertEmpty() string {
 
 // AccountRevokeCertBtn says "吊销"
 // in the language the app shows.
-func AccountRevokeCertBtn() string { return In(i18n.Locale()).AccountRevokeCertBtn() }
+func AccountRevokeCertBtn() string {
+	return i18n.Say(func(l string) string { return In(l).AccountRevokeCertBtn() })
+}
 
 // AccountRevokeCertBtn says "吊销"
 // in the language of msgs.
@@ -4602,7 +5462,9 @@ func (msgs Messages) AccountRevokeCertBtn() string {
 
 // AccountMaxCertsTitle says "开发证书数量已达上限"
 // in the language the app shows.
-func AccountMaxCertsTitle() string { return In(i18n.Locale()).AccountMaxCertsTitle() }
+func AccountMaxCertsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).AccountMaxCertsTitle() })
+}
 
 // AccountMaxCertsTitle says "开发证书数量已达上限"
 // in the language of msgs.
@@ -4612,7 +5474,9 @@ func (msgs Messages) AccountMaxCertsTitle() string {
 
 // AccountMaxCertsDesc says "Apple 限制每个团队可同时有效的开发证书数量，选择要吊销的旧证书后继续："
 // in the language the app shows.
-func AccountMaxCertsDesc() string { return In(i18n.Locale()).AccountMaxCertsDesc() }
+func AccountMaxCertsDesc() string {
+	return i18n.Say(func(l string) string { return In(l).AccountMaxCertsDesc() })
+}
 
 // AccountMaxCertsDesc says "Apple 限制每个团队可同时有效的开发证书数量，选择要吊销的旧证书后继续："
 // in the language of msgs.
@@ -4622,7 +5486,9 @@ func (msgs Messages) AccountMaxCertsDesc() string {
 
 // AccountMaxCertsRevokeContinue says "吊销所选并继续"
 // in the language the app shows.
-func AccountMaxCertsRevokeContinue() string { return In(i18n.Locale()).AccountMaxCertsRevokeContinue() }
+func AccountMaxCertsRevokeContinue() string {
+	return i18n.Say(func(l string) string { return In(l).AccountMaxCertsRevokeContinue() })
+}
 
 // AccountMaxCertsRevokeContinue says "吊销所选并继续"
 // in the language of msgs.
@@ -4632,7 +5498,9 @@ func (msgs Messages) AccountMaxCertsRevokeContinue() string {
 
 // AccountAnisetteTitle says "Anisette v3 服务"
 // in the language the app shows.
-func AccountAnisetteTitle() string { return In(i18n.Locale()).AccountAnisetteTitle() }
+func AccountAnisetteTitle() string {
+	return i18n.Say(func(l string) string { return In(l).AccountAnisetteTitle() })
+}
 
 // AccountAnisetteTitle says "Anisette v3 服务"
 // in the language of msgs.
@@ -4642,7 +5510,9 @@ func (msgs Messages) AccountAnisetteTitle() string {
 
 // AccountAnisetteDesc says "仅用于生成 Apple 设备证明请求头，不发送 Apple ID 密码；可替换为自建 Anisette v3 地址。"
 // in the language the app shows.
-func AccountAnisetteDesc() string { return In(i18n.Locale()).AccountAnisetteDesc() }
+func AccountAnisetteDesc() string {
+	return i18n.Say(func(l string) string { return In(l).AccountAnisetteDesc() })
+}
 
 // AccountAnisetteDesc says "仅用于生成 Apple 设备证明请求头，不发送 Apple ID 密码；可替换为自建 Anisette v3 地址。"
 // in the language of msgs.
@@ -4652,7 +5522,9 @@ func (msgs Messages) AccountAnisetteDesc() string {
 
 // AccountAnisetteURLPlaceholder says "https://mac-ani.jkcoxson.com"
 // in the language the app shows.
-func AccountAnisetteURLPlaceholder() string { return In(i18n.Locale()).AccountAnisetteURLPlaceholder() }
+func AccountAnisetteURLPlaceholder() string {
+	return i18n.Say(func(l string) string { return In(l).AccountAnisetteURLPlaceholder() })
+}
 
 // AccountAnisetteURLPlaceholder says "https://mac-ani.jkcoxson.com"
 // in the language of msgs.
@@ -4662,7 +5534,9 @@ func (msgs Messages) AccountAnisetteURLPlaceholder() string {
 
 // AccountAnisetteCustom says "自定义地址…"
 // in the language the app shows.
-func AccountAnisetteCustom() string { return In(i18n.Locale()).AccountAnisetteCustom() }
+func AccountAnisetteCustom() string {
+	return i18n.Say(func(l string) string { return In(l).AccountAnisetteCustom() })
+}
 
 // AccountAnisetteCustom says "自定义地址…"
 // in the language of msgs.
@@ -4672,7 +5546,9 @@ func (msgs Messages) AccountAnisetteCustom() string {
 
 // AccountAnisetteSaveBtn says "保存地址"
 // in the language the app shows.
-func AccountAnisetteSaveBtn() string { return In(i18n.Locale()).AccountAnisetteSaveBtn() }
+func AccountAnisetteSaveBtn() string {
+	return i18n.Say(func(l string) string { return In(l).AccountAnisetteSaveBtn() })
+}
 
 // AccountAnisetteSaveBtn says "保存地址"
 // in the language of msgs.
@@ -4682,7 +5558,9 @@ func (msgs Messages) AccountAnisetteSaveBtn() string {
 
 // AccountAnisetteResetBtn says "重置设备证明状态"
 // in the language the app shows.
-func AccountAnisetteResetBtn() string { return In(i18n.Locale()).AccountAnisetteResetBtn() }
+func AccountAnisetteResetBtn() string {
+	return i18n.Say(func(l string) string { return In(l).AccountAnisetteResetBtn() })
+}
 
 // AccountAnisetteResetBtn says "重置设备证明状态"
 // in the language of msgs.
@@ -4692,7 +5570,9 @@ func (msgs Messages) AccountAnisetteResetBtn() string {
 
 // AccountAnisetteResetDone says "Anisette 设备证明状态已清除"
 // in the language the app shows.
-func AccountAnisetteResetDone() string { return In(i18n.Locale()).AccountAnisetteResetDone() }
+func AccountAnisetteResetDone() string {
+	return i18n.Say(func(l string) string { return In(l).AccountAnisetteResetDone() })
+}
 
 // AccountAnisetteResetDone says "Anisette 设备证明状态已清除"
 // in the language of msgs.
@@ -4702,7 +5582,9 @@ func (msgs Messages) AccountAnisetteResetDone() string {
 
 // AccountStoreBoundaryNote says "App Store 下载与开发者签名保持独立会话，不会假定共用同一认证令牌。"
 // in the language the app shows.
-func AccountStoreBoundaryNote() string { return In(i18n.Locale()).AccountStoreBoundaryNote() }
+func AccountStoreBoundaryNote() string {
+	return i18n.Say(func(l string) string { return In(l).AccountStoreBoundaryNote() })
+}
 
 // AccountStoreBoundaryNote says "App Store 下载与开发者签名保持独立会话，不会假定共用同一认证令牌。"
 // in the language of msgs.
@@ -4712,7 +5594,9 @@ func (msgs Messages) AccountStoreBoundaryNote() string {
 
 // ToolInstallSideStoreBtn says "安装 SideStore"
 // in the language the app shows.
-func ToolInstallSideStoreBtn() string { return In(i18n.Locale()).ToolInstallSideStoreBtn() }
+func ToolInstallSideStoreBtn() string {
+	return i18n.Say(func(l string) string { return In(l).ToolInstallSideStoreBtn() })
+}
 
 // ToolInstallSideStoreBtn says "安装 SideStore"
 // in the language of msgs.
@@ -4722,7 +5606,9 @@ func (msgs Messages) ToolInstallSideStoreBtn() string {
 
 // ToolInstallLCSSBtn says "安装 LiveContainer + SideStore"
 // in the language the app shows.
-func ToolInstallLCSSBtn() string { return In(i18n.Locale()).ToolInstallLCSSBtn() }
+func ToolInstallLCSSBtn() string {
+	return i18n.Say(func(l string) string { return In(l).ToolInstallLCSSBtn() })
+}
 
 // ToolInstallLCSSBtn says "安装 LiveContainer + SideStore"
 // in the language of msgs.
@@ -4732,7 +5618,9 @@ func (msgs Messages) ToolInstallLCSSBtn() string {
 
 // ToolInstallLCBtn says "安装 LiveContainer"
 // in the language the app shows.
-func ToolInstallLCBtn() string { return In(i18n.Locale()).ToolInstallLCBtn() }
+func ToolInstallLCBtn() string {
+	return i18n.Say(func(l string) string { return In(l).ToolInstallLCBtn() })
+}
 
 // ToolInstallLCBtn says "安装 LiveContainer"
 // in the language of msgs.
@@ -4742,7 +5630,9 @@ func (msgs Messages) ToolInstallLCBtn() string {
 
 // ToolInstallLocalDevVPNBtn says "打开 App Store 安装 LocalDevVPN"
 // in the language the app shows.
-func ToolInstallLocalDevVPNBtn() string { return In(i18n.Locale()).ToolInstallLocalDevVPNBtn() }
+func ToolInstallLocalDevVPNBtn() string {
+	return i18n.Say(func(l string) string { return In(l).ToolInstallLocalDevVPNBtn() })
+}
 
 // ToolInstallLocalDevVPNBtn says "打开 App Store 安装 LocalDevVPN"
 // in the language of msgs.
@@ -4752,7 +5642,9 @@ func (msgs Messages) ToolInstallLocalDevVPNBtn() string {
 
 // ToolLocalDevVPNLimitation says "LocalDevVPN 依赖 NetworkExtension，免费个人账号无法签发描述文件，需在 iPhone 上从 App Store …"
 // in the language the app shows.
-func ToolLocalDevVPNLimitation() string { return In(i18n.Locale()).ToolLocalDevVPNLimitation() }
+func ToolLocalDevVPNLimitation() string {
+	return i18n.Say(func(l string) string { return In(l).ToolLocalDevVPNLimitation() })
+}
 
 // ToolLocalDevVPNLimitation says "LocalDevVPN 依赖 NetworkExtension，免费个人账号无法签发描述文件，需在 iPhone 上从 App Store …"
 // in the language of msgs.
@@ -4762,7 +5654,9 @@ func (msgs Messages) ToolLocalDevVPNLimitation() string {
 
 // ToolInstallNeedLogin says "请先登录 Apple 账号后再使用桌面直装。"
 // in the language the app shows.
-func ToolInstallNeedLogin() string { return In(i18n.Locale()).ToolInstallNeedLogin() }
+func ToolInstallNeedLogin() string {
+	return i18n.Say(func(l string) string { return In(l).ToolInstallNeedLogin() })
+}
 
 // ToolInstallNeedLogin says "请先登录 Apple 账号后再使用桌面直装。"
 // in the language of msgs.
@@ -4772,7 +5666,9 @@ func (msgs Messages) ToolInstallNeedLogin() string {
 
 // ToolInstallNeedDevice says "请先通过 USB 连接并信任 iPhone。"
 // in the language the app shows.
-func ToolInstallNeedDevice() string { return In(i18n.Locale()).ToolInstallNeedDevice() }
+func ToolInstallNeedDevice() string {
+	return i18n.Say(func(l string) string { return In(l).ToolInstallNeedDevice() })
+}
 
 // ToolInstallNeedDevice says "请先通过 USB 连接并信任 iPhone。"
 // in the language of msgs.
@@ -4783,7 +5679,7 @@ func (msgs Messages) ToolInstallNeedDevice() string {
 // ToolInstallRunning says "正在安装：{stage} ({pct}%)"
 // in the language the app shows.
 func ToolInstallRunning(stage string, pct int) string {
-	return In(i18n.Locale()).ToolInstallRunning(stage, pct)
+	return i18n.Say(func(l string) string { return In(l).ToolInstallRunning(stage, pct) })
 }
 
 // ToolInstallRunning says "正在安装：{stage} ({pct}%)"
@@ -4795,7 +5691,7 @@ func (msgs Messages) ToolInstallRunning(stage string, pct int) string {
 // ToolInstallSucceeded says "安装完成：{bundleID}"
 // in the language the app shows.
 func ToolInstallSucceeded(bundleID string) string {
-	return In(i18n.Locale()).ToolInstallSucceeded(bundleID)
+	return i18n.Say(func(l string) string { return In(l).ToolInstallSucceeded(bundleID) })
 }
 
 // ToolInstallSucceeded says "安装完成：{bundleID}"
@@ -4806,7 +5702,9 @@ func (msgs Messages) ToolInstallSucceeded(bundleID string) string {
 
 // ToolInstallFailed says "安装失败：{err}"
 // in the language the app shows.
-func ToolInstallFailed(err string) string { return In(i18n.Locale()).ToolInstallFailed(err) }
+func ToolInstallFailed(err string) string {
+	return i18n.Say(func(l string) string { return In(l).ToolInstallFailed(err) })
+}
 
 // ToolInstallFailed says "安装失败：{err}"
 // in the language of msgs.
@@ -4816,7 +5714,9 @@ func (msgs Messages) ToolInstallFailed(err string) string {
 
 // PairingSectionTitle says "无线刷新配对文件"
 // in the language the app shows.
-func PairingSectionTitle() string { return In(i18n.Locale()).PairingSectionTitle() }
+func PairingSectionTitle() string {
+	return i18n.Say(func(l string) string { return In(l).PairingSectionTitle() })
+}
 
 // PairingSectionTitle says "无线刷新配对文件"
 // in the language of msgs.
@@ -4826,7 +5726,9 @@ func (msgs Messages) PairingSectionTitle() string {
 
 // PairingSectionDesc says "为 SideStore、LiveContainer 等工具生成并写入 Lockdown / RemotePairing 配对文件，同时开启 Wi-Fi …"
 // in the language the app shows.
-func PairingSectionDesc() string { return In(i18n.Locale()).PairingSectionDesc() }
+func PairingSectionDesc() string {
+	return i18n.Say(func(l string) string { return In(l).PairingSectionDesc() })
+}
 
 // PairingSectionDesc says "为 SideStore、LiveContainer 等工具生成并写入 Lockdown / RemotePairing 配对文件，同时开启 Wi-Fi …"
 // in the language of msgs.
@@ -4836,7 +5738,9 @@ func (msgs Messages) PairingSectionDesc() string {
 
 // PairingOneClickBtn says "生成并写入配对文件"
 // in the language the app shows.
-func PairingOneClickBtn() string { return In(i18n.Locale()).PairingOneClickBtn() }
+func PairingOneClickBtn() string {
+	return i18n.Say(func(l string) string { return In(l).PairingOneClickBtn() })
+}
 
 // PairingOneClickBtn says "生成并写入配对文件"
 // in the language of msgs.
@@ -4846,7 +5750,9 @@ func (msgs Messages) PairingOneClickBtn() string {
 
 // PairingExportBtn says "导出配对文件"
 // in the language the app shows.
-func PairingExportBtn() string { return In(i18n.Locale()).PairingExportBtn() }
+func PairingExportBtn() string {
+	return i18n.Say(func(l string) string { return In(l).PairingExportBtn() })
+}
 
 // PairingExportBtn says "导出配对文件"
 // in the language of msgs.
@@ -4856,7 +5762,9 @@ func (msgs Messages) PairingExportBtn() string {
 
 // PairingWriteDone says "已写入配对文件到 {target}"
 // in the language the app shows.
-func PairingWriteDone(target string) string { return In(i18n.Locale()).PairingWriteDone(target) }
+func PairingWriteDone(target string) string {
+	return i18n.Say(func(l string) string { return In(l).PairingWriteDone(target) })
+}
 
 // PairingWriteDone says "已写入配对文件到 {target}"
 // in the language of msgs.
@@ -4866,7 +5774,9 @@ func (msgs Messages) PairingWriteDone(target string) string {
 
 // PairingWriteFailed says "配对处理失败：{err}"
 // in the language the app shows.
-func PairingWriteFailed(err string) string { return In(i18n.Locale()).PairingWriteFailed(err) }
+func PairingWriteFailed(err string) string {
+	return i18n.Say(func(l string) string { return In(l).PairingWriteFailed(err) })
+}
 
 // PairingWriteFailed says "配对处理失败：{err}"
 // in the language of msgs.
@@ -4876,7 +5786,9 @@ func (msgs Messages) PairingWriteFailed(err string) string {
 
 // TransferDirectInstallTitle says "桌面签名并直接安装到 iPhone"
 // in the language the app shows.
-func TransferDirectInstallTitle() string { return In(i18n.Locale()).TransferDirectInstallTitle() }
+func TransferDirectInstallTitle() string {
+	return i18n.Say(func(l string) string { return In(l).TransferDirectInstallTitle() })
+}
 
 // TransferDirectInstallTitle says "桌面签名并直接安装到 iPhone"
 // in the language of msgs.
@@ -4886,7 +5798,9 @@ func (msgs Messages) TransferDirectInstallTitle() string {
 
 // TransferDirectInstallDesc says "使用当前登录的 Apple 账号签名此 IPA 并通过 USB 安装到设备（安装后仍可在 SideStore …"
 // in the language the app shows.
-func TransferDirectInstallDesc() string { return In(i18n.Locale()).TransferDirectInstallDesc() }
+func TransferDirectInstallDesc() string {
+	return i18n.Say(func(l string) string { return In(l).TransferDirectInstallDesc() })
+}
 
 // TransferDirectInstallDesc says "使用当前登录的 Apple 账号签名此 IPA 并通过 USB 安装到设备（安装后仍可在 SideStore …"
 // in the language of msgs.
@@ -4896,7 +5810,9 @@ func (msgs Messages) TransferDirectInstallDesc() string {
 
 // TransferExtensionsNote says "此 IPA 含 {count} 个扩展。每个扩展会单独注册一个 App ID。"
 // in the language the app shows.
-func TransferExtensionsNote(count int) string { return In(i18n.Locale()).TransferExtensionsNote(count) }
+func TransferExtensionsNote(count int) string {
+	return i18n.Say(func(l string) string { return In(l).TransferExtensionsNote(count) })
+}
 
 // TransferExtensionsNote says "此 IPA 含 {count} 个扩展。每个扩展会单独注册一个 App ID。"
 // in the language of msgs.
@@ -4906,7 +5822,9 @@ func (msgs Messages) TransferExtensionsNote(count int) string {
 
 // TransferSkipExtensions says "仅安装主程序，跳过扩展"
 // in the language the app shows.
-func TransferSkipExtensions() string { return In(i18n.Locale()).TransferSkipExtensions() }
+func TransferSkipExtensions() string {
+	return i18n.Say(func(l string) string { return In(l).TransferSkipExtensions() })
+}
 
 // TransferSkipExtensions says "仅安装主程序，跳过扩展"
 // in the language of msgs.
@@ -4916,7 +5834,9 @@ func (msgs Messages) TransferSkipExtensions() string {
 
 // TransferDirectInstallBtn says "桌面签名并安装"
 // in the language the app shows.
-func TransferDirectInstallBtn() string { return In(i18n.Locale()).TransferDirectInstallBtn() }
+func TransferDirectInstallBtn() string {
+	return i18n.Say(func(l string) string { return In(l).TransferDirectInstallBtn() })
+}
 
 // TransferDirectInstallBtn says "桌面签名并安装"
 // in the language of msgs.
@@ -4926,7 +5846,9 @@ func (msgs Messages) TransferDirectInstallBtn() string {
 
 // DeviceDevModeOn says "开发者模式：已开启"
 // in the language the app shows.
-func DeviceDevModeOn() string { return In(i18n.Locale()).DeviceDevModeOn() }
+func DeviceDevModeOn() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceDevModeOn() })
+}
 
 // DeviceDevModeOn says "开发者模式：已开启"
 // in the language of msgs.
@@ -4936,7 +5858,9 @@ func (msgs Messages) DeviceDevModeOn() string {
 
 // DeviceDevModeOff says "开发者模式：未开启（无法启动侧载应用）"
 // in the language the app shows.
-func DeviceDevModeOff() string { return In(i18n.Locale()).DeviceDevModeOff() }
+func DeviceDevModeOff() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceDevModeOff() })
+}
 
 // DeviceDevModeOff says "开发者模式：未开启（无法启动侧载应用）"
 // in the language of msgs.
@@ -4946,7 +5870,9 @@ func (msgs Messages) DeviceDevModeOff() string {
 
 // DeviceDevModeUnknown says "开发者模式：未知"
 // in the language the app shows.
-func DeviceDevModeUnknown() string { return In(i18n.Locale()).DeviceDevModeUnknown() }
+func DeviceDevModeUnknown() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceDevModeUnknown() })
+}
 
 // DeviceDevModeUnknown says "开发者模式：未知"
 // in the language of msgs.
@@ -4956,7 +5882,9 @@ func (msgs Messages) DeviceDevModeUnknown() string {
 
 // DeviceDevModeEnableBtn says "开启开发者模式"
 // in the language the app shows.
-func DeviceDevModeEnableBtn() string { return In(i18n.Locale()).DeviceDevModeEnableBtn() }
+func DeviceDevModeEnableBtn() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceDevModeEnableBtn() })
+}
 
 // DeviceDevModeEnableBtn says "开启开发者模式"
 // in the language of msgs.
@@ -4966,7 +5894,9 @@ func (msgs Messages) DeviceDevModeEnableBtn() string {
 
 // DeviceDevModeRevealed says "已在 iPhone「设置 → 隐私与安全性 → …"
 // in the language the app shows.
-func DeviceDevModeRevealed() string { return In(i18n.Locale()).DeviceDevModeRevealed() }
+func DeviceDevModeRevealed() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceDevModeRevealed() })
+}
 
 // DeviceDevModeRevealed says "已在 iPhone「设置 → 隐私与安全性 → …"
 // in the language of msgs.
@@ -4976,7 +5906,9 @@ func (msgs Messages) DeviceDevModeRevealed() string {
 
 // DeviceDevModeFailed says "触发开发者模式失败：{err}"
 // in the language the app shows.
-func DeviceDevModeFailed(err string) string { return In(i18n.Locale()).DeviceDevModeFailed(err) }
+func DeviceDevModeFailed(err string) string {
+	return i18n.Say(func(l string) string { return In(l).DeviceDevModeFailed(err) })
+}
 
 // DeviceDevModeFailed says "触发开发者模式失败：{err}"
 // in the language of msgs.
@@ -4986,7 +5918,9 @@ func (msgs Messages) DeviceDevModeFailed(err string) string {
 
 // PostInstallChecklistTitle says "安装后在 iPhone 上的必做步骤"
 // in the language the app shows.
-func PostInstallChecklistTitle() string { return In(i18n.Locale()).PostInstallChecklistTitle() }
+func PostInstallChecklistTitle() string {
+	return i18n.Say(func(l string) string { return In(l).PostInstallChecklistTitle() })
+}
 
 // PostInstallChecklistTitle says "安装后在 iPhone 上的必做步骤"
 // in the language of msgs.
@@ -4996,7 +5930,9 @@ func (msgs Messages) PostInstallChecklistTitle() string {
 
 // PostInstallStepDevMode says "1. 确认已开启「设置 → 隐私与安全性 → 开发者模式」（未开启需打开并重启确认）。"
 // in the language the app shows.
-func PostInstallStepDevMode() string { return In(i18n.Locale()).PostInstallStepDevMode() }
+func PostInstallStepDevMode() string {
+	return i18n.Say(func(l string) string { return In(l).PostInstallStepDevMode() })
+}
 
 // PostInstallStepDevMode says "1. 确认已开启「设置 → 隐私与安全性 → 开发者模式」（未开启需打开并重启确认）。"
 // in the language of msgs.
@@ -5006,7 +5942,9 @@ func (msgs Messages) PostInstallStepDevMode() string {
 
 // PostInstallStepTrust says "2. 前往「设置 → 通用 → VPN 与设备管理 → 开发者 App」，点击你的 Apple ID …"
 // in the language the app shows.
-func PostInstallStepTrust() string { return In(i18n.Locale()).PostInstallStepTrust() }
+func PostInstallStepTrust() string {
+	return i18n.Say(func(l string) string { return In(l).PostInstallStepTrust() })
+}
 
 // PostInstallStepTrust says "2. 前往「设置 → 通用 → VPN 与设备管理 → 开发者 App」，点击你的 Apple ID …"
 // in the language of msgs.
@@ -5016,7 +5954,9 @@ func (msgs Messages) PostInstallStepTrust() string {
 
 // PostInstallStepRefresh says "3. 打开 LocalDevVPN 连上隧道；若使用 SideStore 独立版，选配对文件后登录 Apple ID …"
 // in the language the app shows.
-func PostInstallStepRefresh() string { return In(i18n.Locale()).PostInstallStepRefresh() }
+func PostInstallStepRefresh() string {
+	return i18n.Say(func(l string) string { return In(l).PostInstallStepRefresh() })
+}
 
 // PostInstallStepRefresh says "3. 打开 LocalDevVPN 连上隧道；若使用 SideStore 独立版，选配对文件后登录 Apple ID …"
 // in the language of msgs.
@@ -5026,7 +5966,9 @@ func (msgs Messages) PostInstallStepRefresh() string {
 
 // PostInstallStepLCSS says "4. 若为 LiveContainer + SideStore：在 LiveContainer 切到内置 SideStore → 选 SideStore/Documents/PairingFil…"
 // in the language the app shows.
-func PostInstallStepLCSS() string { return In(i18n.Locale()).PostInstallStepLCSS() }
+func PostInstallStepLCSS() string {
+	return i18n.Say(func(l string) string { return In(l).PostInstallStepLCSS() })
+}
 
 // PostInstallStepLCSS says "4. 若为 LiveContainer + SideStore：在 LiveContainer 切到内置 SideStore → 选 SideStore/Documents/PairingFil…"
 // in the language of msgs.
@@ -5037,7 +5979,7 @@ func (msgs Messages) PostInstallStepLCSS() string {
 // AccountReturnBannerWaiting says "你从「{from}」跳转至此。在此登录 Apple ID 后，点击「返回继续」即可回到刚才的步骤。"
 // in the language the app shows.
 func AccountReturnBannerWaiting(from string) string {
-	return In(i18n.Locale()).AccountReturnBannerWaiting(from)
+	return i18n.Say(func(l string) string { return In(l).AccountReturnBannerWaiting(from) })
 }
 
 // AccountReturnBannerWaiting says "你从「{from}」跳转至此。在此登录 Apple ID 后，点击「返回继续」即可回到刚才的步骤。"
@@ -5049,7 +5991,7 @@ func (msgs Messages) AccountReturnBannerWaiting(from string) string {
 // AccountReturnBannerReady says "已登录 {email}。点击「返回继续」即可回到刚才的侧载流程。"
 // in the language the app shows.
 func AccountReturnBannerReady(email string) string {
-	return In(i18n.Locale()).AccountReturnBannerReady(email)
+	return i18n.Say(func(l string) string { return In(l).AccountReturnBannerReady(email) })
 }
 
 // AccountReturnBannerReady says "已登录 {email}。点击「返回继续」即可回到刚才的侧载流程。"
@@ -5060,7 +6002,9 @@ func (msgs Messages) AccountReturnBannerReady(email string) string {
 
 // AccountReturnBtn says "返回继续"
 // in the language the app shows.
-func AccountReturnBtn() string { return In(i18n.Locale()).AccountReturnBtn() }
+func AccountReturnBtn() string {
+	return i18n.Say(func(l string) string { return In(l).AccountReturnBtn() })
+}
 
 // AccountReturnBtn says "返回继续"
 // in the language of msgs.
@@ -5070,7 +6014,9 @@ func (msgs Messages) AccountReturnBtn() string {
 
 // AccountDismissBtn says "关闭"
 // in the language the app shows.
-func AccountDismissBtn() string { return In(i18n.Locale()).AccountDismissBtn() }
+func AccountDismissBtn() string {
+	return i18n.Say(func(l string) string { return In(l).AccountDismissBtn() })
+}
 
 // AccountDismissBtn says "关闭"
 // in the language of msgs.
@@ -5080,7 +6026,9 @@ func (msgs Messages) AccountDismissBtn() string {
 
 // AccountReturnSourceTask says "侧载任务"
 // in the language the app shows.
-func AccountReturnSourceTask() string { return In(i18n.Locale()).AccountReturnSourceTask() }
+func AccountReturnSourceTask() string {
+	return i18n.Say(func(l string) string { return In(l).AccountReturnSourceTask() })
+}
 
 // AccountReturnSourceTask says "侧载任务"
 // in the language of msgs.
@@ -5090,7 +6038,9 @@ func (msgs Messages) AccountReturnSourceTask() string {
 
 // AccountReturnSourceDevice says "设备与工具"
 // in the language the app shows.
-func AccountReturnSourceDevice() string { return In(i18n.Locale()).AccountReturnSourceDevice() }
+func AccountReturnSourceDevice() string {
+	return i18n.Say(func(l string) string { return In(l).AccountReturnSourceDevice() })
+}
 
 // AccountReturnSourceDevice says "设备与工具"
 // in the language of msgs.
@@ -5100,7 +6050,9 @@ func (msgs Messages) AccountReturnSourceDevice() string {
 
 // AccountReturnSourceGuide says "首次引导"
 // in the language the app shows.
-func AccountReturnSourceGuide() string { return In(i18n.Locale()).AccountReturnSourceGuide() }
+func AccountReturnSourceGuide() string {
+	return i18n.Say(func(l string) string { return In(l).AccountReturnSourceGuide() })
+}
 
 // AccountReturnSourceGuide says "首次引导"
 // in the language of msgs.
@@ -5110,7 +6062,9 @@ func (msgs Messages) AccountReturnSourceGuide() string {
 
 // AccountLocalKeyBadge says "本机私钥"
 // in the language the app shows.
-func AccountLocalKeyBadge() string { return In(i18n.Locale()).AccountLocalKeyBadge() }
+func AccountLocalKeyBadge() string {
+	return i18n.Say(func(l string) string { return In(l).AccountLocalKeyBadge() })
+}
 
 // AccountLocalKeyBadge says "本机私钥"
 // in the language of msgs.
@@ -5120,7 +6074,9 @@ func (msgs Messages) AccountLocalKeyBadge() string {
 
 // AccountCertExpires says "到期：{date}"
 // in the language the app shows.
-func AccountCertExpires(date string) string { return In(i18n.Locale()).AccountCertExpires(date) }
+func AccountCertExpires(date string) string {
+	return i18n.Say(func(l string) string { return In(l).AccountCertExpires(date) })
+}
 
 // AccountCertExpires says "到期：{date}"
 // in the language of msgs.
@@ -5131,7 +6087,7 @@ func (msgs Messages) AccountCertExpires(date string) string {
 // AccountAppIDQuotaFree says "7 天 App ID 剩余名额：{avail} / {max}（免费账号 7 天内最多注册 {max} 个；卸载手机 App …"
 // in the language the app shows.
 func AccountAppIDQuotaFree(avail int, max int) string {
-	return In(i18n.Locale()).AccountAppIDQuotaFree(avail, max)
+	return i18n.Say(func(l string) string { return In(l).AccountAppIDQuotaFree(avail, max) })
 }
 
 // AccountAppIDQuotaFree says "7 天 App ID 剩余名额：{avail} / {max}（免费账号 7 天内最多注册 {max} 个；卸载手机 App …"
@@ -5142,7 +6098,9 @@ func (msgs Messages) AccountAppIDQuotaFree(avail int, max int) string {
 
 // AccountAppIDQuotaPaid says "已注册 App ID：{count} 个"
 // in the language the app shows.
-func AccountAppIDQuotaPaid(count int) string { return In(i18n.Locale()).AccountAppIDQuotaPaid(count) }
+func AccountAppIDQuotaPaid(count int) string {
+	return i18n.Say(func(l string) string { return In(l).AccountAppIDQuotaPaid(count) })
+}
 
 // AccountAppIDQuotaPaid says "已注册 App ID：{count} 个"
 // in the language of msgs.
@@ -5152,7 +6110,9 @@ func (msgs Messages) AccountAppIDQuotaPaid(count int) string {
 
 // AccountAppIDsTitle says "已注册 App ID 列表"
 // in the language the app shows.
-func AccountAppIDsTitle() string { return In(i18n.Locale()).AccountAppIDsTitle() }
+func AccountAppIDsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).AccountAppIDsTitle() })
+}
 
 // AccountAppIDsTitle says "已注册 App ID 列表"
 // in the language of msgs.
@@ -5162,7 +6122,9 @@ func (msgs Messages) AccountAppIDsTitle() string {
 
 // AccountAppIDExpires says "到期：{date}"
 // in the language the app shows.
-func AccountAppIDExpires(date string) string { return In(i18n.Locale()).AccountAppIDExpires(date) }
+func AccountAppIDExpires(date string) string {
+	return i18n.Say(func(l string) string { return In(l).AccountAppIDExpires(date) })
+}
 
 // AccountAppIDExpires says "到期：{date}"
 // in the language of msgs.
@@ -5172,7 +6134,9 @@ func (msgs Messages) AccountAppIDExpires(date string) string {
 
 // AccountAppIDDeleteBtn says "删除"
 // in the language the app shows.
-func AccountAppIDDeleteBtn() string { return In(i18n.Locale()).AccountAppIDDeleteBtn() }
+func AccountAppIDDeleteBtn() string {
+	return i18n.Say(func(l string) string { return In(l).AccountAppIDDeleteBtn() })
+}
 
 // AccountAppIDDeleteBtn says "删除"
 // in the language of msgs.
@@ -5182,7 +6146,9 @@ func (msgs Messages) AccountAppIDDeleteBtn() string {
 
 // AccountAppIDFreeDeleteHint says "免费账号的 App ID 由 Apple 按 7 天滚动锁定，无法手动提前清空。"
 // in the language the app shows.
-func AccountAppIDFreeDeleteHint() string { return In(i18n.Locale()).AccountAppIDFreeDeleteHint() }
+func AccountAppIDFreeDeleteHint() string {
+	return i18n.Say(func(l string) string { return In(l).AccountAppIDFreeDeleteHint() })
+}
 
 // AccountAppIDFreeDeleteHint says "免费账号的 App ID 由 Apple 按 7 天滚动锁定，无法手动提前清空。"
 // in the language of msgs.
@@ -5192,7 +6158,9 @@ func (msgs Messages) AccountAppIDFreeDeleteHint() string {
 
 // DeviceDocDeleteBtn says "删除"
 // in the language the app shows.
-func DeviceDocDeleteBtn() string { return In(i18n.Locale()).DeviceDocDeleteBtn() }
+func DeviceDocDeleteBtn() string {
+	return i18n.Say(func(l string) string { return In(l).DeviceDocDeleteBtn() })
+}
 
 // DeviceDocDeleteBtn says "删除"
 // in the language of msgs.
@@ -5202,7 +6170,9 @@ func (msgs Messages) DeviceDocDeleteBtn() string {
 
 // DeviceDocDeleted says "已从设备删除：{name}"
 // in the language the app shows.
-func DeviceDocDeleted(name string) string { return In(i18n.Locale()).DeviceDocDeleted(name) }
+func DeviceDocDeleted(name string) string {
+	return i18n.Say(func(l string) string { return In(l).DeviceDocDeleted(name) })
+}
 
 // DeviceDocDeleted says "已从设备删除：{name}"
 // in the language of msgs.
@@ -5212,7 +6182,9 @@ func (msgs Messages) DeviceDocDeleted(name string) string {
 
 // RouteLCPlacementTitle says "选择安装在 LiveContainer 里面还是外面"
 // in the language the app shows.
-func RouteLCPlacementTitle() string { return In(i18n.Locale()).RouteLCPlacementTitle() }
+func RouteLCPlacementTitle() string {
+	return i18n.Say(func(l string) string { return In(l).RouteLCPlacementTitle() })
+}
 
 // RouteLCPlacementTitle says "选择安装在 LiveContainer 里面还是外面"
 // in the language of msgs.
@@ -5222,7 +6194,9 @@ func (msgs Messages) RouteLCPlacementTitle() string {
 
 // RouteLCPlacementInsideTitle says "装在 LiveContainer 里面（推荐节省名额）"
 // in the language the app shows.
-func RouteLCPlacementInsideTitle() string { return In(i18n.Locale()).RouteLCPlacementInsideTitle() }
+func RouteLCPlacementInsideTitle() string {
+	return i18n.Say(func(l string) string { return In(l).RouteLCPlacementInsideTitle() })
+}
 
 // RouteLCPlacementInsideTitle says "装在 LiveContainer 里面（推荐节省名额）"
 // in the language of msgs.
@@ -5232,7 +6206,9 @@ func (msgs Messages) RouteLCPlacementInsideTitle() string {
 
 // RouteLCPlacementInsideDesc says "写入 LiveContainer 文稿并在容器内导入运行；不占用 3 个独立桌面名额，日常只需刷新 LiveC…"
 // in the language the app shows.
-func RouteLCPlacementInsideDesc() string { return In(i18n.Locale()).RouteLCPlacementInsideDesc() }
+func RouteLCPlacementInsideDesc() string {
+	return i18n.Say(func(l string) string { return In(l).RouteLCPlacementInsideDesc() })
+}
 
 // RouteLCPlacementInsideDesc says "写入 LiveContainer 文稿并在容器内导入运行；不占用 3 个独立桌面名额，日常只需刷新 LiveC…"
 // in the language of msgs.
@@ -5242,7 +6218,9 @@ func (msgs Messages) RouteLCPlacementInsideDesc() string {
 
 // RouteLCPlacementOutsideTitle says "装在 LiveContainer 外面（主屏幕独立 App）"
 // in the language the app shows.
-func RouteLCPlacementOutsideTitle() string { return In(i18n.Locale()).RouteLCPlacementOutsideTitle() }
+func RouteLCPlacementOutsideTitle() string {
+	return i18n.Say(func(l string) string { return In(l).RouteLCPlacementOutsideTitle() })
+}
 
 // RouteLCPlacementOutsideTitle says "装在 LiveContainer 外面（主屏幕独立 App）"
 // in the language of msgs.
@@ -5252,7 +6230,9 @@ func (msgs Messages) RouteLCPlacementOutsideTitle() string {
 
 // RouteLCPlacementOutsideDesc says "装成主屏幕独立图标（桌面直签安装或经 SideStore …"
 // in the language the app shows.
-func RouteLCPlacementOutsideDesc() string { return In(i18n.Locale()).RouteLCPlacementOutsideDesc() }
+func RouteLCPlacementOutsideDesc() string {
+	return i18n.Say(func(l string) string { return In(l).RouteLCPlacementOutsideDesc() })
+}
 
 // RouteLCPlacementOutsideDesc says "装成主屏幕独立图标（桌面直签安装或经 SideStore …"
 // in the language of msgs.
@@ -5262,7 +6242,9 @@ func (msgs Messages) RouteLCPlacementOutsideDesc() string {
 
 // RoutePrecheckTitle says "前置条件与账号检查"
 // in the language the app shows.
-func RoutePrecheckTitle() string { return In(i18n.Locale()).RoutePrecheckTitle() }
+func RoutePrecheckTitle() string {
+	return i18n.Say(func(l string) string { return In(l).RoutePrecheckTitle() })
+}
 
 // RoutePrecheckTitle says "前置条件与账号检查"
 // in the language of msgs.
@@ -5272,7 +6254,9 @@ func (msgs Messages) RoutePrecheckTitle() string {
 
 // RoutePrecheckDeviceOK says "iPhone 已连接：{name}"
 // in the language the app shows.
-func RoutePrecheckDeviceOK(name string) string { return In(i18n.Locale()).RoutePrecheckDeviceOK(name) }
+func RoutePrecheckDeviceOK(name string) string {
+	return i18n.Say(func(l string) string { return In(l).RoutePrecheckDeviceOK(name) })
+}
 
 // RoutePrecheckDeviceOK says "iPhone 已连接：{name}"
 // in the language of msgs.
@@ -5282,7 +6266,9 @@ func (msgs Messages) RoutePrecheckDeviceOK(name string) string {
 
 // RoutePrecheckDeviceMissing says "尚未连接 iPhone（仍可离线检查或导出 IPA）"
 // in the language the app shows.
-func RoutePrecheckDeviceMissing() string { return In(i18n.Locale()).RoutePrecheckDeviceMissing() }
+func RoutePrecheckDeviceMissing() string {
+	return i18n.Say(func(l string) string { return In(l).RoutePrecheckDeviceMissing() })
+}
 
 // RoutePrecheckDeviceMissing says "尚未连接 iPhone（仍可离线检查或导出 IPA）"
 // in the language of msgs.
@@ -5293,7 +6279,7 @@ func (msgs Messages) RoutePrecheckDeviceMissing() string {
 // RoutePrecheckAccountOK says "Apple 账号已登录：{email}（{teamType}）"
 // in the language the app shows.
 func RoutePrecheckAccountOK(email string, teamType string) string {
-	return In(i18n.Locale()).RoutePrecheckAccountOK(email, teamType)
+	return i18n.Say(func(l string) string { return In(l).RoutePrecheckAccountOK(email, teamType) })
 }
 
 // RoutePrecheckAccountOK says "Apple 账号已登录：{email}（{teamType}）"
@@ -5304,7 +6290,9 @@ func (msgs Messages) RoutePrecheckAccountOK(email string, teamType string) strin
 
 // RoutePrecheckAccountMissing says "尚未登录 Apple 账号（桌面直签或安装宿主工具需要先登录）"
 // in the language the app shows.
-func RoutePrecheckAccountMissing() string { return In(i18n.Locale()).RoutePrecheckAccountMissing() }
+func RoutePrecheckAccountMissing() string {
+	return i18n.Say(func(l string) string { return In(l).RoutePrecheckAccountMissing() })
+}
 
 // RoutePrecheckAccountMissing says "尚未登录 Apple 账号（桌面直签或安装宿主工具需要先登录）"
 // in the language of msgs.
@@ -5314,7 +6302,9 @@ func (msgs Messages) RoutePrecheckAccountMissing() string {
 
 // RoutePrecheckSignInBtn says "去登录 Apple 账号"
 // in the language the app shows.
-func RoutePrecheckSignInBtn() string { return In(i18n.Locale()).RoutePrecheckSignInBtn() }
+func RoutePrecheckSignInBtn() string {
+	return i18n.Say(func(l string) string { return In(l).RoutePrecheckSignInBtn() })
+}
 
 // RoutePrecheckSignInBtn says "去登录 Apple 账号"
 // in the language of msgs.
@@ -5324,7 +6314,9 @@ func (msgs Messages) RoutePrecheckSignInBtn() string {
 
 // RoutePrecheckToolsReady says "配套宿主工具已就绪"
 // in the language the app shows.
-func RoutePrecheckToolsReady() string { return In(i18n.Locale()).RoutePrecheckToolsReady() }
+func RoutePrecheckToolsReady() string {
+	return i18n.Say(func(l string) string { return In(l).RoutePrecheckToolsReady() })
+}
 
 // RoutePrecheckToolsReady says "配套宿主工具已就绪"
 // in the language of msgs.
@@ -5334,7 +6326,9 @@ func (msgs Messages) RoutePrecheckToolsReady() string {
 
 // RoutePrecheckToolsMissing says "尚未检测到 SideStore / LiveContainer，可在此直接安装"
 // in the language the app shows.
-func RoutePrecheckToolsMissing() string { return In(i18n.Locale()).RoutePrecheckToolsMissing() }
+func RoutePrecheckToolsMissing() string {
+	return i18n.Say(func(l string) string { return In(l).RoutePrecheckToolsMissing() })
+}
 
 // RoutePrecheckToolsMissing says "尚未检测到 SideStore / LiveContainer，可在此直接安装"
 // in the language of msgs.
@@ -5344,7 +6338,9 @@ func (msgs Messages) RoutePrecheckToolsMissing() string {
 
 // RoutePrecheckVPNMissing says "未检测到 LocalDevVPN（手机无线刷新必需，App Store 可能需要非国区账号）"
 // in the language the app shows.
-func RoutePrecheckVPNMissing() string { return In(i18n.Locale()).RoutePrecheckVPNMissing() }
+func RoutePrecheckVPNMissing() string {
+	return i18n.Say(func(l string) string { return In(l).RoutePrecheckVPNMissing() })
+}
 
 // RoutePrecheckVPNMissing says "未检测到 LocalDevVPN（手机无线刷新必需，App Store 可能需要非国区账号）"
 // in the language of msgs.
@@ -5354,7 +6350,9 @@ func (msgs Messages) RoutePrecheckVPNMissing() string {
 
 // HandoffSendToLCBtn says "写入 LiveContainer 文稿"
 // in the language the app shows.
-func HandoffSendToLCBtn() string { return In(i18n.Locale()).HandoffSendToLCBtn() }
+func HandoffSendToLCBtn() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffSendToLCBtn() })
+}
 
 // HandoffSendToLCBtn says "写入 LiveContainer 文稿"
 // in the language of msgs.
@@ -5365,7 +6363,7 @@ func (msgs Messages) HandoffSendToLCBtn() string {
 // HandoffLCDevicePathValue says "文件 → 浏览 → 我的 iPhone → LiveContainer → {filename}"
 // in the language the app shows.
 func HandoffLCDevicePathValue(filename string) string {
-	return In(i18n.Locale()).HandoffLCDevicePathValue(filename)
+	return i18n.Say(func(l string) string { return In(l).HandoffLCDevicePathValue(filename) })
 }
 
 // HandoffLCDevicePathValue says "文件 → 浏览 → 我的 iPhone → LiveContainer → {filename}"
@@ -5376,7 +6374,9 @@ func (msgs Messages) HandoffLCDevicePathValue(filename string) string {
 
 // HandoffLCStepsTitle says "在 LiveContainer 中导入并运行"
 // in the language the app shows.
-func HandoffLCStepsTitle() string { return In(i18n.Locale()).HandoffLCStepsTitle() }
+func HandoffLCStepsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffLCStepsTitle() })
+}
 
 // HandoffLCStepsTitle says "在 LiveContainer 中导入并运行"
 // in the language of msgs.
@@ -5386,7 +6386,9 @@ func (msgs Messages) HandoffLCStepsTitle() string {
 
 // HandoffLCStep1 says "1. 确认已开启开发者模式、信任开发者证书，且曾在 LiveContainer 设置执行「从 SideStore …"
 // in the language the app shows.
-func HandoffLCStep1() string { return In(i18n.Locale()).HandoffLCStep1() }
+func HandoffLCStep1() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffLCStep1() })
+}
 
 // HandoffLCStep1 says "1. 确认已开启开发者模式、信任开发者证书，且曾在 LiveContainer 设置执行「从 SideStore …"
 // in the language of msgs.
@@ -5396,7 +6398,9 @@ func (msgs Messages) HandoffLCStep1() string {
 
 // HandoffLCStep2 says "2. 打开手机上的 LiveContainer → 点左上角 ＋ →「通过 IPA 文件安装」。"
 // in the language the app shows.
-func HandoffLCStep2() string { return In(i18n.Locale()).HandoffLCStep2() }
+func HandoffLCStep2() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffLCStep2() })
+}
 
 // HandoffLCStep2 says "2. 打开手机上的 LiveContainer → 点左上角 ＋ →「通过 IPA 文件安装」。"
 // in the language of msgs.
@@ -5406,7 +6410,9 @@ func (msgs Messages) HandoffLCStep2() string {
 
 // HandoffLCStep3 says "3. 在「我的 iPhone → LiveContainer」选择 {filename}，安装后点击「启动」确认可用。"
 // in the language the app shows.
-func HandoffLCStep3(filename string) string { return In(i18n.Locale()).HandoffLCStep3(filename) }
+func HandoffLCStep3(filename string) string {
+	return i18n.Say(func(l string) string { return In(l).HandoffLCStep3(filename) })
+}
 
 // HandoffLCStep3 says "3. 在「我的 iPhone → LiveContainer」选择 {filename}，安装后点击「启动」确认可用。"
 // in the language of msgs.
@@ -5417,7 +6423,7 @@ func (msgs Messages) HandoffLCStep3(filename string) string {
 // HandoffVerifyLCReady says "LiveContainer 宿主已就绪（{bundleID}）。容器内安装的 App 不会出现在系统桌面列表中，请在 …"
 // in the language the app shows.
 func HandoffVerifyLCReady(bundleID string) string {
-	return In(i18n.Locale()).HandoffVerifyLCReady(bundleID)
+	return i18n.Say(func(l string) string { return In(l).HandoffVerifyLCReady(bundleID) })
 }
 
 // HandoffVerifyLCReady says "LiveContainer 宿主已就绪（{bundleID}）。容器内安装的 App 不会出现在系统桌面列表中，请在 …"
@@ -5428,7 +6434,9 @@ func (msgs Messages) HandoffVerifyLCReady(bundleID string) string {
 
 // HandoffVerifyLCConfirmBtn says "我已在容器内启动成功，查看续签维护"
 // in the language the app shows.
-func HandoffVerifyLCConfirmBtn() string { return In(i18n.Locale()).HandoffVerifyLCConfirmBtn() }
+func HandoffVerifyLCConfirmBtn() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffVerifyLCConfirmBtn() })
+}
 
 // HandoffVerifyLCConfirmBtn says "我已在容器内启动成功，查看续签维护"
 // in the language of msgs.
@@ -5438,7 +6446,9 @@ func (msgs Messages) HandoffVerifyLCConfirmBtn() string {
 
 // HandoffPlacementBadgeInside says "当前：LiveContainer 容器内"
 // in the language the app shows.
-func HandoffPlacementBadgeInside() string { return In(i18n.Locale()).HandoffPlacementBadgeInside() }
+func HandoffPlacementBadgeInside() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffPlacementBadgeInside() })
+}
 
 // HandoffPlacementBadgeInside says "当前：LiveContainer 容器内"
 // in the language of msgs.
@@ -5448,7 +6458,9 @@ func (msgs Messages) HandoffPlacementBadgeInside() string {
 
 // HandoffPlacementBadgeOutside says "当前：LiveContainer 外（独立桌面 App）"
 // in the language the app shows.
-func HandoffPlacementBadgeOutside() string { return In(i18n.Locale()).HandoffPlacementBadgeOutside() }
+func HandoffPlacementBadgeOutside() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffPlacementBadgeOutside() })
+}
 
 // HandoffPlacementBadgeOutside says "当前：LiveContainer 外（独立桌面 App）"
 // in the language of msgs.
@@ -5458,7 +6470,9 @@ func (msgs Messages) HandoffPlacementBadgeOutside() string {
 
 // HandoffSwitchToInside says "改到容器里面安装"
 // in the language the app shows.
-func HandoffSwitchToInside() string { return In(i18n.Locale()).HandoffSwitchToInside() }
+func HandoffSwitchToInside() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffSwitchToInside() })
+}
 
 // HandoffSwitchToInside says "改到容器里面安装"
 // in the language of msgs.
@@ -5468,7 +6482,9 @@ func (msgs Messages) HandoffSwitchToInside() string {
 
 // HandoffSwitchToOutside says "改到容器外面独立安装"
 // in the language the app shows.
-func HandoffSwitchToOutside() string { return In(i18n.Locale()).HandoffSwitchToOutside() }
+func HandoffSwitchToOutside() string {
+	return i18n.Say(func(l string) string { return In(l).HandoffSwitchToOutside() })
+}
 
 // HandoffSwitchToOutside says "改到容器外面独立安装"
 // in the language of msgs.
@@ -5478,7 +6494,9 @@ func (msgs Messages) HandoffSwitchToOutside() string {
 
 // MaintainLCHint says "你选择了在 LiveContainer 内运行：容器内的 App 不占 3 个独立名额也无需单独续签，只需每 …"
 // in the language the app shows.
-func MaintainLCHint() string { return In(i18n.Locale()).MaintainLCHint() }
+func MaintainLCHint() string {
+	return i18n.Say(func(l string) string { return In(l).MaintainLCHint() })
+}
 
 // MaintainLCHint says "你选择了在 LiveContainer 内运行：容器内的 App 不占 3 个独立名额也无需单独续签，只需每 …"
 // in the language of msgs.
@@ -5488,7 +6506,9 @@ func (msgs Messages) MaintainLCHint() string {
 
 // OpenPathBtn says "输入路径打开…"
 // in the language the app shows.
-func OpenPathBtn() string { return In(i18n.Locale()).OpenPathBtn() }
+func OpenPathBtn() string {
+	return i18n.Say(func(l string) string { return In(l).OpenPathBtn() })
+}
 
 // OpenPathBtn says "输入路径打开…"
 // in the language of msgs.
@@ -5498,7 +6518,9 @@ func (msgs Messages) OpenPathBtn() string {
 
 // OpenPathTitle says "从本地路径打开 IPA"
 // in the language the app shows.
-func OpenPathTitle() string { return In(i18n.Locale()).OpenPathTitle() }
+func OpenPathTitle() string {
+	return i18n.Say(func(l string) string { return In(l).OpenPathTitle() })
+}
 
 // OpenPathTitle says "从本地路径打开 IPA"
 // in the language of msgs.
@@ -5508,7 +6530,9 @@ func (msgs Messages) OpenPathTitle() string {
 
 // OpenPathDesc says "输入或粘贴 .ipa 文件的完整路径，无需弹出系统文件选择框。"
 // in the language the app shows.
-func OpenPathDesc() string { return In(i18n.Locale()).OpenPathDesc() }
+func OpenPathDesc() string {
+	return i18n.Say(func(l string) string { return In(l).OpenPathDesc() })
+}
 
 // OpenPathDesc says "输入或粘贴 .ipa 文件的完整路径，无需弹出系统文件选择框。"
 // in the language of msgs.
@@ -5518,7 +6542,9 @@ func (msgs Messages) OpenPathDesc() string {
 
 // OpenPathPlaceholder says "/Users/.../App.ipa"
 // in the language the app shows.
-func OpenPathPlaceholder() string { return In(i18n.Locale()).OpenPathPlaceholder() }
+func OpenPathPlaceholder() string {
+	return i18n.Say(func(l string) string { return In(l).OpenPathPlaceholder() })
+}
 
 // OpenPathPlaceholder says "/Users/.../App.ipa"
 // in the language of msgs.
@@ -5528,7 +6554,9 @@ func (msgs Messages) OpenPathPlaceholder() string {
 
 // OpenPathConfirm says "打开并检查"
 // in the language the app shows.
-func OpenPathConfirm() string { return In(i18n.Locale()).OpenPathConfirm() }
+func OpenPathConfirm() string {
+	return i18n.Say(func(l string) string { return In(l).OpenPathConfirm() })
+}
 
 // OpenPathConfirm says "打开并检查"
 // in the language of msgs.
@@ -5538,7 +6566,9 @@ func (msgs Messages) OpenPathConfirm() string {
 
 // OpenPathNotFound says "找不到该路径或路径是文件夹，请检查后重试。"
 // in the language the app shows.
-func OpenPathNotFound() string { return In(i18n.Locale()).OpenPathNotFound() }
+func OpenPathNotFound() string {
+	return i18n.Say(func(l string) string { return In(l).OpenPathNotFound() })
+}
 
 // OpenPathNotFound says "找不到该路径或路径是文件夹，请检查后重试。"
 // in the language of msgs.
@@ -5549,7 +6579,7 @@ func (msgs Messages) OpenPathNotFound() string {
 // HandoffVerifyLCDetected says "已在 LiveContainer 容器内检测到：{name} ({bundleID} · v{version})。可在容器内直接点击「启动」。"
 // in the language the app shows.
 func HandoffVerifyLCDetected(name string, bundleID string, version string) string {
-	return In(i18n.Locale()).HandoffVerifyLCDetected(name, bundleID, version)
+	return i18n.Say(func(l string) string { return In(l).HandoffVerifyLCDetected(name, bundleID, version) })
 }
 
 // HandoffVerifyLCDetected says "已在 LiveContainer 容器内检测到：{name} ({bundleID} · v{version})。可在容器内直接点击「启动」。"
@@ -5561,7 +6591,7 @@ func (msgs Messages) HandoffVerifyLCDetected(name string, bundleID string, versi
 // DeviceLatestSideStoreLog says "最近一次 SideStore 日志：{op} · {status} ({file})"
 // in the language the app shows.
 func DeviceLatestSideStoreLog(op string, status string, file string) string {
-	return In(i18n.Locale()).DeviceLatestSideStoreLog(op, status, file)
+	return i18n.Say(func(l string) string { return In(l).DeviceLatestSideStoreLog(op, status, file) })
 }
 
 // DeviceLatestSideStoreLog says "最近一次 SideStore 日志：{op} · {status} ({file})"
@@ -5572,7 +6602,9 @@ func (msgs Messages) DeviceLatestSideStoreLog(op string, status string, file str
 
 // ToolConfirmTitle says "确认安装 {tool}"
 // in the language the app shows.
-func ToolConfirmTitle(tool string) string { return In(i18n.Locale()).ToolConfirmTitle(tool) }
+func ToolConfirmTitle(tool string) string {
+	return i18n.Say(func(l string) string { return In(l).ToolConfirmTitle(tool) })
+}
 
 // ToolConfirmTitle says "确认安装 {tool}"
 // in the language of msgs.
@@ -5582,7 +6614,9 @@ func (msgs Messages) ToolConfirmTitle(tool string) string {
 
 // ToolConfirmInstallBtn says "确认开始安装"
 // in the language the app shows.
-func ToolConfirmInstallBtn() string { return In(i18n.Locale()).ToolConfirmInstallBtn() }
+func ToolConfirmInstallBtn() string {
+	return i18n.Say(func(l string) string { return In(l).ToolConfirmInstallBtn() })
+}
 
 // ToolConfirmInstallBtn says "确认开始安装"
 // in the language of msgs.
@@ -5592,7 +6626,9 @@ func (msgs Messages) ToolConfirmInstallBtn() string {
 
 // ToolConfirmSideStoreDesc says "• 独立版 SideStore（latest 正式通道），主屏幕拥有独立图标。\n• 占用 1 …"
 // in the language the app shows.
-func ToolConfirmSideStoreDesc() string { return In(i18n.Locale()).ToolConfirmSideStoreDesc() }
+func ToolConfirmSideStoreDesc() string {
+	return i18n.Say(func(l string) string { return In(l).ToolConfirmSideStoreDesc() })
+}
 
 // ToolConfirmSideStoreDesc says "• 独立版 SideStore（latest 正式通道），主屏幕拥有独立图标。\n• 占用 1 …"
 // in the language of msgs.
@@ -5602,7 +6638,9 @@ func (msgs Messages) ToolConfirmSideStoreDesc() string {
 
 // ToolConfirmLCSSDesc says "• LiveContainer + SideStore 合装版（nightly 通道），内置 SideStore。\n• 仅占 1 …"
 // in the language the app shows.
-func ToolConfirmLCSSDesc() string { return In(i18n.Locale()).ToolConfirmLCSSDesc() }
+func ToolConfirmLCSSDesc() string {
+	return i18n.Say(func(l string) string { return In(l).ToolConfirmLCSSDesc() })
+}
 
 // ToolConfirmLCSSDesc says "• LiveContainer + SideStore 合装版（nightly 通道），内置 SideStore。\n• 仅占 1 …"
 // in the language of msgs.
@@ -5612,7 +6650,9 @@ func (msgs Messages) ToolConfirmLCSSDesc() string {
 
 // ToolConfirmLCOnlyDesc says "• 仅安装 LiveContainer 宿主（nightly 通道），占 1 个免费个人桌面名额。\n• …"
 // in the language the app shows.
-func ToolConfirmLCOnlyDesc() string { return In(i18n.Locale()).ToolConfirmLCOnlyDesc() }
+func ToolConfirmLCOnlyDesc() string {
+	return i18n.Say(func(l string) string { return In(l).ToolConfirmLCOnlyDesc() })
+}
 
 // ToolConfirmLCOnlyDesc says "• 仅安装 LiveContainer 宿主（nightly 通道），占 1 个免费个人桌面名额。\n• …"
 // in the language of msgs.
@@ -5622,7 +6662,9 @@ func (msgs Messages) ToolConfirmLCOnlyDesc() string {
 
 // ToolConfirmConflictEmbedded says "已安装 LiveContainer + SideStore 合装版。独立 SideStore …"
 // in the language the app shows.
-func ToolConfirmConflictEmbedded() string { return In(i18n.Locale()).ToolConfirmConflictEmbedded() }
+func ToolConfirmConflictEmbedded() string {
+	return i18n.Say(func(l string) string { return In(l).ToolConfirmConflictEmbedded() })
+}
 
 // ToolConfirmConflictEmbedded says "已安装 LiveContainer + SideStore 合装版。独立 SideStore …"
 // in the language of msgs.
@@ -5632,7 +6674,9 @@ func (msgs Messages) ToolConfirmConflictEmbedded() string {
 
 // ToolConfirmConflictStandalone says "已安装独立版 SideStore。先完成内置 SideStore 的设置，再按需移除独立版。"
 // in the language the app shows.
-func ToolConfirmConflictStandalone() string { return In(i18n.Locale()).ToolConfirmConflictStandalone() }
+func ToolConfirmConflictStandalone() string {
+	return i18n.Say(func(l string) string { return In(l).ToolConfirmConflictStandalone() })
+}
 
 // ToolConfirmConflictStandalone says "已安装独立版 SideStore。先完成内置 SideStore 的设置，再按需移除独立版。"
 // in the language of msgs.
@@ -5642,7 +6686,9 @@ func (msgs Messages) ToolConfirmConflictStandalone() string {
 
 // LcAdvancedTitle says "LiveContainer 多开"
 // in the language the app shows.
-func LcAdvancedTitle() string { return In(i18n.Locale()).LcAdvancedTitle() }
+func LcAdvancedTitle() string {
+	return i18n.Say(func(l string) string { return In(l).LcAdvancedTitle() })
+}
 
 // LcAdvancedTitle says "LiveContainer 多开"
 // in the language of msgs.
@@ -5652,7 +6698,9 @@ func (msgs Messages) LcAdvancedTitle() string {
 
 // LcAdvancedMultiTitle says "让容器内 App 同时运行"
 // in the language the app shows.
-func LcAdvancedMultiTitle() string { return In(i18n.Locale()).LcAdvancedMultiTitle() }
+func LcAdvancedMultiTitle() string {
+	return i18n.Say(func(l string) string { return In(l).LcAdvancedMultiTitle() })
+}
 
 // LcAdvancedMultiTitle says "让容器内 App 同时运行"
 // in the language of msgs.
@@ -5662,7 +6710,9 @@ func (msgs Messages) LcAdvancedMultiTitle() string {
 
 // LcAdvancedMultiDesc says "在 LiveContainer 中长按 App 卡片 → Settings：先点 Convert to Shared App，再把 Multitask 设为 Yes…"
 // in the language the app shows.
-func LcAdvancedMultiDesc() string { return In(i18n.Locale()).LcAdvancedMultiDesc() }
+func LcAdvancedMultiDesc() string {
+	return i18n.Say(func(l string) string { return In(l).LcAdvancedMultiDesc() })
+}
 
 // LcAdvancedMultiDesc says "在 LiveContainer 中长按 App 卡片 → Settings：先点 Convert to Shared App，再把 Multitask 设为 Yes…"
 // in the language of msgs.
@@ -5672,7 +6722,9 @@ func (msgs Messages) LcAdvancedMultiDesc() string {
 
 // LcGuestShared says "已共享"
 // in the language the app shows.
-func LcGuestShared() string { return In(i18n.Locale()).LcGuestShared() }
+func LcGuestShared() string {
+	return i18n.Say(func(l string) string { return In(l).LcGuestShared() })
+}
 
 // LcGuestShared says "已共享"
 // in the language of msgs.
@@ -5682,7 +6734,9 @@ func (msgs Messages) LcGuestShared() string {
 
 // LcGuestNotShared says "未共享"
 // in the language the app shows.
-func LcGuestNotShared() string { return In(i18n.Locale()).LcGuestNotShared() }
+func LcGuestNotShared() string {
+	return i18n.Say(func(l string) string { return In(l).LcGuestNotShared() })
+}
 
 // LcGuestNotShared says "未共享"
 // in the language of msgs.
@@ -5692,7 +6746,9 @@ func (msgs Messages) LcGuestNotShared() string {
 
 // LcGuestMultitaskOn says "多任务：开"
 // in the language the app shows.
-func LcGuestMultitaskOn() string { return In(i18n.Locale()).LcGuestMultitaskOn() }
+func LcGuestMultitaskOn() string {
+	return i18n.Say(func(l string) string { return In(l).LcGuestMultitaskOn() })
+}
 
 // LcGuestMultitaskOn says "多任务：开"
 // in the language of msgs.
@@ -5702,7 +6758,9 @@ func (msgs Messages) LcGuestMultitaskOn() string {
 
 // LcGuestMultitaskOff says "多任务：关"
 // in the language the app shows.
-func LcGuestMultitaskOff() string { return In(i18n.Locale()).LcGuestMultitaskOff() }
+func LcGuestMultitaskOff() string {
+	return i18n.Say(func(l string) string { return In(l).LcGuestMultitaskOff() })
+}
 
 // LcGuestMultitaskOff says "多任务：关"
 // in the language of msgs.
@@ -5712,7 +6770,9 @@ func (msgs Messages) LcGuestMultitaskOff() string {
 
 // LcGuestMultitaskDefault says "多任务：默认"
 // in the language the app shows.
-func LcGuestMultitaskDefault() string { return In(i18n.Locale()).LcGuestMultitaskDefault() }
+func LcGuestMultitaskDefault() string {
+	return i18n.Say(func(l string) string { return In(l).LcGuestMultitaskDefault() })
+}
 
 // LcGuestMultitaskDefault says "多任务：默认"
 // in the language of msgs.
@@ -5722,7 +6782,9 @@ func (msgs Messages) LcGuestMultitaskDefault() string {
 
 // LcGuestInfoUnknown says "未读取到 LiveContainer 设置"
 // in the language the app shows.
-func LcGuestInfoUnknown() string { return In(i18n.Locale()).LcGuestInfoUnknown() }
+func LcGuestInfoUnknown() string {
+	return i18n.Say(func(l string) string { return In(l).LcGuestInfoUnknown() })
+}
 
 // LcGuestInfoUnknown says "未读取到 LiveContainer 设置"
 // in the language of msgs.
@@ -5732,7 +6794,9 @@ func (msgs Messages) LcGuestInfoUnknown() string {
 
 // LcGuestContainer says "数据容器"
 // in the language the app shows.
-func LcGuestContainer() string { return In(i18n.Locale()).LcGuestContainer() }
+func LcGuestContainer() string {
+	return i18n.Say(func(l string) string { return In(l).LcGuestContainer() })
+}
 
 // LcGuestContainer says "数据容器"
 // in the language of msgs.
@@ -5742,7 +6806,9 @@ func (msgs Messages) LcGuestContainer() string {
 
 // LcToolKeepExtensions says "保留启动扩展（多任务与桌面捷径需要）"
 // in the language the app shows.
-func LcToolKeepExtensions() string { return In(i18n.Locale()).LcToolKeepExtensions() }
+func LcToolKeepExtensions() string {
+	return i18n.Say(func(l string) string { return In(l).LcToolKeepExtensions() })
+}
 
 // LcToolKeepExtensions says "保留启动扩展（多任务与桌面捷径需要）"
 // in the language of msgs.
@@ -5752,7 +6818,9 @@ func (msgs Messages) LcToolKeepExtensions() string {
 
 // LcToolKeepExtensionsDesc says "每个扩展占一个 App ID。取消后，多任务和桌面启动捷径会失效。"
 // in the language the app shows.
-func LcToolKeepExtensionsDesc() string { return In(i18n.Locale()).LcToolKeepExtensionsDesc() }
+func LcToolKeepExtensionsDesc() string {
+	return i18n.Say(func(l string) string { return In(l).LcToolKeepExtensionsDesc() })
+}
 
 // LcToolKeepExtensionsDesc says "每个扩展占一个 App ID。取消后，多任务和桌面启动捷径会失效。"
 // in the language of msgs.
@@ -5762,7 +6830,9 @@ func (msgs Messages) LcToolKeepExtensionsDesc() string {
 
 // ShortcutsTitle says "iPhone 快捷指令"
 // in the language the app shows.
-func ShortcutsTitle() string { return In(i18n.Locale()).ShortcutsTitle() }
+func ShortcutsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).ShortcutsTitle() })
+}
 
 // ShortcutsTitle says "iPhone 快捷指令"
 // in the language of msgs.
@@ -5772,7 +6842,9 @@ func (msgs Messages) ShortcutsTitle() string {
 
 // ShortcutsRefreshTitle says "刷新 App 签名"
 // in the language the app shows.
-func ShortcutsRefreshTitle() string { return In(i18n.Locale()).ShortcutsRefreshTitle() }
+func ShortcutsRefreshTitle() string {
+	return i18n.Say(func(l string) string { return In(l).ShortcutsRefreshTitle() })
+}
 
 // ShortcutsRefreshTitle says "刷新 App 签名"
 // in the language of msgs.
@@ -5782,7 +6854,9 @@ func (msgs Messages) ShortcutsRefreshTitle() string {
 
 // ShortcutsRefreshNeedsDevice says "连接并解锁装有 SideStore 或 LiveContainer + SideStore 的 iPhone，即可导出对应的续签指令。"
 // in the language the app shows.
-func ShortcutsRefreshNeedsDevice() string { return In(i18n.Locale()).ShortcutsRefreshNeedsDevice() }
+func ShortcutsRefreshNeedsDevice() string {
+	return i18n.Say(func(l string) string { return In(l).ShortcutsRefreshNeedsDevice() })
+}
 
 // ShortcutsRefreshNeedsDevice says "连接并解锁装有 SideStore 或 LiveContainer + SideStore 的 iPhone，即可导出对应的续签指令。"
 // in the language of msgs.
@@ -5792,7 +6866,9 @@ func (msgs Messages) ShortcutsRefreshNeedsDevice() string {
 
 // ShortcutsLaunchTitle says "打开 LiveContainer 内的 App"
 // in the language the app shows.
-func ShortcutsLaunchTitle() string { return In(i18n.Locale()).ShortcutsLaunchTitle() }
+func ShortcutsLaunchTitle() string {
+	return i18n.Say(func(l string) string { return In(l).ShortcutsLaunchTitle() })
+}
 
 // ShortcutsLaunchTitle says "打开 LiveContainer 内的 App"
 // in the language of msgs.
@@ -5802,7 +6878,9 @@ func (msgs Messages) ShortcutsLaunchTitle() string {
 
 // ShortcutsLaunchURL says "LiveContainer 启动链接"
 // in the language the app shows.
-func ShortcutsLaunchURL() string { return In(i18n.Locale()).ShortcutsLaunchURL() }
+func ShortcutsLaunchURL() string {
+	return i18n.Say(func(l string) string { return In(l).ShortcutsLaunchURL() })
+}
 
 // ShortcutsLaunchURL says "LiveContainer 启动链接"
 // in the language of msgs.
@@ -5812,7 +6890,9 @@ func (msgs Messages) ShortcutsLaunchURL() string {
 
 // ShortcutsExport says "导出快捷指令…"
 // in the language the app shows.
-func ShortcutsExport() string { return In(i18n.Locale()).ShortcutsExport() }
+func ShortcutsExport() string {
+	return i18n.Say(func(l string) string { return In(l).ShortcutsExport() })
+}
 
 // ShortcutsExport says "导出快捷指令…"
 // in the language of msgs.
@@ -5822,7 +6902,9 @@ func (msgs Messages) ShortcutsExport() string {
 
 // ShortcutsSaving says "正在导出快捷指令…"
 // in the language the app shows.
-func ShortcutsSaving() string { return In(i18n.Locale()).ShortcutsSaving() }
+func ShortcutsSaving() string {
+	return i18n.Say(func(l string) string { return In(l).ShortcutsSaving() })
+}
 
 // ShortcutsSaving says "正在导出快捷指令…"
 // in the language of msgs.
@@ -5832,7 +6914,9 @@ func (msgs Messages) ShortcutsSaving() string {
 
 // ShortcutsSaved says "已保存 {file}。"
 // in the language the app shows.
-func ShortcutsSaved(file string) string { return In(i18n.Locale()).ShortcutsSaved(file) }
+func ShortcutsSaved(file string) string {
+	return i18n.Say(func(l string) string { return In(l).ShortcutsSaved(file) })
+}
 
 // ShortcutsSaved says "已保存 {file}。"
 // in the language of msgs.
@@ -5842,7 +6926,9 @@ func (msgs Messages) ShortcutsSaved(file string) string {
 
 // ShortcutsSaveFailed says "无法导出快捷指令。{detail}"
 // in the language the app shows.
-func ShortcutsSaveFailed(detail string) string { return In(i18n.Locale()).ShortcutsSaveFailed(detail) }
+func ShortcutsSaveFailed(detail string) string {
+	return i18n.Say(func(l string) string { return In(l).ShortcutsSaveFailed(detail) })
+}
 
 // ShortcutsSaveFailed says "无法导出快捷指令。{detail}"
 // in the language of msgs.
@@ -5852,7 +6938,9 @@ func (msgs Messages) ShortcutsSaveFailed(detail string) string {
 
 // TransferUSBVerifiedLC says "LiveContainer 文稿容器可访问。点击传送后将写入 /Documents 并校验哈希。"
 // in the language the app shows.
-func TransferUSBVerifiedLC() string { return In(i18n.Locale()).TransferUSBVerifiedLC() }
+func TransferUSBVerifiedLC() string {
+	return i18n.Say(func(l string) string { return In(l).TransferUSBVerifiedLC() })
+}
 
 // TransferUSBVerifiedLC says "LiveContainer 文稿容器可访问。点击传送后将写入 /Documents 并校验哈希。"
 // in the language of msgs.
@@ -5862,7 +6950,9 @@ func (msgs Messages) TransferUSBVerifiedLC() string {
 
 // TransferUSBVerifiedSS says "SideStore 文稿容器可访问。点击传送后将写入 /Documents 并校验哈希。"
 // in the language the app shows.
-func TransferUSBVerifiedSS() string { return In(i18n.Locale()).TransferUSBVerifiedSS() }
+func TransferUSBVerifiedSS() string {
+	return i18n.Say(func(l string) string { return In(l).TransferUSBVerifiedSS() })
+}
 
 // TransferUSBVerifiedSS says "SideStore 文稿容器可访问。点击传送后将写入 /Documents 并校验哈希。"
 // in the language of msgs.
@@ -5872,7 +6962,9 @@ func (msgs Messages) TransferUSBVerifiedSS() string {
 
 // AccountRevokeConfirmTitle says "确认吊销开发证书？"
 // in the language the app shows.
-func AccountRevokeConfirmTitle() string { return In(i18n.Locale()).AccountRevokeConfirmTitle() }
+func AccountRevokeConfirmTitle() string {
+	return i18n.Say(func(l string) string { return In(l).AccountRevokeConfirmTitle() })
+}
 
 // AccountRevokeConfirmTitle says "确认吊销开发证书？"
 // in the language of msgs.
@@ -5883,7 +6975,7 @@ func (msgs Messages) AccountRevokeConfirmTitle() string {
 // AccountRevokeConfirmDesc says "将吊销证书 {serial}（Machine: {machine}…"
 // in the language the app shows.
 func AccountRevokeConfirmDesc(serial string, machine string) string {
-	return In(i18n.Locale()).AccountRevokeConfirmDesc(serial, machine)
+	return i18n.Say(func(l string) string { return In(l).AccountRevokeConfirmDesc(serial, machine) })
 }
 
 // AccountRevokeConfirmDesc says "将吊销证书 {serial}（Machine: {machine}…"
@@ -5895,7 +6987,7 @@ func (msgs Messages) AccountRevokeConfirmDesc(serial string, machine string) str
 // AccountRevokeConfirmLocalKeyWarn says "注意：此证书匹配当前 Mac 的本机私钥，吊销后本机已安装的 SideStore / LiveContainer …"
 // in the language the app shows.
 func AccountRevokeConfirmLocalKeyWarn() string {
-	return In(i18n.Locale()).AccountRevokeConfirmLocalKeyWarn()
+	return i18n.Say(func(l string) string { return In(l).AccountRevokeConfirmLocalKeyWarn() })
 }
 
 // AccountRevokeConfirmLocalKeyWarn says "注意：此证书匹配当前 Mac 的本机私钥，吊销后本机已安装的 SideStore / LiveContainer …"
@@ -5906,7 +6998,9 @@ func (msgs Messages) AccountRevokeConfirmLocalKeyWarn() string {
 
 // AccountRevokeConfirmBtn says "确认吊销"
 // in the language the app shows.
-func AccountRevokeConfirmBtn() string { return In(i18n.Locale()).AccountRevokeConfirmBtn() }
+func AccountRevokeConfirmBtn() string {
+	return i18n.Say(func(l string) string { return In(l).AccountRevokeConfirmBtn() })
+}
 
 // AccountRevokeConfirmBtn says "确认吊销"
 // in the language of msgs.
@@ -5916,7 +7010,9 @@ func (msgs Messages) AccountRevokeConfirmBtn() string {
 
 // ArchiveRemoveBtn says "移除"
 // in the language the app shows.
-func ArchiveRemoveBtn() string { return In(i18n.Locale()).ArchiveRemoveBtn() }
+func ArchiveRemoveBtn() string {
+	return i18n.Say(func(l string) string { return In(l).ArchiveRemoveBtn() })
+}
 
 // ArchiveRemoveBtn says "移除"
 // in the language of msgs.
@@ -5926,7 +7022,9 @@ func (msgs Messages) ArchiveRemoveBtn() string {
 
 // ErrFriendlyLocked says "iPhone 处于锁屏状态，请先解锁手机屏幕后再试。"
 // in the language the app shows.
-func ErrFriendlyLocked() string { return In(i18n.Locale()).ErrFriendlyLocked() }
+func ErrFriendlyLocked() string {
+	return i18n.Say(func(l string) string { return In(l).ErrFriendlyLocked() })
+}
 
 // ErrFriendlyLocked says "iPhone 处于锁屏状态，请先解锁手机屏幕后再试。"
 // in the language of msgs.
@@ -5936,7 +7034,9 @@ func (msgs Messages) ErrFriendlyLocked() string {
 
 // ErrFriendlyUntrusted says "iPhone 尚未信任此电脑，请在手机上点「信任」并输入锁屏密码。"
 // in the language the app shows.
-func ErrFriendlyUntrusted() string { return In(i18n.Locale()).ErrFriendlyUntrusted() }
+func ErrFriendlyUntrusted() string {
+	return i18n.Say(func(l string) string { return In(l).ErrFriendlyUntrusted() })
+}
 
 // ErrFriendlyUntrusted says "iPhone 尚未信任此电脑，请在手机上点「信任」并输入锁屏密码。"
 // in the language of msgs.
@@ -5946,7 +7046,9 @@ func (msgs Messages) ErrFriendlyUntrusted() string {
 
 // ErrFriendlyNoDevice says "未检测到通过 USB 连接的 iPhone，请检查数据线与接口。"
 // in the language the app shows.
-func ErrFriendlyNoDevice() string { return In(i18n.Locale()).ErrFriendlyNoDevice() }
+func ErrFriendlyNoDevice() string {
+	return i18n.Say(func(l string) string { return In(l).ErrFriendlyNoDevice() })
+}
 
 // ErrFriendlyNoDevice says "未检测到通过 USB 连接的 iPhone，请检查数据线与接口。"
 // in the language of msgs.
@@ -5956,7 +7058,9 @@ func (msgs Messages) ErrFriendlyNoDevice() string {
 
 // ErrFriendlyAuth says "Apple ID 凭据或会话已失效，请前往「Apple 账号」重新登录。"
 // in the language the app shows.
-func ErrFriendlyAuth() string { return In(i18n.Locale()).ErrFriendlyAuth() }
+func ErrFriendlyAuth() string {
+	return i18n.Say(func(l string) string { return In(l).ErrFriendlyAuth() })
+}
 
 // ErrFriendlyAuth says "Apple ID 凭据或会话已失效，请前往「Apple 账号」重新登录。"
 // in the language of msgs.
@@ -5966,7 +7070,9 @@ func (msgs Messages) ErrFriendlyAuth() string {
 
 // ErrFriendlyNetwork says "连接 Apple 或 Anisette 服务超时/失败，请检查网络后重试。"
 // in the language the app shows.
-func ErrFriendlyNetwork() string { return In(i18n.Locale()).ErrFriendlyNetwork() }
+func ErrFriendlyNetwork() string {
+	return i18n.Say(func(l string) string { return In(l).ErrFriendlyNetwork() })
+}
 
 // ErrFriendlyNetwork says "连接 Apple 或 Anisette 服务超时/失败，请检查网络后重试。"
 // in the language of msgs.
@@ -5976,7 +7082,9 @@ func (msgs Messages) ErrFriendlyNetwork() string {
 
 // ErrFriendlyDeviceDisconnected says "与 iPhone 的连接中断。请用 USB 连接并解锁 iPhone，然后重试。"
 // in the language the app shows.
-func ErrFriendlyDeviceDisconnected() string { return In(i18n.Locale()).ErrFriendlyDeviceDisconnected() }
+func ErrFriendlyDeviceDisconnected() string {
+	return i18n.Say(func(l string) string { return In(l).ErrFriendlyDeviceDisconnected() })
+}
 
 // ErrFriendlyDeviceDisconnected says "与 iPhone 的连接中断。请用 USB 连接并解锁 iPhone，然后重试。"
 // in the language of msgs.
@@ -5986,7 +7094,9 @@ func (msgs Messages) ErrFriendlyDeviceDisconnected() string {
 
 // ErrFriendlyMaxCerts says "开发证书数量已达上限，请在「Apple 账号」吊销旧证书后重试。"
 // in the language the app shows.
-func ErrFriendlyMaxCerts() string { return In(i18n.Locale()).ErrFriendlyMaxCerts() }
+func ErrFriendlyMaxCerts() string {
+	return i18n.Say(func(l string) string { return In(l).ErrFriendlyMaxCerts() })
+}
 
 // ErrFriendlyMaxCerts says "开发证书数量已达上限，请在「Apple 账号」吊销旧证书后重试。"
 // in the language of msgs.
@@ -5996,7 +7106,9 @@ func (msgs Messages) ErrFriendlyMaxCerts() string {
 
 // ErrFriendlyMaxAppIDs says "免费个人团队 7 天内最多注册 10 个 App ID，请等待旧名额到期释放。"
 // in the language the app shows.
-func ErrFriendlyMaxAppIDs() string { return In(i18n.Locale()).ErrFriendlyMaxAppIDs() }
+func ErrFriendlyMaxAppIDs() string {
+	return i18n.Say(func(l string) string { return In(l).ErrFriendlyMaxAppIDs() })
+}
 
 // ErrFriendlyMaxAppIDs says "免费个人团队 7 天内最多注册 10 个 App ID，请等待旧名额到期释放。"
 // in the language of msgs.
@@ -6006,7 +7118,9 @@ func (msgs Messages) ErrFriendlyMaxAppIDs() string {
 
 // ToolsManageOnDeviceBtn says "前往「设备」安装或管理"
 // in the language the app shows.
-func ToolsManageOnDeviceBtn() string { return In(i18n.Locale()).ToolsManageOnDeviceBtn() }
+func ToolsManageOnDeviceBtn() string {
+	return i18n.Say(func(l string) string { return In(l).ToolsManageOnDeviceBtn() })
+}
 
 // ToolsManageOnDeviceBtn says "前往「设备」安装或管理"
 // in the language of msgs.
@@ -6016,7 +7130,9 @@ func (msgs Messages) ToolsManageOnDeviceBtn() string {
 
 // NavStore says "商店"
 // in the language the app shows.
-func NavStore() string { return In(i18n.Locale()).NavStore() }
+func NavStore() string {
+	return i18n.Say(func(l string) string { return In(l).NavStore() })
+}
 
 // NavStore says "商店"
 // in the language of msgs.
@@ -6026,7 +7142,9 @@ func (msgs Messages) NavStore() string {
 
 // StoreTitle says "App Store 获取"
 // in the language the app shows.
-func StoreTitle() string { return In(i18n.Locale()).StoreTitle() }
+func StoreTitle() string {
+	return i18n.Say(func(l string) string { return In(l).StoreTitle() })
+}
 
 // StoreTitle says "App Store 获取"
 // in the language of msgs.
@@ -6036,7 +7154,9 @@ func (msgs Messages) StoreTitle() string {
 
 // StoreSubtitle says "跨区搜索、查看历史版本并下载 SINF 授权 IPA，直接通过 USB 安装到 iPhone。"
 // in the language the app shows.
-func StoreSubtitle() string { return In(i18n.Locale()).StoreSubtitle() }
+func StoreSubtitle() string {
+	return i18n.Say(func(l string) string { return In(l).StoreSubtitle() })
+}
 
 // StoreSubtitle says "跨区搜索、查看历史版本并下载 SINF 授权 IPA，直接通过 USB 安装到 iPhone。"
 // in the language of msgs.
@@ -6046,7 +7166,9 @@ func (msgs Messages) StoreSubtitle() string {
 
 // StoreAccountSectionTitle says "App Store 账号（下包与跨区）"
 // in the language the app shows.
-func StoreAccountSectionTitle() string { return In(i18n.Locale()).StoreAccountSectionTitle() }
+func StoreAccountSectionTitle() string {
+	return i18n.Say(func(l string) string { return In(l).StoreAccountSectionTitle() })
+}
 
 // StoreAccountSectionTitle says "App Store 账号（下包与跨区）"
 // in the language of msgs.
@@ -6056,7 +7178,9 @@ func (msgs Messages) StoreAccountSectionTitle() string {
 
 // StoreAccountSectionDesc says "用于搜索、获取免费授权和下载历史版本，与上方开发者签名账号完全独立。"
 // in the language the app shows.
-func StoreAccountSectionDesc() string { return In(i18n.Locale()).StoreAccountSectionDesc() }
+func StoreAccountSectionDesc() string {
+	return i18n.Say(func(l string) string { return In(l).StoreAccountSectionDesc() })
+}
 
 // StoreAccountSectionDesc says "用于搜索、获取免费授权和下载历史版本，与上方开发者签名账号完全独立。"
 // in the language of msgs.
@@ -6066,7 +7190,9 @@ func (msgs Messages) StoreAccountSectionDesc() string {
 
 // StoreAccountSignedIn says "当前商店账号：{email}"
 // in the language the app shows.
-func StoreAccountSignedIn(email string) string { return In(i18n.Locale()).StoreAccountSignedIn(email) }
+func StoreAccountSignedIn(email string) string {
+	return i18n.Say(func(l string) string { return In(l).StoreAccountSignedIn(email) })
+}
 
 // StoreAccountSignedIn says "当前商店账号：{email}"
 // in the language of msgs.
@@ -6077,7 +7203,7 @@ func (msgs Messages) StoreAccountSignedIn(email string) string {
 // StoreAccountRegion says "地区：{country}（Storefront: {storefront}）"
 // in the language the app shows.
 func StoreAccountRegion(country string, storefront string) string {
-	return In(i18n.Locale()).StoreAccountRegion(country, storefront)
+	return i18n.Say(func(l string) string { return In(l).StoreAccountRegion(country, storefront) })
 }
 
 // StoreAccountRegion says "地区：{country}（Storefront: {storefront}）"
@@ -6088,7 +7214,9 @@ func (msgs Messages) StoreAccountRegion(country string, storefront string) strin
 
 // StoreAccountSwitchBtn says "切换为此账号"
 // in the language the app shows.
-func StoreAccountSwitchBtn() string { return In(i18n.Locale()).StoreAccountSwitchBtn() }
+func StoreAccountSwitchBtn() string {
+	return i18n.Say(func(l string) string { return In(l).StoreAccountSwitchBtn() })
+}
 
 // StoreAccountSwitchBtn says "切换为此账号"
 // in the language of msgs.
@@ -6098,7 +7226,9 @@ func (msgs Messages) StoreAccountSwitchBtn() string {
 
 // StoreAccountActiveBadge says "当前使用"
 // in the language the app shows.
-func StoreAccountActiveBadge() string { return In(i18n.Locale()).StoreAccountActiveBadge() }
+func StoreAccountActiveBadge() string {
+	return i18n.Say(func(l string) string { return In(l).StoreAccountActiveBadge() })
+}
 
 // StoreAccountActiveBadge says "当前使用"
 // in the language of msgs.
@@ -6108,7 +7238,9 @@ func (msgs Messages) StoreAccountActiveBadge() string {
 
 // StoreAccountSignOutBtn says "退出商店账号"
 // in the language the app shows.
-func StoreAccountSignOutBtn() string { return In(i18n.Locale()).StoreAccountSignOutBtn() }
+func StoreAccountSignOutBtn() string {
+	return i18n.Say(func(l string) string { return In(l).StoreAccountSignOutBtn() })
+}
 
 // StoreAccountSignOutBtn says "退出商店账号"
 // in the language of msgs.
@@ -6118,7 +7250,9 @@ func (msgs Messages) StoreAccountSignOutBtn() string {
 
 // StoreAccountForgetBtn says "移除"
 // in the language the app shows.
-func StoreAccountForgetBtn() string { return In(i18n.Locale()).StoreAccountForgetBtn() }
+func StoreAccountForgetBtn() string {
+	return i18n.Say(func(l string) string { return In(l).StoreAccountForgetBtn() })
+}
 
 // StoreAccountForgetBtn says "移除"
 // in the language of msgs.
@@ -6128,7 +7262,9 @@ func (msgs Messages) StoreAccountForgetBtn() string {
 
 // StoreAccountSavedTitle says "已保存的商店账号"
 // in the language the app shows.
-func StoreAccountSavedTitle() string { return In(i18n.Locale()).StoreAccountSavedTitle() }
+func StoreAccountSavedTitle() string {
+	return i18n.Say(func(l string) string { return In(l).StoreAccountSavedTitle() })
+}
 
 // StoreAccountSavedTitle says "已保存的商店账号"
 // in the language of msgs.
@@ -6138,7 +7274,9 @@ func (msgs Messages) StoreAccountSavedTitle() string {
 
 // StoreAccountSignInTitle says "登录 App Store 账号"
 // in the language the app shows.
-func StoreAccountSignInTitle() string { return In(i18n.Locale()).StoreAccountSignInTitle() }
+func StoreAccountSignInTitle() string {
+	return i18n.Say(func(l string) string { return In(l).StoreAccountSignInTitle() })
+}
 
 // StoreAccountSignInTitle says "登录 App Store 账号"
 // in the language of msgs.
@@ -6148,7 +7286,9 @@ func (msgs Messages) StoreAccountSignInTitle() string {
 
 // StoreAccountSignInBtn says "登录商店账号"
 // in the language the app shows.
-func StoreAccountSignInBtn() string { return In(i18n.Locale()).StoreAccountSignInBtn() }
+func StoreAccountSignInBtn() string {
+	return i18n.Say(func(l string) string { return In(l).StoreAccountSignInBtn() })
+}
 
 // StoreAccountSignInBtn says "登录商店账号"
 // in the language of msgs.
@@ -6158,7 +7298,9 @@ func (msgs Messages) StoreAccountSignInBtn() string {
 
 // StoreAccountSigningIn says "正在登录 App Store…"
 // in the language the app shows.
-func StoreAccountSigningIn() string { return In(i18n.Locale()).StoreAccountSigningIn() }
+func StoreAccountSigningIn() string {
+	return i18n.Say(func(l string) string { return In(l).StoreAccountSigningIn() })
+}
 
 // StoreAccountSigningIn says "正在登录 App Store…"
 // in the language of msgs.
@@ -6168,7 +7310,9 @@ func (msgs Messages) StoreAccountSigningIn() string {
 
 // StoreAccountNeedTitle says "尚未登录 App Store 账号"
 // in the language the app shows.
-func StoreAccountNeedTitle() string { return In(i18n.Locale()).StoreAccountNeedTitle() }
+func StoreAccountNeedTitle() string {
+	return i18n.Say(func(l string) string { return In(l).StoreAccountNeedTitle() })
+}
 
 // StoreAccountNeedTitle says "尚未登录 App Store 账号"
 // in the language of msgs.
@@ -6178,7 +7322,9 @@ func (msgs Messages) StoreAccountNeedTitle() string {
 
 // StoreAccountNeedDesc says "搜索应用不需要登录；获取历史版本列表与下载 IPA 需先登录对应地区的 Apple ID。"
 // in the language the app shows.
-func StoreAccountNeedDesc() string { return In(i18n.Locale()).StoreAccountNeedDesc() }
+func StoreAccountNeedDesc() string {
+	return i18n.Say(func(l string) string { return In(l).StoreAccountNeedDesc() })
+}
 
 // StoreAccountNeedDesc says "搜索应用不需要登录；获取历史版本列表与下载 IPA 需先登录对应地区的 Apple ID。"
 // in the language of msgs.
@@ -6188,7 +7334,9 @@ func (msgs Messages) StoreAccountNeedDesc() string {
 
 // StoreAccountOpenBtn says "前往登录商店账号"
 // in the language the app shows.
-func StoreAccountOpenBtn() string { return In(i18n.Locale()).StoreAccountOpenBtn() }
+func StoreAccountOpenBtn() string {
+	return i18n.Say(func(l string) string { return In(l).StoreAccountOpenBtn() })
+}
 
 // StoreAccountOpenBtn says "前往登录商店账号"
 // in the language of msgs.
@@ -6198,7 +7346,9 @@ func (msgs Messages) StoreAccountOpenBtn() string {
 
 // Store2FATitle says "App Store 双重认证"
 // in the language the app shows.
-func Store2FATitle() string { return In(i18n.Locale()).Store2FATitle() }
+func Store2FATitle() string {
+	return i18n.Say(func(l string) string { return In(l).Store2FATitle() })
+}
 
 // Store2FATitle says "App Store 双重认证"
 // in the language of msgs.
@@ -6208,7 +7358,9 @@ func (msgs Messages) Store2FATitle() string {
 
 // Store2FADesc says "请输入发送到受信任设备或手机的 6 位验证码（{email}）。"
 // in the language the app shows.
-func Store2FADesc(email string) string { return In(i18n.Locale()).Store2FADesc(email) }
+func Store2FADesc(email string) string {
+	return i18n.Say(func(l string) string { return In(l).Store2FADesc(email) })
+}
 
 // Store2FADesc says "请输入发送到受信任设备或手机的 6 位验证码（{email}）。"
 // in the language of msgs.
@@ -6218,7 +7370,9 @@ func (msgs Messages) Store2FADesc(email string) string {
 
 // StoreSearchPlaceholder says "输入应用名称或关键词…"
 // in the language the app shows.
-func StoreSearchPlaceholder() string { return In(i18n.Locale()).StoreSearchPlaceholder() }
+func StoreSearchPlaceholder() string {
+	return i18n.Say(func(l string) string { return In(l).StoreSearchPlaceholder() })
+}
 
 // StoreSearchPlaceholder says "输入应用名称或关键词…"
 // in the language of msgs.
@@ -6228,7 +7382,9 @@ func (msgs Messages) StoreSearchPlaceholder() string {
 
 // StoreCountryLabel says "商店地区"
 // in the language the app shows.
-func StoreCountryLabel() string { return In(i18n.Locale()).StoreCountryLabel() }
+func StoreCountryLabel() string {
+	return i18n.Say(func(l string) string { return In(l).StoreCountryLabel() })
+}
 
 // StoreCountryLabel says "商店地区"
 // in the language of msgs.
@@ -6238,7 +7394,9 @@ func (msgs Messages) StoreCountryLabel() string {
 
 // StoreSearchBtn says "搜索"
 // in the language the app shows.
-func StoreSearchBtn() string { return In(i18n.Locale()).StoreSearchBtn() }
+func StoreSearchBtn() string {
+	return i18n.Say(func(l string) string { return In(l).StoreSearchBtn() })
+}
 
 // StoreSearchBtn says "搜索"
 // in the language of msgs.
@@ -6248,7 +7406,9 @@ func (msgs Messages) StoreSearchBtn() string {
 
 // StoreSearching says "正在搜索 App Store…"
 // in the language the app shows.
-func StoreSearching() string { return In(i18n.Locale()).StoreSearching() }
+func StoreSearching() string {
+	return i18n.Say(func(l string) string { return In(l).StoreSearching() })
+}
 
 // StoreSearching says "正在搜索 App Store…"
 // in the language of msgs.
@@ -6258,7 +7418,9 @@ func (msgs Messages) StoreSearching() string {
 
 // StoreSearchEmpty says "输入关键词搜索 App Store 应用，例如 WeChat、Telegram、Bilibili。"
 // in the language the app shows.
-func StoreSearchEmpty() string { return In(i18n.Locale()).StoreSearchEmpty() }
+func StoreSearchEmpty() string {
+	return i18n.Say(func(l string) string { return In(l).StoreSearchEmpty() })
+}
 
 // StoreSearchEmpty says "输入关键词搜索 App Store 应用，例如 WeChat、Telegram、Bilibili。"
 // in the language of msgs.
@@ -6268,7 +7430,9 @@ func (msgs Messages) StoreSearchEmpty() string {
 
 // StoreNoResults says "未找到匹配的应用，可切换地区后重试。"
 // in the language the app shows.
-func StoreNoResults() string { return In(i18n.Locale()).StoreNoResults() }
+func StoreNoResults() string {
+	return i18n.Say(func(l string) string { return In(l).StoreNoResults() })
+}
 
 // StoreNoResults says "未找到匹配的应用，可切换地区后重试。"
 // in the language of msgs.
@@ -6278,7 +7442,9 @@ func (msgs Messages) StoreNoResults() string {
 
 // StoreVersionsBtn says "历史版本"
 // in the language the app shows.
-func StoreVersionsBtn() string { return In(i18n.Locale()).StoreVersionsBtn() }
+func StoreVersionsBtn() string {
+	return i18n.Say(func(l string) string { return In(l).StoreVersionsBtn() })
+}
 
 // StoreVersionsBtn says "历史版本"
 // in the language of msgs.
@@ -6288,7 +7454,9 @@ func (msgs Messages) StoreVersionsBtn() string {
 
 // StoreVersionsLoading says "正在查询历史版本…"
 // in the language the app shows.
-func StoreVersionsLoading() string { return In(i18n.Locale()).StoreVersionsLoading() }
+func StoreVersionsLoading() string {
+	return i18n.Say(func(l string) string { return In(l).StoreVersionsLoading() })
+}
 
 // StoreVersionsLoading says "正在查询历史版本…"
 // in the language of msgs.
@@ -6298,7 +7466,9 @@ func (msgs Messages) StoreVersionsLoading() string {
 
 // StoreVersionLatest says "最新版本"
 // in the language the app shows.
-func StoreVersionLatest() string { return In(i18n.Locale()).StoreVersionLatest() }
+func StoreVersionLatest() string {
+	return i18n.Say(func(l string) string { return In(l).StoreVersionLatest() })
+}
 
 // StoreVersionLatest says "最新版本"
 // in the language of msgs.
@@ -6308,7 +7478,9 @@ func (msgs Messages) StoreVersionLatest() string {
 
 // StoreDownloadBtn says "下载 IPA"
 // in the language the app shows.
-func StoreDownloadBtn() string { return In(i18n.Locale()).StoreDownloadBtn() }
+func StoreDownloadBtn() string {
+	return i18n.Say(func(l string) string { return In(l).StoreDownloadBtn() })
+}
 
 // StoreDownloadBtn says "下载 IPA"
 // in the language of msgs.
@@ -6318,7 +7490,9 @@ func (msgs Messages) StoreDownloadBtn() string {
 
 // StoreDownloadInstallBtn says "下载并装入 iPhone"
 // in the language the app shows.
-func StoreDownloadInstallBtn() string { return In(i18n.Locale()).StoreDownloadInstallBtn() }
+func StoreDownloadInstallBtn() string {
+	return i18n.Say(func(l string) string { return In(l).StoreDownloadInstallBtn() })
+}
 
 // StoreDownloadInstallBtn says "下载并装入 iPhone"
 // in the language of msgs.
@@ -6328,7 +7502,9 @@ func (msgs Messages) StoreDownloadInstallBtn() string {
 
 // StoreDownloading says "正在获取授权并下载 ({pct}%)…"
 // in the language the app shows.
-func StoreDownloading(pct int) string { return In(i18n.Locale()).StoreDownloading(pct) }
+func StoreDownloading(pct int) string {
+	return i18n.Say(func(l string) string { return In(l).StoreDownloading(pct) })
+}
 
 // StoreDownloading says "正在获取授权并下载 ({pct}%)…"
 // in the language of msgs.
@@ -6338,7 +7514,9 @@ func (msgs Messages) StoreDownloading(pct int) string {
 
 // StoreDownloadDone says "已生成授权 IPA：{path}"
 // in the language the app shows.
-func StoreDownloadDone(path string) string { return In(i18n.Locale()).StoreDownloadDone(path) }
+func StoreDownloadDone(path string) string {
+	return i18n.Say(func(l string) string { return In(l).StoreDownloadDone(path) })
+}
 
 // StoreDownloadDone says "已生成授权 IPA：{path}"
 // in the language of msgs.
@@ -6348,7 +7526,9 @@ func (msgs Messages) StoreDownloadDone(path string) string {
 
 // StoreInstallDone says "已通过 USB 安装正版应用：{bundleID}"
 // in the language the app shows.
-func StoreInstallDone(bundleID string) string { return In(i18n.Locale()).StoreInstallDone(bundleID) }
+func StoreInstallDone(bundleID string) string {
+	return i18n.Say(func(l string) string { return In(l).StoreInstallDone(bundleID) })
+}
 
 // StoreInstallDone says "已通过 USB 安装正版应用：{bundleID}"
 // in the language of msgs.
@@ -6358,7 +7538,9 @@ func (msgs Messages) StoreInstallDone(bundleID string) string {
 
 // StoreInspectBtn says "在 IPA 工作台打开"
 // in the language the app shows.
-func StoreInspectBtn() string { return In(i18n.Locale()).StoreInspectBtn() }
+func StoreInspectBtn() string {
+	return i18n.Say(func(l string) string { return In(l).StoreInspectBtn() })
+}
 
 // StoreInspectBtn says "在 IPA 工作台打开"
 // in the language of msgs.
@@ -6368,7 +7550,9 @@ func (msgs Messages) StoreInspectBtn() string {
 
 // StoreSinfReadyTitle says "已包含 App Store 授权 (SINF)"
 // in the language the app shows.
-func StoreSinfReadyTitle() string { return In(i18n.Locale()).StoreSinfReadyTitle() }
+func StoreSinfReadyTitle() string {
+	return i18n.Say(func(l string) string { return In(l).StoreSinfReadyTitle() })
+}
 
 // StoreSinfReadyTitle says "已包含 App Store 授权 (SINF)"
 // in the language of msgs.
@@ -6378,7 +7562,9 @@ func (msgs Messages) StoreSinfReadyTitle() string {
 
 // StoreSinfReadyDesc says "该 IPA 主二进制受 FairPlay 保护，不可改包名或用个人免费证书重签，但可直接通过 USB …"
 // in the language the app shows.
-func StoreSinfReadyDesc() string { return In(i18n.Locale()).StoreSinfReadyDesc() }
+func StoreSinfReadyDesc() string {
+	return i18n.Say(func(l string) string { return In(l).StoreSinfReadyDesc() })
+}
 
 // StoreSinfReadyDesc says "该 IPA 主二进制受 FairPlay 保护，不可改包名或用个人免费证书重签，但可直接通过 USB …"
 // in the language of msgs.
@@ -6388,7 +7574,9 @@ func (msgs Messages) StoreSinfReadyDesc() string {
 
 // StoreSinfDirectInstallBtn says "直接通过 USB 安装正版包"
 // in the language the app shows.
-func StoreSinfDirectInstallBtn() string { return In(i18n.Locale()).StoreSinfDirectInstallBtn() }
+func StoreSinfDirectInstallBtn() string {
+	return i18n.Say(func(l string) string { return In(l).StoreSinfDirectInstallBtn() })
+}
 
 // StoreSinfDirectInstallBtn says "直接通过 USB 安装正版包"
 // in the language of msgs.
@@ -6398,7 +7586,9 @@ func (msgs Messages) StoreSinfDirectInstallBtn() string {
 
 // SettingsAboutTagline says "让侧载更简单。"
 // in the language the app shows.
-func SettingsAboutTagline() string { return In(i18n.Locale()).SettingsAboutTagline() }
+func SettingsAboutTagline() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsAboutTagline() })
+}
 
 // SettingsAboutTagline says "让侧载更简单。"
 // in the language of msgs.
@@ -6408,7 +7598,9 @@ func (msgs Messages) SettingsAboutTagline() string {
 
 // SettingsAboutVersion says "版本 0.1.0"
 // in the language the app shows.
-func SettingsAboutVersion() string { return In(i18n.Locale()).SettingsAboutVersion() }
+func SettingsAboutVersion() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsAboutVersion() })
+}
 
 // SettingsAboutVersion says "版本 0.1.0"
 // in the language of msgs.
@@ -6418,7 +7610,9 @@ func (msgs Messages) SettingsAboutVersion() string {
 
 // SettingsAboutSource says "项目主页"
 // in the language the app shows.
-func SettingsAboutSource() string { return In(i18n.Locale()).SettingsAboutSource() }
+func SettingsAboutSource() string {
+	return i18n.Say(func(l string) string { return In(l).SettingsAboutSource() })
+}
 
 // SettingsAboutSource says "项目主页"
 // in the language of msgs.
@@ -6428,7 +7622,9 @@ func (msgs Messages) SettingsAboutSource() string {
 
 // HelpGuideOpen says "打开引导"
 // in the language the app shows.
-func HelpGuideOpen() string { return In(i18n.Locale()).HelpGuideOpen() }
+func HelpGuideOpen() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideOpen() })
+}
 
 // HelpGuideOpen says "打开引导"
 // in the language of msgs.
@@ -6438,7 +7634,9 @@ func (msgs Messages) HelpGuideOpen() string {
 
 // HelpGuideClose says "关闭"
 // in the language the app shows.
-func HelpGuideClose() string { return In(i18n.Locale()).HelpGuideClose() }
+func HelpGuideClose() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideClose() })
+}
 
 // HelpGuideClose says "关闭"
 // in the language of msgs.
@@ -6448,7 +7646,9 @@ func (msgs Messages) HelpGuideClose() string {
 
 // HelpGuidePrevious says "上一步"
 // in the language the app shows.
-func HelpGuidePrevious() string { return In(i18n.Locale()).HelpGuidePrevious() }
+func HelpGuidePrevious() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuidePrevious() })
+}
 
 // HelpGuidePrevious says "上一步"
 // in the language of msgs.
@@ -6458,7 +7658,9 @@ func (msgs Messages) HelpGuidePrevious() string {
 
 // HelpGuideNext says "下一步"
 // in the language the app shows.
-func HelpGuideNext() string { return In(i18n.Locale()).HelpGuideNext() }
+func HelpGuideNext() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideNext() })
+}
 
 // HelpGuideNext says "下一步"
 // in the language of msgs.
@@ -6468,7 +7670,9 @@ func (msgs Messages) HelpGuideNext() string {
 
 // HelpGuideFinish says "完成"
 // in the language the app shows.
-func HelpGuideFinish() string { return In(i18n.Locale()).HelpGuideFinish() }
+func HelpGuideFinish() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideFinish() })
+}
 
 // HelpGuideFinish says "完成"
 // in the language of msgs.
@@ -6478,7 +7682,9 @@ func (msgs Messages) HelpGuideFinish() string {
 
 // HelpGuideTrust says "信任"
 // in the language the app shows.
-func HelpGuideTrust() string { return In(i18n.Locale()).HelpGuideTrust() }
+func HelpGuideTrust() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideTrust() })
+}
 
 // HelpGuideTrust says "信任"
 // in the language of msgs.
@@ -6488,7 +7694,9 @@ func (msgs Messages) HelpGuideTrust() string {
 
 // HelpGuideCheckDevice says "检查连接"
 // in the language the app shows.
-func HelpGuideCheckDevice() string { return In(i18n.Locale()).HelpGuideCheckDevice() }
+func HelpGuideCheckDevice() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideCheckDevice() })
+}
 
 // HelpGuideCheckDevice says "检查连接"
 // in the language of msgs.
@@ -6498,7 +7706,9 @@ func (msgs Messages) HelpGuideCheckDevice() string {
 
 // HelpGuideInstall says "安装"
 // in the language the app shows.
-func HelpGuideInstall() string { return In(i18n.Locale()).HelpGuideInstall() }
+func HelpGuideInstall() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideInstall() })
+}
 
 // HelpGuideInstall says "安装"
 // in the language of msgs.
@@ -6508,7 +7718,9 @@ func (msgs Messages) HelpGuideInstall() string {
 
 // HelpGuideCheckTransfer says "检查传输"
 // in the language the app shows.
-func HelpGuideCheckTransfer() string { return In(i18n.Locale()).HelpGuideCheckTransfer() }
+func HelpGuideCheckTransfer() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideCheckTransfer() })
+}
 
 // HelpGuideCheckTransfer says "检查传输"
 // in the language of msgs.
@@ -6518,7 +7730,9 @@ func (msgs Messages) HelpGuideCheckTransfer() string {
 
 // HelpGuideFindFile says "查找 IPA"
 // in the language the app shows.
-func HelpGuideFindFile() string { return In(i18n.Locale()).HelpGuideFindFile() }
+func HelpGuideFindFile() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideFindFile() })
+}
 
 // HelpGuideFindFile says "查找 IPA"
 // in the language of msgs.
@@ -6528,7 +7742,9 @@ func (msgs Messages) HelpGuideFindFile() string {
 
 // HelpGuideImport says "导入"
 // in the language the app shows.
-func HelpGuideImport() string { return In(i18n.Locale()).HelpGuideImport() }
+func HelpGuideImport() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideImport() })
+}
 
 // HelpGuideImport says "导入"
 // in the language of msgs.
@@ -6538,7 +7754,9 @@ func (msgs Messages) HelpGuideImport() string {
 
 // HelpGuideCheckLaunch says "检查能否打开"
 // in the language the app shows.
-func HelpGuideCheckLaunch() string { return In(i18n.Locale()).HelpGuideCheckLaunch() }
+func HelpGuideCheckLaunch() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideCheckLaunch() })
+}
 
 // HelpGuideCheckLaunch says "检查能否打开"
 // in the language of msgs.
@@ -6548,7 +7766,9 @@ func (msgs Messages) HelpGuideCheckLaunch() string {
 
 // HelpGuideTestRefresh says "试跑续签"
 // in the language the app shows.
-func HelpGuideTestRefresh() string { return In(i18n.Locale()).HelpGuideTestRefresh() }
+func HelpGuideTestRefresh() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideTestRefresh() })
+}
 
 // HelpGuideTestRefresh says "试跑续签"
 // in the language of msgs.
@@ -6558,7 +7778,9 @@ func (msgs Messages) HelpGuideTestRefresh() string {
 
 // HelpGuideVerify says "验证"
 // in the language the app shows.
-func HelpGuideVerify() string { return In(i18n.Locale()).HelpGuideVerify() }
+func HelpGuideVerify() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideVerify() })
+}
 
 // HelpGuideVerify says "验证"
 // in the language of msgs.
@@ -6568,7 +7790,9 @@ func (msgs Messages) HelpGuideVerify() string {
 
 // HelpGuideExport says "导出"
 // in the language the app shows.
-func HelpGuideExport() string { return In(i18n.Locale()).HelpGuideExport() }
+func HelpGuideExport() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideExport() })
+}
 
 // HelpGuideExport says "导出"
 // in the language of msgs.
@@ -6578,7 +7802,9 @@ func (msgs Messages) HelpGuideExport() string {
 
 // HelpGuideSend says "投送并导入"
 // in the language the app shows.
-func HelpGuideSend() string { return In(i18n.Locale()).HelpGuideSend() }
+func HelpGuideSend() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideSend() })
+}
 
 // HelpGuideSend says "投送并导入"
 // in the language of msgs.
@@ -6588,7 +7814,9 @@ func (msgs Messages) HelpGuideSend() string {
 
 // HelpGuidePin says "试开并添加"
 // in the language the app shows.
-func HelpGuidePin() string { return In(i18n.Locale()).HelpGuidePin() }
+func HelpGuidePin() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuidePin() })
+}
 
 // HelpGuidePin says "试开并添加"
 // in the language of msgs.
@@ -6598,7 +7826,9 @@ func (msgs Messages) HelpGuidePin() string {
 
 // HelpGuideSchedule says "设置每日自动化"
 // in the language the app shows.
-func HelpGuideSchedule() string { return In(i18n.Locale()).HelpGuideSchedule() }
+func HelpGuideSchedule() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideSchedule() })
+}
 
 // HelpGuideSchedule says "设置每日自动化"
 // in the language of msgs.
@@ -6608,7 +7838,9 @@ func (msgs Messages) HelpGuideSchedule() string {
 
 // HelpGuideAirDrop says "隔空投送…"
 // in the language the app shows.
-func HelpGuideAirDrop() string { return In(i18n.Locale()).HelpGuideAirDrop() }
+func HelpGuideAirDrop() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideAirDrop() })
+}
 
 // HelpGuideAirDrop says "隔空投送…"
 // in the language of msgs.
@@ -6618,7 +7850,9 @@ func (msgs Messages) HelpGuideAirDrop() string {
 
 // HelpGuideFinder says "在 Finder 中显示"
 // in the language the app shows.
-func HelpGuideFinder() string { return In(i18n.Locale()).HelpGuideFinder() }
+func HelpGuideFinder() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideFinder() })
+}
 
 // HelpGuideFinder says "在 Finder 中显示"
 // in the language of msgs.
@@ -6628,7 +7862,9 @@ func (msgs Messages) HelpGuideFinder() string {
 
 // HelpGuideExportFirst says "先导出快捷指令，再继续。"
 // in the language the app shows.
-func HelpGuideExportFirst() string { return In(i18n.Locale()).HelpGuideExportFirst() }
+func HelpGuideExportFirst() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideExportFirst() })
+}
 
 // HelpGuideExportFirst says "先导出快捷指令，再继续。"
 // in the language of msgs.
@@ -6638,7 +7874,9 @@ func (msgs Messages) HelpGuideExportFirst() string {
 
 // HelpGuideFileMissing says "文件已移动或无法访问。请返回上一步重新导出。"
 // in the language the app shows.
-func HelpGuideFileMissing() string { return In(i18n.Locale()).HelpGuideFileMissing() }
+func HelpGuideFileMissing() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideFileMissing() })
+}
 
 // HelpGuideFileMissing says "文件已移动或无法访问。请返回上一步重新导出。"
 // in the language of msgs.
@@ -6648,7 +7886,9 @@ func (msgs Messages) HelpGuideFileMissing() string {
 
 // HelpGuideAirDropUnavailable says "隔空投送暂不可用。可在 Finder 中显示文件，再从共享菜单发送。"
 // in the language the app shows.
-func HelpGuideAirDropUnavailable() string { return In(i18n.Locale()).HelpGuideAirDropUnavailable() }
+func HelpGuideAirDropUnavailable() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideAirDropUnavailable() })
+}
 
 // HelpGuideAirDropUnavailable says "隔空投送暂不可用。可在 Finder 中显示文件，再从共享菜单发送。"
 // in the language of msgs.
@@ -6658,7 +7898,9 @@ func (msgs Messages) HelpGuideAirDropUnavailable() string {
 
 // HelpGuideConnectCable says "解锁 iPhone，用支持数据传输的线连接 Mac。"
 // in the language the app shows.
-func HelpGuideConnectCable() string { return In(i18n.Locale()).HelpGuideConnectCable() }
+func HelpGuideConnectCable() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideConnectCable() })
+}
 
 // HelpGuideConnectCable says "解锁 iPhone，用支持数据传输的线连接 Mac。"
 // in the language of msgs.
@@ -6668,7 +7910,9 @@ func (msgs Messages) HelpGuideConnectCable() string {
 
 // HelpGuideConnectTrust says "在 iPhone …"
 // in the language the app shows.
-func HelpGuideConnectTrust() string { return In(i18n.Locale()).HelpGuideConnectTrust() }
+func HelpGuideConnectTrust() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideConnectTrust() })
+}
 
 // HelpGuideConnectTrust says "在 iPhone …"
 // in the language of msgs.
@@ -6678,7 +7922,9 @@ func (msgs Messages) HelpGuideConnectTrust() string {
 
 // HelpGuideConnectCheck says "在 KoiSide 重新检测。识别到 iPhone 后，可以打开「设备」查看已安装 App 和文稿访问状态。"
 // in the language the app shows.
-func HelpGuideConnectCheck() string { return In(i18n.Locale()).HelpGuideConnectCheck() }
+func HelpGuideConnectCheck() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideConnectCheck() })
+}
 
 // HelpGuideConnectCheck says "在 KoiSide 重新检测。识别到 iPhone 后，可以打开「设备」查看已安装 App 和文稿访问状态。"
 // in the language of msgs.
@@ -6688,7 +7934,9 @@ func (msgs Messages) HelpGuideConnectCheck() string {
 
 // HelpGuideSetupInstall says "在「设备」安装 SideStore 或 LiveContainer + SideStore …"
 // in the language the app shows.
-func HelpGuideSetupInstall() string { return In(i18n.Locale()).HelpGuideSetupInstall() }
+func HelpGuideSetupInstall() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideSetupInstall() })
+}
 
 // HelpGuideSetupInstall says "在「设备」安装 SideStore 或 LiveContainer + SideStore …"
 // in the language of msgs.
@@ -6698,7 +7946,9 @@ func (msgs Messages) HelpGuideSetupInstall() string {
 
 // HelpGuideMissingCheck says "先查看 KoiSide 的传输结果。如果已经把 IPA 导出到 Mac，可以直接在这一步投送。"
 // in the language the app shows.
-func HelpGuideMissingCheck() string { return In(i18n.Locale()).HelpGuideMissingCheck() }
+func HelpGuideMissingCheck() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideMissingCheck() })
+}
 
 // HelpGuideMissingCheck says "先查看 KoiSide 的传输结果。如果已经把 IPA 导出到 Mac，可以直接在这一步投送。"
 // in the language of msgs.
@@ -6708,7 +7958,9 @@ func (msgs Messages) HelpGuideMissingCheck() string {
 
 // HelpGuideMissingFind says "在 iPhone 打开「文件 → 浏览 → 我的 iPhone」，进入 USB 传输时选择的 SideStore 或 LiveContaine…"
 // in the language the app shows.
-func HelpGuideMissingFind() string { return In(i18n.Locale()).HelpGuideMissingFind() }
+func HelpGuideMissingFind() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideMissingFind() })
+}
 
 // HelpGuideMissingFind says "在 iPhone 打开「文件 → 浏览 → 我的 iPhone」，进入 USB 传输时选择的 SideStore 或 LiveContaine…"
 // in the language of msgs.
@@ -6718,7 +7970,9 @@ func (msgs Messages) HelpGuideMissingFind() string {
 
 // HelpGuideMissingImport says "要导入到容器，打开 LiveContainer 点「＋」。要通过 SideStore 安装，先连 LocalDevVPN，再打开 …"
 // in the language the app shows.
-func HelpGuideMissingImport() string { return In(i18n.Locale()).HelpGuideMissingImport() }
+func HelpGuideMissingImport() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideMissingImport() })
+}
 
 // HelpGuideMissingImport says "要导入到容器，打开 LiveContainer 点「＋」。要通过 SideStore 安装，先连 LocalDevVPN，再打开 …"
 // in the language of msgs.
@@ -6728,7 +7982,9 @@ func (msgs Messages) HelpGuideMissingImport() string {
 
 // HelpGuideRefreshSession says "若提示「会话已过期」，在 SideStore 的 Settings 重新登录。合装版要先从 LiveContainer …"
 // in the language the app shows.
-func HelpGuideRefreshSession() string { return In(i18n.Locale()).HelpGuideRefreshSession() }
+func HelpGuideRefreshSession() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideRefreshSession() })
+}
 
 // HelpGuideRefreshSession says "若提示「会话已过期」，在 SideStore 的 Settings 重新登录。合装版要先从 LiveContainer …"
 // in the language of msgs.
@@ -6738,7 +7994,9 @@ func (msgs Messages) HelpGuideRefreshSession() string {
 
 // HelpGuideRefreshShortcut says "配置续签快捷指令"
 // in the language the app shows.
-func HelpGuideRefreshShortcut() string { return In(i18n.Locale()).HelpGuideRefreshShortcut() }
+func HelpGuideRefreshShortcut() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideRefreshShortcut() })
+}
 
 // HelpGuideRefreshShortcut says "配置续签快捷指令"
 // in the language of msgs.
@@ -6748,7 +8006,9 @@ func (msgs Messages) HelpGuideRefreshShortcut() string {
 
 // HelpGuideLaunchShortcut says "给容器 App 添加桌面入口"
 // in the language the app shows.
-func HelpGuideLaunchShortcut() string { return In(i18n.Locale()).HelpGuideLaunchShortcut() }
+func HelpGuideLaunchShortcut() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideLaunchShortcut() })
+}
 
 // HelpGuideLaunchShortcut says "给容器 App 添加桌面入口"
 // in the language of msgs.
@@ -6758,7 +8018,9 @@ func (msgs Messages) HelpGuideLaunchShortcut() string {
 
 // HelpGuideExportRefresh says "选择你的签名宿主，一键导出对应快捷指令："
 // in the language the app shows.
-func HelpGuideExportRefresh() string { return In(i18n.Locale()).HelpGuideExportRefresh() }
+func HelpGuideExportRefresh() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideExportRefresh() })
+}
 
 // HelpGuideExportRefresh says "选择你的签名宿主，一键导出对应快捷指令："
 // in the language of msgs.
@@ -6768,7 +8030,9 @@ func (msgs Messages) HelpGuideExportRefresh() string {
 
 // HelpGuideExportSideStore says "导出 SideStore 续签指令"
 // in the language the app shows.
-func HelpGuideExportSideStore() string { return In(i18n.Locale()).HelpGuideExportSideStore() }
+func HelpGuideExportSideStore() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideExportSideStore() })
+}
 
 // HelpGuideExportSideStore says "导出 SideStore 续签指令"
 // in the language of msgs.
@@ -6778,7 +8042,9 @@ func (msgs Messages) HelpGuideExportSideStore() string {
 
 // HelpGuideExportLive says "导出 LiveContainer 续签指令"
 // in the language the app shows.
-func HelpGuideExportLive() string { return In(i18n.Locale()).HelpGuideExportLive() }
+func HelpGuideExportLive() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideExportLive() })
+}
 
 // HelpGuideExportLive says "导出 LiveContainer 续签指令"
 // in the language of msgs.
@@ -6788,7 +8054,9 @@ func (msgs Messages) HelpGuideExportLive() string {
 
 // HelpGuideChooseApp says "选择已检测到的容器 App 导出："
 // in the language the app shows.
-func HelpGuideChooseApp() string { return In(i18n.Locale()).HelpGuideChooseApp() }
+func HelpGuideChooseApp() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideChooseApp() })
+}
 
 // HelpGuideChooseApp says "选择已检测到的容器 App 导出："
 // in the language of msgs.
@@ -6798,7 +8066,9 @@ func (msgs Messages) HelpGuideChooseApp() string {
 
 // HelpGuideNoApps says "暂未读取到容器内 App。"
 // in the language the app shows.
-func HelpGuideNoApps() string { return In(i18n.Locale()).HelpGuideNoApps() }
+func HelpGuideNoApps() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideNoApps() })
+}
 
 // HelpGuideNoApps says "暂未读取到容器内 App。"
 // in the language of msgs.
@@ -6808,7 +8078,9 @@ func (msgs Messages) HelpGuideNoApps() string {
 
 // HelpGuideCopyLaunchURL says "或粘贴来自 LiveContainer 的启动链接："
 // in the language the app shows.
-func HelpGuideCopyLaunchURL() string { return In(i18n.Locale()).HelpGuideCopyLaunchURL() }
+func HelpGuideCopyLaunchURL() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideCopyLaunchURL() })
+}
 
 // HelpGuideCopyLaunchURL says "或粘贴来自 LiveContainer 的启动链接："
 // in the language of msgs.
@@ -6818,7 +8090,9 @@ func (msgs Messages) HelpGuideCopyLaunchURL() string {
 
 // HelpGuideSendLaunchURL says "提示：在手机长按 App 复制链接后，可通过通用剪贴板直接粘贴到此处。"
 // in the language the app shows.
-func HelpGuideSendLaunchURL() string { return In(i18n.Locale()).HelpGuideSendLaunchURL() }
+func HelpGuideSendLaunchURL() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideSendLaunchURL() })
+}
 
 // HelpGuideSendLaunchURL says "提示：在手机长按 App 复制链接后，可通过通用剪贴板直接粘贴到此处。"
 // in the language of msgs.
@@ -6828,7 +8102,9 @@ func (msgs Messages) HelpGuideSendLaunchURL() string {
 
 // HelpGuideInvalidLaunchURL says "请输入以 livecontainer:// 开头的有效启动链接"
 // in the language the app shows.
-func HelpGuideInvalidLaunchURL() string { return In(i18n.Locale()).HelpGuideInvalidLaunchURL() }
+func HelpGuideInvalidLaunchURL() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideInvalidLaunchURL() })
+}
 
 // HelpGuideInvalidLaunchURL says "请输入以 livecontainer:// 开头的有效启动链接"
 // in the language of msgs.
@@ -6838,7 +8114,9 @@ func (msgs Messages) HelpGuideInvalidLaunchURL() string {
 
 // HelpGuideReceiveShortcut says "在 Mac 的隔空投送窗口选择你的 iPhone。\n在 iPhone 上打开收到的文件，点「添加快捷指令」。"
 // in the language the app shows.
-func HelpGuideReceiveShortcut() string { return In(i18n.Locale()).HelpGuideReceiveShortcut() }
+func HelpGuideReceiveShortcut() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideReceiveShortcut() })
+}
 
 // HelpGuideReceiveShortcut says "在 Mac 的隔空投送窗口选择你的 iPhone。\n在 iPhone 上打开收到的文件，点「添加快捷指令」。"
 // in the language of msgs.
@@ -6848,7 +8126,9 @@ func (msgs Messages) HelpGuideReceiveShortcut() string {
 
 // HelpGuideTryRefresh says "在 iPhone 连接 Wi‑Fi 和 LocalDevVPN。\n运行刚导入的续签指令。\n打开 SideStore →「我的 App…"
 // in the language the app shows.
-func HelpGuideTryRefresh() string { return In(i18n.Locale()).HelpGuideTryRefresh() }
+func HelpGuideTryRefresh() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideTryRefresh() })
+}
 
 // HelpGuideTryRefresh says "在 iPhone 连接 Wi‑Fi 和 LocalDevVPN。\n运行刚导入的续签指令。\n打开 SideStore →「我的 App…"
 // in the language of msgs.
@@ -6858,7 +8138,9 @@ func (msgs Messages) HelpGuideTryRefresh() string {
 
 // HelpGuideScheduleSteps says "编辑指令，在 Refresh All Apps 前添加「设置 VPN」，选择 LocalDevVPN。\n打开「快捷指令 → …"
 // in the language the app shows.
-func HelpGuideScheduleSteps() string { return In(i18n.Locale()).HelpGuideScheduleSteps() }
+func HelpGuideScheduleSteps() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideScheduleSteps() })
+}
 
 // HelpGuideScheduleSteps says "编辑指令，在 Refresh All Apps 前添加「设置 VPN」，选择 LocalDevVPN。\n打开「快捷指令 → …"
 // in the language of msgs.
@@ -6868,7 +8150,9 @@ func (msgs Messages) HelpGuideScheduleSteps() string {
 
 // HelpGuidePinSteps says "在 iPhone 的「快捷指令」中运行刚导入的指令，确认打开的是目标 App。\n…"
 // in the language the app shows.
-func HelpGuidePinSteps() string { return In(i18n.Locale()).HelpGuidePinSteps() }
+func HelpGuidePinSteps() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuidePinSteps() })
+}
 
 // HelpGuidePinSteps says "在 iPhone 的「快捷指令」中运行刚导入的指令，确认打开的是目标 App。\n…"
 // in the language of msgs.
@@ -6878,7 +8162,9 @@ func (msgs Messages) HelpGuidePinSteps() string {
 
 // HelpGuideScanning says "正在检测 iPhone…"
 // in the language the app shows.
-func HelpGuideScanning() string { return In(i18n.Locale()).HelpGuideScanning() }
+func HelpGuideScanning() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideScanning() })
+}
 
 // HelpGuideScanning says "正在检测 iPhone…"
 // in the language of msgs.
@@ -6888,7 +8174,9 @@ func (msgs Messages) HelpGuideScanning() string {
 
 // HelpGuidePaste says "粘贴启动链接"
 // in the language the app shows.
-func HelpGuidePaste() string { return In(i18n.Locale()).HelpGuidePaste() }
+func HelpGuidePaste() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuidePaste() })
+}
 
 // HelpGuidePaste says "粘贴启动链接"
 // in the language of msgs.
@@ -6898,7 +8186,9 @@ func (msgs Messages) HelpGuidePaste() string {
 
 // HelpGuidePasted says "已粘贴"
 // in the language the app shows.
-func HelpGuidePasted() string { return In(i18n.Locale()).HelpGuidePasted() }
+func HelpGuidePasted() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuidePasted() })
+}
 
 // HelpGuidePasted says "已粘贴"
 // in the language of msgs.
@@ -6908,7 +8198,9 @@ func (msgs Messages) HelpGuidePasted() string {
 
 // HelpGuideAirDropOpened says "已呼出隔空投送"
 // in the language the app shows.
-func HelpGuideAirDropOpened() string { return In(i18n.Locale()).HelpGuideAirDropOpened() }
+func HelpGuideAirDropOpened() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideAirDropOpened() })
+}
 
 // HelpGuideAirDropOpened says "已呼出隔空投送"
 // in the language of msgs.
@@ -6918,7 +8210,9 @@ func (msgs Messages) HelpGuideAirDropOpened() string {
 
 // HelpGuideFinderOpened says "已在 Finder 中定位"
 // in the language the app shows.
-func HelpGuideFinderOpened() string { return In(i18n.Locale()).HelpGuideFinderOpened() }
+func HelpGuideFinderOpened() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideFinderOpened() })
+}
 
 // HelpGuideFinderOpened says "已在 Finder 中定位"
 // in the language of msgs.
@@ -6928,7 +8222,9 @@ func (msgs Messages) HelpGuideFinderOpened() string {
 
 // HelpGuideExportDone says "已导出"
 // in the language the app shows.
-func HelpGuideExportDone() string { return In(i18n.Locale()).HelpGuideExportDone() }
+func HelpGuideExportDone() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideExportDone() })
+}
 
 // HelpGuideExportDone says "已导出"
 // in the language of msgs.
@@ -6938,7 +8234,9 @@ func (msgs Messages) HelpGuideExportDone() string {
 
 // HelpGuideRefreshHelp says "续签失败怎么办"
 // in the language the app shows.
-func HelpGuideRefreshHelp() string { return In(i18n.Locale()).HelpGuideRefreshHelp() }
+func HelpGuideRefreshHelp() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideRefreshHelp() })
+}
 
 // HelpGuideRefreshHelp says "续签失败怎么办"
 // in the language of msgs.
@@ -6948,7 +8246,9 @@ func (msgs Messages) HelpGuideRefreshHelp() string {
 
 // HelpGuideVPNConnect says "连接 Wi‑Fi。打开 LocalDevVPN，点 Connect。若 iOS 提示添加 VPN 配置，请在手机上允许。"
 // in the language the app shows.
-func HelpGuideVPNConnect() string { return In(i18n.Locale()).HelpGuideVPNConnect() }
+func HelpGuideVPNConnect() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideVPNConnect() })
+}
 
 // HelpGuideVPNConnect says "连接 Wi‑Fi。打开 LocalDevVPN，点 Connect。若 iOS 提示添加 VPN 配置，请在手机上允许。"
 // in the language of msgs.
@@ -6958,7 +8258,9 @@ func (msgs Messages) HelpGuideVPNConnect() string {
 
 // HelpGuideVPNCheck says "在 SideStore 安装或续签前，先确认 LocalDevVPN 显示 Connected。如果切换到了其他 VPN…"
 // in the language the app shows.
-func HelpGuideVPNCheck() string { return In(i18n.Locale()).HelpGuideVPNCheck() }
+func HelpGuideVPNCheck() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideVPNCheck() })
+}
 
 // HelpGuideVPNCheck says "在 SideStore 安装或续签前，先确认 LocalDevVPN 显示 Connected。如果切换到了其他 VPN…"
 // in the language of msgs.
@@ -6968,7 +8270,9 @@ func (msgs Messages) HelpGuideVPNCheck() string {
 
 // HelpGuideLiveInstall says "在「设备」选择独立 LiveContainer 或合装版。使用合装版时，按内置 SideStore …"
 // in the language the app shows.
-func HelpGuideLiveInstall() string { return In(i18n.Locale()).HelpGuideLiveInstall() }
+func HelpGuideLiveInstall() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideLiveInstall() })
+}
 
 // HelpGuideLiveInstall says "在「设备」选择独立 LiveContainer 或合装版。使用合装版时，按内置 SideStore …"
 // in the language of msgs.
@@ -6978,7 +8282,9 @@ func (msgs Messages) HelpGuideLiveInstall() string {
 
 // HelpGuideLiveImport says "在 iPhone 打开 LiveContainer，点「＋」，在「文件」选择 IPA。导入后先运行一次，确认 App …"
 // in the language the app shows.
-func HelpGuideLiveImport() string { return In(i18n.Locale()).HelpGuideLiveImport() }
+func HelpGuideLiveImport() string {
+	return i18n.Say(func(l string) string { return In(l).HelpGuideLiveImport() })
+}
 
 // HelpGuideLiveImport says "在 iPhone 打开 LiveContainer，点「＋」，在「文件」选择 IPA。导入后先运行一次，确认 App …"
 // in the language of msgs.

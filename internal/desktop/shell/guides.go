@@ -1,6 +1,7 @@
 package shell
 
 import (
+	s "github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
 	"koiside/locales"
@@ -14,14 +15,14 @@ type toolGuide struct {
 	source string
 }
 
-func toolBadgeStyle(name string) (*ui.SVG, ui.Color) {
+func toolBadgeStyle(name string) (*ui.SVG, s.Color) {
 	switch name {
 	case "SideStore":
-		return phLightningFill, ui.Hex("#1769D2")
+		return phLightningFill, s.Hex("#1769D2")
 	case "LocalDevVPN":
-		return phShieldFill, ui.Hex("#0284C7")
+		return phShieldFill, s.Hex("#0284C7")
 	default:
-		return phCubeFill, ui.Hex("#0D9488")
+		return phCubeFill, s.Hex("#0D9488")
 	}
 }
 
@@ -29,13 +30,11 @@ func (m *Model) guides(msg locales.Messages) []toolGuide {
 	sideState := msg.ToolSideStoreState()
 	vpnState := msg.ToolVPNState()
 	lcState := msg.ToolLCState()
-	m.mu.Lock()
-	queried := m.appsQueried
-	side := m.sideStoreApp
-	sideEmbedded := m.sideStoreEmbedded
-	vpn := m.vpnApp
-	lc := m.lcApp
-	m.mu.Unlock()
+	queried := m.appsQueried.Get()
+	side := m.sideStoreApp.Get()
+	sideEmbedded := m.sideStoreEmbedded.Get()
+	vpn := m.vpnApp.Get()
+	lc := m.lcApp.Get()
 	if queried {
 		if side != nil {
 			sideState = msg.DeviceToolDetected(valueOrUnknown(msg, side.Version))
@@ -62,239 +61,259 @@ func (m *Model) guides(msg locales.Messages) []toolGuide {
 	}
 }
 
-func (m *Model) tools(c *ui.Context, msg locales.Messages) {
-	t := c.Theme()
-	ui.Row(c).FillWidth().AlignItems(ui.Center).Children(func() {
-		ui.Column(c).Grow(1).Gap(4).Children(func() {
-			ui.Text(c, msg.HelpHubTitle()).FontSize(26).Bold()
-			ui.Text(c, msg.HelpHubSubtitle()).TextColor(t.TextMuted)
+func (m *Model) tools(msg locales.Messages) {
+	c := ui.Current()
+	ui.Row().Style(s.Width(s.Fill), s.Align(s.Center)).Children(func() {
+		ui.Column().Style(s.Grow(1), s.Gap(4)).Children(func() {
+			ui.Text(msg.HelpHubTitle()).Style(s.FontSize(26), s.FontWeight(s.Bold))
+			ui.Text(msg.HelpHubSubtitle()).Style(s.TextColor(s.Palette.TextMuted))
 		})
-		if m.lastTaskSection != "" {
-			if uiBtn(c, "help-back-to-task", msg.BackToTask()).Clicked() {
-				m.section = m.lastTaskSection
-			}
-		}
+		ui.Show(func() bool { return m.lastTaskSection.Get() != "" }, func() {
+			uiBtn("help-back-to-task", msg.BackToTask()).OnClick(func() {
+				m.section.Set(m.lastTaskSection.Peek())
+			})
+		})
 	})
 
-	insetGroup(c, "help-topics-group", func() {
+	insetGroup("help-topics-group", func() {
 		topicRow := func(id string, icon *ui.SVG, title, desc string) {
-			row := ui.ButtonBase(c.Key("help-topic-"+id)).FillWidth().Padding(14, 18).
-				Background(t.Surface).Label(title).Description(desc).Cursor(ui.CursorPointer).Transition(colorTransition)
-			if row.Hovered() {
-				row.Background(t.SurfaceHover)
-			}
-			applyPressPose(row, 0.992)
+			row := ui.ButtonBase().Key("help-topic-"+id).Group().Style(
+				s.Width(s.Fill),
+				s.Padding(14, 18),
+				s.Background(s.Palette.Surface),
+				s.Hover(s.Background(s.Palette.SurfaceHover)),
+				s.Cursor(s.CursorPointer),
+				pressPoseAttr(0.992),
+			).Label(title).Description(desc)
 			row.Children(func() {
-				ui.Row(c).FillWidth().Gap(12).AlignItems(ui.Center).Children(func() {
-					ui.Icon(c, icon).Width(20).Height(20).TextColor(accentInk(t))
-					ui.Column(c).Grow(1).Gap(2).Children(func() {
-						ui.Text(c, title).Bold().FontSize(14)
-						ui.Text(c, desc).FontSize(12).TextColor(t.TextMuted)
+				ui.Row().Style(s.Width(s.Fill), s.Gap(12), s.Align(s.Center)).Children(func() {
+					ui.Icon(icon).Style(s.Width(20), s.Height(20), s.TextColor(accentInkColor))
+					ui.Column().Style(s.Grow(1), s.Gap(2)).Children(func() {
+						ui.Text(title).Style(s.FontWeight(s.Bold), s.FontSize(14))
+						ui.Text(desc).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 					})
-					rowCaret(c, row, 15)
+					rowCaret(15)
 				})
 			})
-			if row.Clicked() {
+			row.OnClick(func() {
 				m.startHelpGuide(id)
-			}
+			})
 		}
 
 		topicRow("connect", phUSB, msg.HelpTopicConnectTitle(), msg.HelpTopicConnectDesc())
-		ui.Divider(c)
+		ui.Divider()
 		topicRow("setup", phCompass, msg.HelpTopicSetupTitle(), msg.HelpTopicSetupDesc())
-		ui.Divider(c)
+		ui.Divider()
 		topicRow("missing", phFolderOpen, msg.HelpTopicMissingFileTitle(), msg.HelpTopicMissingFileDesc())
-		ui.Divider(c)
+		ui.Divider()
 		topicRow("refresh", phRefresh, msg.HelpTopicRefreshTitle(), msg.HelpTopicRefreshDesc())
 	})
 
-	m.shortcutsPanel(c, msg)
+	m.shortcutsPanel(msg)
 
-	ui.Column(c).FillWidth().Gap(3).Children(func() {
-		ui.Text(c, msg.ToolsTitle()).FontSize(16).Bold()
-		ui.Text(c, msg.ToolsDetectedNote()).FontSize(12).TextColor(t.TextMuted)
+	ui.Column().Style(s.Width(s.Fill), s.Gap(3)).Children(func() {
+		ui.Text(msg.ToolsTitle()).Style(s.FontSize(16), s.FontWeight(s.Bold))
+		ui.Text(msg.ToolsDetectedNote()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 	})
 
-	winW, _ := c.Size()
-	stackToolRow := winW > 0 && winW < mediumWidth
-
-	allGuides := m.guides(msg)
-	insetGroup(c, "tools-list-group", func() {
-		for idx, guide := range allGuides {
-			guide := guide
-			glyph, iconBg := toolBadgeStyle(guide.name)
-			renderInfo := func() {
-				ui.Row(c).Width(40).Height(40).Radius(10).Background(iconBg).Shrink(0).
-					InsetShadow(0, 1, 0, 0, ui.RGBA(255, 255, 255, 0.22)).
-					Center().Children(func() {
-					ui.Icon(c, glyph).Width(20).Height(20).TextColor(ui.Hex("#FFFFFF"))
-				})
-				ui.Column(c).Grow(1).MinWidth(0).Gap(3).Children(func() {
-					ui.Row(c).FillWidth().Wrap().Gap(8).AlignItems(ui.Center).Children(func() {
-						ui.Text(c, guide.name).Bold().FontSize(15)
-						ui.Text(c, msg.ToolsStatusPrefix(guide.state)).FontSize(12).TextColor(t.TextMuted)
-					})
-					ui.Text(c, guide.next).FontSize(12).TextColor(t.TextMuted)
-					if guide.name == "LocalDevVPN" {
-						ui.Text(c, msg.ToolLocalDevVPNLimitation()).FontSize(11).TextColor(t.TextMuted)
-					}
-				})
-			}
-			renderActions := func() {
-				ui.Row(c).Wrap().Gap(8).Children(func() {
-					switch guide.name {
-					case "LocalDevVPN":
-						if uiBtn(c, "tools-open-localdevvpn", msg.ToolInstallLocalDevVPNBtn()).Clicked() {
-							c.OpenURL(guide.source)
-						}
-					default:
-						if uiBtn(c, "tools-manage-device-"+guide.name, msg.ToolsManageOnDeviceBtn()).Clicked() {
-							m.section = "设备"
-						}
-					}
-					if uiBtn(c, "tool-"+guide.name, msg.HelpGuideOpen()).Clicked() {
-						m.startHelpGuide(guide.topic)
-					}
-				})
-			}
-			if stackToolRow {
-				ui.Column(c.Key("tool-card-"+guide.name)).FillWidth().Padding(14, 16).Gap(10).Children(func() {
-					ui.Row(c).FillWidth().Gap(12).AlignItems(ui.Start).Children(renderInfo)
-					ui.Row(c).FillWidth().Justify(ui.End).Children(renderActions)
-				})
-			} else {
-				ui.Row(c.Key("tool-card-"+guide.name)).FillWidth().Padding(16, 18).Gap(14).AlignItems(ui.Center).Children(func() {
-					renderInfo()
-					renderActions()
-				})
-			}
-			if idx < len(allGuides)-1 {
-				ui.Divider(c)
-			}
-		}
-		m.toolInstallStatusRow(c, msg)
-	})
-}
-
-func (m *Model) guide(c *ui.Context, msg locales.Messages) {
-	t := c.Theme()
-	step := m.guideStep
-	if step < 1 || step > 3 {
-		step = 1
+	winSize := c.Size()
+	stackToolRow := func() bool {
+		w := winSize.Get().Width
+		return w > 0 && w < mediumWidth
 	}
 
-	stepIndicatorBar(c, step, []string{
-		msg.GuideStep1Tab(),
-		msg.GuideStep2Tab(),
-		msg.GuideStep3Tab(),
-	}, func(n int) { m.guideStep = n })
-
-	ui.Text(c, msg.GuideStepOf(step, 3)).FontSize(12).TextColor(t.TextMuted)
-
-	switch step {
-	case 1:
-		ui.Text(c, msg.GuideStep1Title()).FontSize(26).Bold()
-		ui.Text(c, msg.GuideStep1Desc()).TextColor(t.TextMuted)
-
-		surfaceCard(c, "guide-device-card").Padding(24, 24).Gap(14).AlignItems(ui.Center).Children(func() {
-			ui.Image(c, phDeviceDuotone).Width(58).Height(58).TextColor(accentInk(t))
-			if m.hasConnectedDevice() {
-				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					ui.Row(c).Width(8).Height(8).Radius(4).Background(ui.Hex("#10B981"))
-					ui.Text(c, msg.GuideStep1Connected()).Bold().FontSize(15)
+	insetGroup("tools-list-group", func() {
+		ui.Dynamic(func() {
+			allGuides := m.guides(msg)
+			for idx, guide := range allGuides {
+				guide := guide
+				glyph, iconBg := toolBadgeStyle(guide.name)
+				renderInfo := func() {
+					ui.Row().Style(
+						s.Width(40),
+						s.Height(40),
+						s.Radius(10),
+						s.Background(iconBg),
+						s.NoShrink(true),
+						s.Shadow(s.BoxShadow{X: 0, Y: 1, Blur: 0, Spread: 0, Color: s.RGBA(255, 255, 255, 0.22), Inset: true}),
+						s.Align(s.Center),
+						s.Justify(s.Center),
+					).Children(func() {
+						ui.Icon(glyph).Style(s.Width(20), s.Height(20), s.TextColor(s.Hex("#FFFFFF")))
+					})
+					ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(3)).Children(func() {
+						ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(8), s.Align(s.Center)).Children(func() {
+							ui.Text(guide.name).Style(s.FontWeight(s.Bold), s.FontSize(15))
+							ui.Text(msg.ToolsStatusPrefix(guide.state)).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+						})
+						ui.Text(guide.next).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+						if guide.name == "LocalDevVPN" {
+							ui.Text(msg.ToolLocalDevVPNLimitation()).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+						}
+					})
+				}
+				renderActions := func() {
+					ui.Row().Style(s.Wrap(true), s.Gap(8)).Children(func() {
+						switch guide.name {
+						case "LocalDevVPN":
+							uiBtn("tools-open-localdevvpn", msg.ToolInstallLocalDevVPNBtn()).OnClick(func() {
+								c.OpenURL(guide.source)
+							})
+						default:
+							uiBtn("tools-manage-device-"+guide.name, msg.ToolsManageOnDeviceBtn()).OnClick(func() {
+								m.section.Set("设备")
+							})
+						}
+						uiBtn("tool-"+guide.name, msg.HelpGuideOpen()).OnClick(func() {
+							m.startHelpGuide(guide.topic)
+						})
+					})
+				}
+				ui.Show(stackToolRow, func() {
+					ui.Column().Key("tool-card-"+guide.name).Style(s.Width(s.Fill), s.Padding(14, 16), s.Gap(10)).Children(func() {
+						ui.Row().Style(s.Width(s.Fill), s.Gap(12), s.Align(s.Start)).Children(renderInfo)
+						ui.Row().Style(s.Width(s.Fill), s.Justify(s.End)).Children(renderActions)
+					})
+				}, func() {
+					ui.Row().Key("tool-card-"+guide.name).Style(s.Width(s.Fill), s.Padding(16, 18), s.Gap(14), s.Align(s.Center)).Children(func() {
+						renderInfo()
+						renderActions()
+					})
 				})
-			} else {
-				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					ui.Spinner(c).Label(msg.GuideStep1Waiting())
-					ui.Text(c, msg.GuideStep1Waiting()).Bold().FontSize(15)
-				})
-			}
-			ui.Text(c.Key("guide-device"), m.deviceStatusText(msg)).FontSize(13).TextColor(t.TextMuted)
-			ui.Text(c, msg.GuideStep1CableHint()).FontSize(12).TextColor(t.TextMuted)
-			if uiBtn(c, "guide-retry", msg.GuideRetry()).Clicked() {
-				m.detectDevices()
-			}
-		})
-
-		ui.Row(c).Gap(10).Children(func() {
-			if uiBtn(c, "detect-later", msg.GuideConnectLater()).Clicked() {
-				m.section = "准备"
-			}
-			if uiBtn(c, "skip-guide", msg.GuideSkip()).Clicked() {
-				m.section = "准备"
-			}
-			if uiPrimaryBtn(c, "guide-next-1", msg.GuideContinue()).Clicked() {
-				m.guideStep = 2
-			}
-		})
-
-	case 2:
-		ui.Text(c, msg.GuideStep2Title()).FontSize(26).Bold()
-		ui.Text(c, msg.GuideStep2Desc()).TextColor(t.TextMuted)
-
-		surfaceCard(c, "guide-ipa-card").Padding(24, 24).Gap(12).AlignItems(ui.Center).Children(func() {
-			ui.Image(c, phPackageDuotone).Width(58).Height(58).TextColor(accentInk(t))
-			files := m.archives()
-			if len(files) > 0 {
-				ui.Text(c, msg.GuideStep2Ready(len(files))).FontSize(14).Bold()
-			} else {
-				ui.Text(c, msg.GuideStep2Empty()).FontSize(13).TextColor(t.TextMuted)
-			}
-			if uiBtn(c, "guide-import-ipa", msg.ImportIPA()).Clicked() {
-				m.pickIPA()
-			}
-		})
-
-		ui.Row(c).Gap(10).Children(func() {
-			if uiBtn(c, "guide-back-2", msg.NavBack()).Clicked() {
-				m.guideStep = 1
-			}
-			if uiBtn(c, "skip-guide", msg.GuideSkip()).Clicked() {
-				m.section = "准备"
-			}
-			if uiPrimaryBtn(c, "guide-next-2", msg.GuideContinue()).Clicked() {
-				m.guideStep = 3
-			}
-		})
-
-	case 3:
-		ui.Text(c, msg.GuideStep3Title()).FontSize(26).Bold()
-		ui.Text(c, msg.GuideStep3Desc()).TextColor(t.TextMuted)
-
-		surfaceCard(c, "guide-transfer-card").Padding(20, 24).Gap(10).Children(func() {
-			ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-				ui.Image(c, phPaperPlaneTiltDuotone).Width(28).Height(28).TextColor(accentInk(t))
-				ui.Text(c, msg.PostInstallChecklistTitle()).Bold().FontSize(15)
-			})
-			ui.Text(c, msg.PostInstallStepDevMode()).FontSize(13)
-			ui.Text(c, msg.PostInstallStepTrust()).FontSize(13)
-			ui.Text(c, msg.PostInstallStepRefresh()).FontSize(13)
-			ui.Text(c, msg.PostInstallStepLCSS()).FontSize(13)
-			ui.Divider(c)
-			ui.Text(c, msg.TransferNextSteps()).Bold().FontSize(14)
-			ui.Text(c, msg.TransferNextStep1()).FontSize(12)
-			ui.Text(c, msg.TransferNextStep2()).FontSize(12)
-			ui.Text(c, msg.TransferNextStep3()).FontSize(12)
-			ui.Text(c, msg.GuideStep3Note()).FontSize(12).TextColor(t.TextMuted)
-			if m.services.Accounts != nil && !m.services.Accounts.Developer().SignedIn() {
-				if uiBtn(c, "guide-signin-apple", msg.RoutePrecheckSignInBtn()).Clicked() {
-					m.navigateToAccountForLogin("guide", "引导", 3)
+				if idx < len(allGuides)-1 {
+					ui.Divider()
 				}
 			}
 		})
-		ui.Row(c).Gap(10).Children(func() {
-			if uiBtn(c, "guide-back-3", msg.NavBack()).Clicked() {
-				m.guideStep = 2
-			}
-			if uiBtn(c, "skip-guide", msg.GuideSkip()).Clicked() {
-				m.section = "准备"
-			}
-			if uiPrimaryBtn(c, "guide-finish", msg.GuideFinish()).Clicked() {
-				m.guideStep = 1
-				m.section = "准备"
-			}
-		})
+		m.toolInstallStatusRow(msg)
+	})
+}
+
+func (m *Model) guide(msg locales.Messages) {
+	stepFn := func() int {
+		step := m.guideStep.Get()
+		if step < 1 || step > 3 {
+			return 1
+		}
+		return step
 	}
 
-	ui.Text(c, msg.GuideSkipNote()).FontSize(12).TextColor(t.TextMuted)
+	stepIndicatorBar(stepFn, []string{
+		msg.GuideStep1Tab(),
+		msg.GuideStep2Tab(),
+		msg.GuideStep3Tab(),
+	}, func(n int) { m.guideStep.Set(n) })
+
+	ui.Text(func() string { return msg.GuideStepOf(stepFn(), 3) }).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+
+	ui.DynamicOn(stepFn, func(step int) {
+		switch step {
+		case 1:
+			ui.Text(msg.GuideStep1Title()).Style(s.FontSize(26), s.FontWeight(s.Bold))
+			ui.Text(msg.GuideStep1Desc()).Style(s.TextColor(s.Palette.TextMuted))
+
+			surfaceCard("guide-device-card").Style(s.Padding(24, 24), s.Gap(14), s.Align(s.Center)).Children(func() {
+				ui.Image(phDeviceDuotone).Style(s.Width(58), s.Height(58), s.TextColor(accentInkColor))
+				ui.Show(m.hasConnectedDevice, func() {
+					ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+						ui.Row().Style(s.Width(8), s.Height(8), s.Radius(4), s.Background(s.Hex("#10B981")))
+						ui.Text(msg.GuideStep1Connected()).Style(s.FontWeight(s.Bold), s.FontSize(15))
+					})
+				}, func() {
+					ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+						ui.Spinner().Label(msg.GuideStep1Waiting())
+						ui.Text(msg.GuideStep1Waiting()).Style(s.FontWeight(s.Bold), s.FontSize(15))
+					})
+				})
+				ui.Text(func() string { return m.deviceStatusText(msg) }).Key("guide-device").Style(s.FontSize(13), s.TextColor(s.Palette.TextMuted))
+				ui.Text(msg.GuideStep1CableHint()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+				uiBtn("guide-retry", msg.GuideRetry()).OnClick(func() {
+					m.detectDevices()
+				})
+			})
+
+			ui.Row().Style(s.Gap(10)).Children(func() {
+				uiBtn("detect-later", msg.GuideConnectLater()).OnClick(func() {
+					m.section.Set("准备")
+				})
+				uiBtn("skip-guide", msg.GuideSkip()).OnClick(func() {
+					m.section.Set("准备")
+				})
+				uiPrimaryBtn("guide-next-1", msg.GuideContinue()).OnClick(func() {
+					m.guideStep.Set(2)
+				})
+			})
+
+		case 2:
+			ui.Text(msg.GuideStep2Title()).Style(s.FontSize(26), s.FontWeight(s.Bold))
+			ui.Text(msg.GuideStep2Desc()).Style(s.TextColor(s.Palette.TextMuted))
+
+			surfaceCard("guide-ipa-card").Style(s.Padding(24, 24), s.Gap(12), s.Align(s.Center)).Children(func() {
+				ui.Image(phPackageDuotone).Style(s.Width(58), s.Height(58), s.TextColor(accentInkColor))
+				ui.Show(func() bool { return len(m.archives()) > 0 }, func() {
+					ui.Text(func() string { return msg.GuideStep2Ready(len(m.archives())) }).Style(s.FontSize(14), s.FontWeight(s.Bold))
+				}, func() {
+					ui.Text(msg.GuideStep2Empty()).Style(s.FontSize(13), s.TextColor(s.Palette.TextMuted))
+				})
+				uiBtn("guide-import-ipa", msg.ImportIPA()).OnClick(func() {
+					m.pickIPA()
+				})
+			})
+
+			ui.Row().Style(s.Gap(10)).Children(func() {
+				uiBtn("guide-back-2", msg.NavBack()).OnClick(func() {
+					m.guideStep.Set(1)
+				})
+				uiBtn("skip-guide", msg.GuideSkip()).OnClick(func() {
+					m.section.Set("准备")
+				})
+				uiPrimaryBtn("guide-next-2", msg.GuideContinue()).OnClick(func() {
+					m.guideStep.Set(3)
+				})
+			})
+
+		case 3:
+			ui.Text(msg.GuideStep3Title()).Style(s.FontSize(26), s.FontWeight(s.Bold))
+			ui.Text(msg.GuideStep3Desc()).Style(s.TextColor(s.Palette.TextMuted))
+
+			surfaceCard("guide-transfer-card").Style(s.Padding(20, 24), s.Gap(10)).Children(func() {
+				ui.Row().Style(s.Gap(10), s.Align(s.Center)).Children(func() {
+					ui.Image(phPaperPlaneTiltDuotone).Style(s.Width(28), s.Height(28), s.TextColor(accentInkColor))
+					ui.Text(msg.PostInstallChecklistTitle()).Style(s.FontWeight(s.Bold), s.FontSize(15))
+				})
+				ui.Text(msg.PostInstallStepDevMode()).Style(s.FontSize(13))
+				ui.Text(msg.PostInstallStepTrust()).Style(s.FontSize(13))
+				ui.Text(msg.PostInstallStepRefresh()).Style(s.FontSize(13))
+				ui.Text(msg.PostInstallStepLCSS()).Style(s.FontSize(13))
+				ui.Divider()
+				ui.Text(msg.TransferNextSteps()).Style(s.FontWeight(s.Bold), s.FontSize(14))
+				ui.Text(msg.TransferNextStep1()).Style(s.FontSize(12))
+				ui.Text(msg.TransferNextStep2()).Style(s.FontSize(12))
+				ui.Text(msg.TransferNextStep3()).Style(s.FontSize(12))
+				ui.Text(msg.GuideStep3Note()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+				ui.Show(func() bool {
+					_ = m.accountsTick.Get()
+					return m.services.Accounts != nil && !m.services.Accounts.Developer().SignedIn()
+				}, func() {
+					uiBtn("guide-signin-apple", msg.RoutePrecheckSignInBtn()).OnClick(func() {
+						m.navigateToAccountForLogin("guide", "引导", 3)
+					})
+				})
+			})
+			ui.Row().Style(s.Gap(10)).Children(func() {
+				uiBtn("guide-back-3", msg.NavBack()).OnClick(func() {
+					m.guideStep.Set(2)
+				})
+				uiBtn("skip-guide", msg.GuideSkip()).OnClick(func() {
+					m.section.Set("准备")
+				})
+				uiPrimaryBtn("guide-finish", msg.GuideFinish()).OnClick(func() {
+					m.guideStep.Set(1)
+					m.section.Set("准备")
+				})
+			})
+		}
+	})
+
+	ui.Text(msg.GuideSkipNote()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 }

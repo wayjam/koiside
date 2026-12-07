@@ -22,10 +22,10 @@ import (
 func TestVisualCompare(t *testing.T) {
 	services := app.New()
 	m := Open(nil, services)
-	m.appearance = "浅色"
-	m.section = "准备"
-	m.devices = []device.Device{{ID: 1, ConnectionType: "USB"}}
-	m.files = []archiveState{
+	m.appearance.Set("浅色")
+	m.section.Set("准备")
+	m.devices.Set([]device.Device{{ID: 1, ConnectionType: "USB"}})
+	m.files.Set([]archiveState{
 		{
 			path:  "/Users/test/Orbit.ipa",
 			ready: true,
@@ -48,7 +48,7 @@ func TestVisualCompare(t *testing.T) {
 				MachOs:      []ipa.MachO{{Arch: "arm64"}},
 			},
 		},
-	}
+	})
 
 	// Target design
 	targetPath := "/Users/wayjamsu/.local/state/magpie-agy-bridge/agy-home/antigravity-cli/brain/416c2b79-27da-45d7-a833-79f7668a451c/.user_uploaded/uploaded_media_1_1794732983562.webp"

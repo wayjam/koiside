@@ -10,15 +10,15 @@ import (
 
 	"github.com/egoist/mygo/ui"
 
-	"koiside/pkg/account"
 	app "koiside/internal/desktop/app"
+	"koiside/locales"
+	"koiside/pkg/account"
 	"koiside/pkg/appleauth"
 	"koiside/pkg/appstore"
 	"koiside/pkg/device"
 	"koiside/pkg/devportal"
 	"koiside/pkg/installer"
 	"koiside/pkg/ipa"
-	"koiside/locales"
 )
 
 func newTest(t *testing.T, dark bool) (*Model, *ui.Tester) {
@@ -28,6 +28,17 @@ func newTest(t *testing.T, dark bool) (*Model, *ui.Tester) {
 	if dark {
 		tt.SetDark(true)
 	}
+	t.Cleanup(func() {
+		if u := tt.Untracked(); len(u) > 0 {
+			t.Errorf("untracked reads: %v", u)
+		}
+		if o := tt.OwnedWrites(); len(o) > 0 {
+			t.Errorf("owned writes: %v", o)
+		}
+		if s := tt.StaticEffects(); len(s) > 0 {
+			t.Errorf("static effects: %v", s)
+		}
+	})
 	return m, tt
 }
 
@@ -67,14 +78,14 @@ func TestRecentFileOpensDetail(t *testing.T) {
 	if !ok {
 		t.Fatal("primary import button missing")
 	}
-	if !tt.DropFiles(box.X+box.W/2, box.Y+box.H/2, file) {
+	if !tt.DropFiles(ui.Point{X: box.X + box.W/2, Y: box.Y + box.H/2}, file) {
 		t.Fatal("drop was not accepted")
 	}
 	if err := tt.Click("sample.ipa"); err != nil {
 		t.Fatal(err)
 	}
-	if m.section != "文件" || !tt.HasText("无法读取此 IPA") {
-		t.Fatalf("section %s texts %q", m.section, tt.Texts())
+	if m.section.Peek() != "文件" || !tt.HasText("无法读取此 IPA") {
+		t.Fatalf("section %s texts %q", m.section.Peek(), tt.Texts())
 	}
 }
 
@@ -98,14 +109,14 @@ func TestHelpGuideCanBeClosedAndStepped(t *testing.T) {
 			t.Fatalf("after %q, expected %q, got %q", action.button, action.text, tt.Texts())
 		}
 	}
-	if m.section != "工具" || tt.HasText("第 1 步，共 3 步") {
+	if m.section.Peek() != "工具" || tt.HasText("第 1 步，共 3 步") {
 		t.Fatalf("closing the guide should leave the help page, got %q", tt.Texts())
 	}
 }
 
 func TestRiskDialogHidesTheWindow(t *testing.T) {
 	m, tt := newTest(t, true)
-	m.section = "检查"
+	m.section.Set("检查")
 	tt.Frame()
 	if _, ok := tt.AccessByRole(ui.RoleButton, "知道了"); !ok {
 		t.Fatal("dialog button missing")
@@ -116,8 +127,8 @@ func TestRiskDialogHidesTheWindow(t *testing.T) {
 	if err := tt.Click("知道了"); err != nil {
 		t.Fatal(err)
 	}
-	if m.section != "准备" {
-		t.Fatalf("section %s", m.section)
+	if m.section.Peek() != "准备" {
+		t.Fatalf("section %s", m.section.Peek())
 	}
 }
 
@@ -125,13 +136,13 @@ func TestDeviceAndTransferStayDistinct(t *testing.T) {
 	m, tt := newTest(t, false)
 	m.SetDevices([]device.Device{{ID: 1, ConnectionType: "USB"}}, nil)
 	m.SetTransfer("sample.ipa", device.Transfer{Path: "Documents/sample.ipa"}, nil)
-	m.section = "交接"
-	m.taskStage = 4
+	m.section.Set("交接")
+	m.taskStage.Set(4)
 	tt.Frame()
 	if !tt.HasText("交接：文件已传送，尚未安装") || tt.HasText("已检测到匹配应用") {
 		t.Fatalf("texts %q", tt.Texts())
 	}
-	m.section = "设备"
+	m.section.Set("设备")
 	tt.Frame()
 	if !tt.HasText("设备：USB 已连接") {
 		t.Fatalf("device texts %q", tt.Texts())
@@ -164,13 +175,13 @@ func TestHandoffUsesExportedPathWhenPresent(t *testing.T) {
 	m, tt := newTest(t, false)
 	tr := &recordingTransfer{}
 	m.mu.Lock()
-	m.devices = []device.Device{{ID: 1, ConnectionType: "USB"}}
-	m.files = []archiveState{{path: "/tmp/orig.ipa", ready: true}}
-	m.exportedPath = "/tmp/edited-koiside.ipa"
 	m.transferrer = tr
-	m.section = "交接"
-	m.taskStage = 4
 	m.mu.Unlock()
+	m.devices.Set([]device.Device{{ID: 1, ConnectionType: "USB"}})
+	m.files.Set([]archiveState{{path: "/tmp/orig.ipa", ready: true}})
+	m.exportedPath.Set("/tmp/edited-koiside.ipa")
+	m.section.Set("交接")
+	m.taskStage.Set(4)
 	tt.Frame()
 	if err := tt.Click("传送到 SideStore"); err != nil {
 		t.Fatal(err)
@@ -184,7 +195,7 @@ func TestHandoffUsesExportedPathWhenPresent(t *testing.T) {
 }
 func TestDeviceViewRendersDisconnectedAndConnected(t *testing.T) {
 	m, tt := newTest(t, false)
-	m.section = "设备"
+	m.section.Set("设备")
 	tt.Frame()
 	if !tt.HasText("设备未连接") || !tt.HasText("离线使用") {
 		t.Fatalf("disconnected texts %q", tt.Texts())
@@ -198,14 +209,14 @@ func TestDeviceViewRendersDisconnectedAndConnected(t *testing.T) {
 	if err := tt.Click("查看工具指引"); err != nil {
 		t.Fatal(err)
 	}
-	if m.section != "设备" || !tt.HasText("第 1 步，共 3 步") {
+	if m.section.Peek() != "设备" || !tt.HasText("第 1 步，共 3 步") {
 		t.Fatalf("expected the setup guide over Device, got %q", tt.Texts())
 	}
 }
 
 func TestHelpAndToolsHubRendersTroubleshootingAndOfficialSources(t *testing.T) {
 	m, tt := newTest(t, false)
-	m.section = "工具"
+	m.section.Set("工具")
 	tt.Frame()
 	if !tt.HasText("SideStore") || !tt.HasText("LocalDevVPN") || !tt.HasText("LiveContainer") {
 		t.Fatalf("tools view missing guides: %q", tt.Texts())
@@ -217,7 +228,7 @@ func TestHelpAndToolsHubRendersTroubleshootingAndOfficialSources(t *testing.T) {
 
 func TestSettingsViewAllowsThemeAndLanguageToggle(t *testing.T) {
 	m, tt := newTest(t, false)
-	m.section = "设置"
+	m.section.Set("设置")
 	tt.Frame()
 	if !tt.HasText("外观") || !tt.HasText("跟随系统") || !tt.HasText("隐私与本地数据") {
 		t.Fatalf("settings missing items: %q", tt.Texts())
@@ -309,7 +320,8 @@ func TestEndToEndTaskFlowRoutePrepareConflictHandoffVerifyAndMaintain(t *testing
 	}, nil)
 	m.mu.Lock()
 	m.transferrer = fakeTransfer{}
-	m.files = []archiveState{
+	m.mu.Unlock()
+	m.files.Set([]archiveState{
 		{
 			path:  "Orbit.ipa",
 			ready: true,
@@ -319,10 +331,9 @@ func TestEndToEndTaskFlowRoutePrepareConflictHandoffVerifyAndMaintain(t *testing
 				Version:     "1.2.0",
 			},
 		},
-	}
-	m.section = "文件"
-	m.taskStage = 1
-	m.mu.Unlock()
+	})
+	m.section.Set("文件")
+	m.taskStage.Set(1)
 	tt.Frame()
 
 	// Stage 1 -> Stage 2 (Route selection)
@@ -371,15 +382,14 @@ func TestEndToEndTaskFlowRoutePrepareConflictHandoffVerifyAndMaintain(t *testing
 	if err := tt.Click("刷新失败或已到期？"); err != nil {
 		t.Fatal(err)
 	}
-	if !tt.HasText(m.msg(nil).MaintainRecoveryTitle()) || !tt.HasText(m.msg(nil).MaintainRecoveryLCBtn()) {
+	if !tt.HasText(m.msgPeek().MaintainRecoveryTitle()) || !tt.HasText(m.msgPeek().MaintainRecoveryLCBtn()) {
 		t.Fatalf("recovery view missing: %q", tt.Texts())
 	}
 }
 
 func TestDiffViewShowsBeforeAfterComparisonAndAdvancedRemoval(t *testing.T) {
 	m, tt := newTest(t, false)
-	m.mu.Lock()
-	m.files = []archiveState{
+	m.files.Set([]archiveState{
 		{
 			path:  "Orbit.ipa",
 			ready: true,
@@ -393,12 +403,11 @@ func TestDiffViewShowsBeforeAfterComparisonAndAdvancedRemoval(t *testing.T) {
 				},
 			},
 		},
-	}
-	m.editName = "Orbit Lab"
-	m.editBundleID = "com.example.orbitlab"
-	m.section = "文件"
-	m.taskStage = 1
-	m.mu.Unlock()
+	})
+	m.editName.Set("Orbit Lab")
+	m.editBundleID.Set("com.example.orbitlab")
+	m.section.Set("文件")
+	m.taskStage.Set(1)
 	tt.Frame()
 
 	// Toggle advanced details collapsible and mark extension for removal via Switch
@@ -410,7 +419,7 @@ func TestDiffViewShowsBeforeAfterComparisonAndAdvancedRemoval(t *testing.T) {
 	if !ok {
 		t.Fatalf("removal switch missing, texts: %q", tt.Texts())
 	}
-	tt.ClickAt(sw.Bounds.X+sw.Bounds.W/2, sw.Bounds.Y+sw.Bounds.H/2)
+	tt.ClickAt(ui.Point{X: sw.Bounds.X + sw.Bounds.W/2, Y: sw.Bounds.Y + sw.Bounds.H/2})
 	if err := tt.Click("准备修改与导出"); err != nil {
 		t.Fatal(err)
 	}
@@ -424,15 +433,14 @@ func TestDiffViewShowsBeforeAfterComparisonAndAdvancedRemoval(t *testing.T) {
 	if err := tt.Click("返回"); err != nil {
 		t.Fatal(err)
 	}
-	if m.section != "文件" || m.taskStage != 3 {
-		t.Fatalf("expected back to stage 3 prepare choice, got section=%s stage=%d", m.section, m.taskStage)
+	if m.section.Peek() != "文件" || m.taskStage.Peek() != 3 {
+		t.Fatalf("expected back to stage 3 prepare choice, got section=%s stage=%d", m.section.Peek(), m.taskStage.Peek())
 	}
 }
 
 func TestEncryptedAndCheckingStates(t *testing.T) {
 	m, tt := newTest(t, true)
-	m.mu.Lock()
-	m.files = []archiveState{
+	m.files.Set([]archiveState{
 		{
 			path:  "StoreApp.ipa",
 			ready: true,
@@ -444,10 +452,9 @@ func TestEncryptedAndCheckingStates(t *testing.T) {
 				},
 			},
 		},
-	}
-	m.section = "文件"
-	m.taskStage = 1
-	m.mu.Unlock()
+	})
+	m.section.Set("文件")
+	m.taskStage.Set(1)
 	tt.Frame()
 	if !tt.HasText("IPA 已加密（FairPlay）") || !tt.HasText("选择其他 IPA") {
 		t.Fatalf("encrypted state missing: %q", tt.Texts())
@@ -460,10 +467,8 @@ func TestEncryptedAndCheckingStates(t *testing.T) {
 	}
 
 	// Checking state with cancel
-	m.mu.Lock()
-	m.inspecting = true
-	m.inspectName = "Checking.ipa"
-	m.mu.Unlock()
+	m.inspecting.Set(true)
+	m.inspectName.Set("Checking.ipa")
 	tt.Frame()
 	if !tt.HasText("正在检查 IPA…") || !tt.HasText("Checking.ipa") {
 		t.Fatalf("checking state missing: %q", tt.Texts())
@@ -471,15 +476,14 @@ func TestEncryptedAndCheckingStates(t *testing.T) {
 	if err := tt.Click("取消"); err != nil {
 		t.Fatal(err)
 	}
-	if m.inspecting {
+	if m.inspecting.Peek() {
 		t.Fatal("inspecting should be false after cancel")
 	}
 }
 
 func TestNarrowWindowSwitchesToCompactNavigationAndDetailBack(t *testing.T) {
 	m, tt := newTest(t, false)
-	m.mu.Lock()
-	m.files = []archiveState{
+	m.files.Set([]archiveState{
 		{
 			path:  "Orbit.ipa",
 			ready: true,
@@ -489,22 +493,21 @@ func TestNarrowWindowSwitchesToCompactNavigationAndDetailBack(t *testing.T) {
 				Version:     "1.2.0",
 			},
 		},
-	}
-	m.section = "文件"
-	m.taskStage = 1
-	m.mu.Unlock()
+	})
+	m.section.Set("文件")
+	m.taskStage.Set(1)
 
-	tt.SetSize(640, 560)
+	tt.Resize(640, 560)
 	if err := tt.Click("Orbit"); err != nil {
 		t.Fatal(err)
 	}
-	if !m.narrowDetail || !tt.HasText("‹ 返回") {
+	if !m.narrowDetail.Peek() || !tt.HasText("‹ 返回") {
 		t.Fatalf("expected narrow detail mode with back button, texts %q", tt.Texts())
 	}
 	if err := tt.Click("‹ 返回"); err != nil {
 		t.Fatal(err)
 	}
-	if m.narrowDetail {
+	if m.narrowDetail.Peek() {
 		t.Fatal("expected narrowDetail=false after back")
 	}
 }
@@ -550,8 +553,8 @@ func TestSetSnapshotDisplaysDetectedToolsAndApps(t *testing.T) {
 
 func TestDarkToLightSwitchResetsAllThemeTokens(t *testing.T) {
 	m, tt := newTest(t, true)
-	m.section = "设置"
-	m.appearance = "dark"
+	m.section.Set("设置")
+	m.appearance.Set("dark")
 	tt.Frame()
 
 	if err := tt.Click("浅色"); err != nil {
@@ -604,7 +607,7 @@ func TestDeviceDocTreeAndAppSearchFilter(t *testing.T) {
 		},
 		USBVerified: true,
 	}, nil)
-	m.section = "设备"
+	m.section.Set("设备")
 	tt.Frame()
 	if err := tt.Click("文稿与传输"); err != nil {
 		t.Fatal(err)
@@ -627,19 +630,15 @@ func TestDeviceDocTreeAndAppSearchFilter(t *testing.T) {
 	if !tt.HasText("微信") || !tt.HasText("LocalDevVPN") {
 		t.Fatalf("expected all apps shown in default All filter, texts: %q", tt.Texts())
 	}
-	m.mu.Lock()
-	m.appQuery = "com.tencent"
-	m.mu.Unlock()
+	m.appQuery.Set("com.tencent")
 	tt.Frame()
 	if !tt.HasText("微信") || tt.HasText("com.jkcoxson.LocalDevVPN") {
 		t.Fatalf("expected search filter to keep WeChat only, texts: %q", tt.Texts())
 	}
 
 	// Switch to sideloaded filter where WeChat (App Store) is excluded
-	m.mu.Lock()
-	m.appQuery = ""
-	m.appFilter = 1
-	m.mu.Unlock()
+	m.appQuery.Set("")
+	m.appFilter.Set(1)
 	tt.Frame()
 	if tt.HasText("微信") || !tt.HasText("SideStore") {
 		t.Fatalf("expected sideloaded filter to exclude App Store WeChat, texts: %q", tt.Texts())
@@ -660,7 +659,7 @@ func TestExportLogsToFile(t *testing.T) {
 	if !strings.Contains(string(data), "sample diagnostic line") {
 		t.Fatalf("exported log missing content: %q", string(data))
 	}
-	m.section = "设置"
+	m.section.Set("设置")
 	tt.Frame()
 	if !tt.HasText("日志已导出：" + out) {
 		t.Fatalf("settings missing export status: %q", tt.Texts())
@@ -756,15 +755,15 @@ func TestAccountViewAnisette2FAAndToolsActions(t *testing.T) {
 	if !tt.HasText("Anisette v3 服务") || !tt.HasText("App Store 下载与开发者签名保持独立会话") {
 		t.Fatalf("anisette/store boundary missing: %q", tt.Texts())
 	}
-	if !tt.HasText(m.msg(nil).AccountRoleDevDesc()) || !tt.HasText(m.msg(nil).AccountRoleStoreDesc()) {
+	if !tt.HasText(m.msgPeek().AccountRoleDevDesc()) || !tt.HasText(m.msgPeek().AccountRoleStoreDesc()) {
 		t.Fatal("account role guidance copy missing")
 	}
-	devTab, ok := tt.AccessByRole(ui.RoleRadio, m.msg(nil).AccountTabDeveloper())
-	if !ok || !devTab.Checked || devTab.Description != m.msg(nil).AccountTabStatusSignedOut() {
+	devTab, ok := tt.AccessByRole(ui.RoleRadio, m.msgPeek().AccountTabDeveloper())
+	if !ok || !devTab.Checked || devTab.Description != m.msgPeek().AccountTabStatusSignedOut() {
 		t.Fatalf("unexpected developer tab state: %+v ok=%v", devTab, ok)
 	}
-	storeTab, ok := tt.AccessByRole(ui.RoleRadio, m.msg(nil).AccountTabStore())
-	if !ok || storeTab.Checked || storeTab.Description != m.msg(nil).AccountTabStatusSignedOut() {
+	storeTab, ok := tt.AccessByRole(ui.RoleRadio, m.msgPeek().AccountTabStore())
+	if !ok || storeTab.Checked || storeTab.Description != m.msgPeek().AccountTabStatusSignedOut() {
 		t.Fatalf("unexpected store tab state: %+v ok=%v", storeTab, ok)
 	}
 	if err := tt.Click("重置设备证明状态"); err != nil {
@@ -774,13 +773,15 @@ func TestAccountViewAnisette2FAAndToolsActions(t *testing.T) {
 		t.Fatalf("expected anisette reset notice: %q", tt.Texts())
 	}
 
-	msg := m.msg(nil)
-	m.loginEmail, m.loginPassword = "ada@example.com", "test-password"
-	m.storeLoginEmail, m.storeLoginPass = "shop@example.com", "test-password"
-	m.storeLoginBusy = true
-	m.loginBusy = true
+	msg := m.msgPeek()
+	m.loginEmail.Set("ada@example.com")
+	m.loginPassword.Set("test-password")
+	m.storeLoginEmail.Set("shop@example.com")
+	m.storeLoginPass.Set("test-password")
+	m.storeLoginBusy.Set(true)
+	m.loginBusy.Set(true)
 	tt.Frame()
-	if !tt.HasText(m.msg(nil).AccountSigningIn()) {
+	if !tt.HasText(m.msgPeek().AccountSigningIn()) {
 		t.Fatal("developer sign-in has no loading status on the account page")
 	}
 	if !tt.HasText(msg.StoreAccountSigningIn()) {
@@ -800,10 +801,10 @@ func TestAccountViewAnisette2FAAndToolsActions(t *testing.T) {
 	if !tt.HasText(msg.StoreAccountSigningIn()) || tt.HasText(msg.StoreAccountSignInBtn()) {
 		t.Fatal("store tab should show loading status while store sign-in is running")
 	}
-	m.storeLoginBusy = false
-	m.storeLoginErr = "store sign-in failed"
+	m.storeLoginBusy.Set(false)
+	m.storeLoginErr.Set("store sign-in failed")
 	tt.Frame()
-	if !tt.HasText(msg.StoreAccountSignInBtn()) || !tt.HasText(m.storeLoginErr) || tt.HasText(msg.StoreAccountSigningIn()) {
+	if !tt.HasText(msg.StoreAccountSignInBtn()) || !tt.HasText(m.storeLoginErr.Peek()) || tt.HasText(msg.StoreAccountSigningIn()) {
 		t.Fatal("App Store form should be available for retry after sign-in fails")
 	}
 	if err := tt.Click(msg.AccountTabDeveloper()); err != nil {
@@ -812,15 +813,18 @@ func TestAccountViewAnisette2FAAndToolsActions(t *testing.T) {
 	if err := tt.Click("首页"); err != nil {
 		t.Fatal(err)
 	}
-	if !tt.HasText(m.msg(nil).AccountSigningIn()) {
+	if !tt.HasText(m.msgPeek().AccountSigningIn()) {
 		t.Fatal("sign-in status disappeared after switching pages")
 	}
 
 	done := make(chan appleauth.TwoFactorResponse, 1)
-	m.twoFactorPrompt = &appleauth.TwoFactorPrompt{}
+	m.mu.Lock()
 	m.twoFactorRespCh = done
+	m.mu.Unlock()
+	m.twoFactorPrompt.Set(&appleauth.TwoFactorPrompt{})
+	m.twoFactorAwaiting.Set(true)
 	tt.Frame()
-	if tt.HasText("验证并继续") || tt.HasText(m.msg(nil).AccountSigningIn()) {
+	if tt.HasText("验证并继续") || tt.HasText(m.msgPeek().AccountSigningIn()) {
 		t.Fatal("verification should wait for user input without blocking navigation")
 	}
 	if err := tt.Click("Apple 账号"); err != nil {
@@ -835,7 +839,7 @@ func TestAccountViewAnisette2FAAndToolsActions(t *testing.T) {
 	if err := tt.Click("输入验证码"); err != nil {
 		t.Fatal(err)
 	}
-	m.twoFactorCode = "654321"
+	m.twoFactorCode.Set("654321")
 	tt.Frame()
 	if err := tt.Click("验证并继续"); err != nil {
 		t.Fatal(err)
@@ -848,24 +852,25 @@ func TestAccountViewAnisette2FAAndToolsActions(t *testing.T) {
 	default:
 		t.Fatal("verification did not submit a response")
 	}
-	if m.section != "设备" || !tt.HasText(m.msg(nil).AccountSigningIn()) {
+	if m.section.Peek() != "设备" || !tt.HasText(m.msgPeek().AccountSigningIn()) {
 		t.Fatal("submitting the code should resume background sign-in on the current page")
 	}
-	m.loginBusy = false
-	m.loginErr = "developer sign-in failed"
+	m.loginBusy.Set(false)
+	m.loginErr.Set("developer sign-in failed")
 	if err := tt.Click("Apple 账号"); err != nil {
 		t.Fatal(err)
 	}
-	if !tt.HasText(msg.AccountSignInBtn()) || !tt.HasText(m.loginErr) || tt.HasText(msg.AccountSigningIn()) {
+	if !tt.HasText(msg.AccountSignInBtn()) || !tt.HasText(m.loginErr.Peek()) || tt.HasText(msg.AccountSigningIn()) {
 		t.Fatal("developer form should be available for retry after sign-in fails")
 	}
-	if m.loginEmail != "ada@example.com" || m.storeLoginEmail != "shop@example.com" {
+	if m.loginEmail.Peek() != "ada@example.com" || m.storeLoginEmail.Peek() != "shop@example.com" {
 		t.Fatal("retry should preserve the entered account address")
 	}
 
 	// Signed-in state shows team & certs section
 	mgr.signedIn = true
 	mgr.email = "ada@example.com"
+	m.bumpAccounts()
 	tt.Frame()
 	if !tt.HasText("已登录：ada@example.com") || !tt.HasText("开发证书与 App ID 名额") {
 		t.Fatalf("signed-in account view missing details: %q", tt.Texts())
@@ -888,10 +893,8 @@ func TestAccountViewAnisette2FAAndToolsActions(t *testing.T) {
 		t.Fatalf("device view missing phase 2 install/pairing/devmode actions: %q", tt.Texts())
 	}
 	// Post-install checklist renders after tool installation completes
-	m.mu.Lock()
-	m.toolInstallDone = true
-	m.toolInstallMsg = "安装完成：com.SideStore.SideStore.T1"
-	m.mu.Unlock()
+	m.toolInstallDone.Set(true)
+	m.toolInstallMsg.Set("安装完成：com.SideStore.SideStore.T1")
 	tt.Frame()
 	if !tt.HasText("安装后在 iPhone 上的必做步骤") || !tt.HasText("VPN 与设备管理") {
 		t.Fatalf("expected post-install Developer Mode & Trust checklist: %q", tt.Texts())
@@ -941,20 +944,20 @@ func TestStartupSessionRecoveryKeepsStoreUsable(t *testing.T) {
 		storeSession:   account.Unavailable{}.Store(),
 	}
 	m := New(app.Services{Accounts: mgr})
-	m.language = "zh-Hans"
-	m.storeQuery = "example"
+	m.language.Set("zh-Hans")
+	m.storeQuery.Set("example")
 	m.RestoreAccountSessions(ctx)
 	tt := ui.NewTester(m.view, 960, 640)
-	waitForRecovery := func(pending *bool) {
+	waitForRecovery := func(sig *ui.Signal[bool]) {
 		t.Helper()
 		timer := time.NewTimer(2 * time.Second)
 		defer timer.Stop()
 		ticker := time.NewTicker(time.Millisecond)
 		defer ticker.Stop()
 		for {
-			m.mu.Lock()
-			restoring := *pending
-			m.mu.Unlock()
+			m.uiMu.Lock()
+			restoring := sig.Peek()
+			m.uiMu.Unlock()
 			if !restoring {
 				return
 			}
@@ -965,7 +968,7 @@ func TestStartupSessionRecoveryKeepsStoreUsable(t *testing.T) {
 			}
 		}
 	}
-	msg := m.msg(nil)
+	msg := m.msgPeek()
 	storeStatus, devStatus := msg.StoreAccountRestoringSession(), msg.AccountRestoringSession()
 	if !tt.HasText(storeStatus) || !tt.HasText(devStatus) {
 		t.Fatal("startup recovery status is missing on the home page")
@@ -992,7 +995,7 @@ func TestStartupSessionRecoveryKeepsStoreUsable(t *testing.T) {
 		t.Fatalf("store tab should indicate restoring state: %+v ok=%v", storeTab, ok)
 	}
 	close(storeReady)
-	waitForRecovery(&m.storeRestoring)
+	waitForRecovery(m.storeRestoring)
 	tt.Frame()
 	if tt.HasText(storeStatus) || !tt.HasText(msg.StoreAccountSignedIn("shop@example.com")) || !tt.HasText(devStatus) {
 		t.Fatal("restored store account should appear while developer recovery is still pending")
@@ -1003,11 +1006,11 @@ func TestStartupSessionRecoveryKeepsStoreUsable(t *testing.T) {
 	if err := tt.Click(msg.NavStore()); err != nil {
 		t.Fatal(err)
 	}
-	if m.storeCountry != "JP" {
-		t.Fatalf("default storefront after recovery = %q, want JP", m.storeCountry)
+	if m.storeCountry.Peek() != "JP" {
+		t.Fatalf("default storefront after recovery = %q, want JP", m.storeCountry.Peek())
 	}
 	close(developerReady)
-	waitForRecovery(&m.developerRestoring)
+	waitForRecovery(m.developerRestoring)
 	tt.Frame()
 	if tt.HasText(devStatus) {
 		t.Fatal("developer recovery status remained after recovery finished")
@@ -1016,18 +1019,21 @@ func TestStartupSessionRecoveryKeepsStoreUsable(t *testing.T) {
 
 func TestStoreVerificationKeepsCompactWorkspaceUsable(t *testing.T) {
 	m, tt := newTest(t, false)
-	tt.SetSize(540, 460)
+	tt.Resize(540, 460)
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true, TextScale: 1})
-	m.storeLoginBusy = true
+	m.storeLoginBusy.Set(true)
 	tt.Frame()
-	status := m.msg(nil).StoreAccountSigningIn()
+	status := m.msgPeek().StoreAccountSigningIn()
 	if _, ok := tt.AccessByRole(ui.RoleStatus, status); !ok {
 		t.Fatal("background store sign-in status missing under Reduce Motion")
 	}
 
 	code := make(chan string, 1)
-	m.store2FAEmail = "shop@example.com"
+	m.mu.Lock()
 	m.store2FARespCh = code
+	m.mu.Unlock()
+	m.store2FAEmail.Set("shop@example.com")
+	m.store2FAAwaiting.Set(true)
 	tt.Frame()
 	if err := tt.Click("设备"); err != nil {
 		t.Fatal(err)
@@ -1035,7 +1041,7 @@ func TestStoreVerificationKeepsCompactWorkspaceUsable(t *testing.T) {
 	if err := tt.Click("输入验证码"); err != nil {
 		t.Fatal(err)
 	}
-	if !tt.HasText(m.msg(nil).Store2FADesc("shop@example.com")) {
+	if !tt.HasText(m.msgPeek().Store2FADesc("shop@example.com")) {
 		t.Fatal("store verification dialog did not open")
 	}
 	if err := tt.Click("取消"); err != nil {
@@ -1049,9 +1055,9 @@ func TestStoreVerificationKeepsCompactWorkspaceUsable(t *testing.T) {
 	default:
 		t.Fatal("cancel did not release the pending verification")
 	}
-	m.storeLoginBusy = false
+	m.storeLoginBusy.Set(false)
 	tt.Frame()
-	if m.section != "设备" || tt.HasText(status) || tt.HasText("输入验证码") {
+	if m.section.Peek() != "设备" || tt.HasText(status) || tt.HasText("输入验证码") {
 		t.Fatal("completed store sign-in should clear the footer without changing pages")
 	}
 }
@@ -1075,8 +1081,7 @@ func TestRoutePrecheckLoginFloatingOverlayReturnAndLCPlacement(t *testing.T) {
 		t.Fatalf("expected LiveContainer team apps in sideloadedApps, got %+v", m.sideloadedApps())
 	}
 
-	m.mu.Lock()
-	m.files = []archiveState{{
+	m.files.Set([]archiveState{{
 		path:  "PiliPlus.ipa",
 		ready: true,
 		report: ipa.Report{
@@ -1084,10 +1089,9 @@ func TestRoutePrecheckLoginFloatingOverlayReturnAndLCPlacement(t *testing.T) {
 			BundleID:    "com.example.piliplus",
 			Version:     "2.2.1",
 		},
-	}}
-	m.section = "文件"
-	m.taskStage = 2
-	m.mu.Unlock()
+	}})
+	m.section.Set("文件")
+	m.taskStage.Set(2)
 	tt.Frame()
 
 	// Pick LiveContainer route and verify inside/outside choice + login jump button
@@ -1100,8 +1104,8 @@ func TestRoutePrecheckLoginFloatingOverlayReturnAndLCPlacement(t *testing.T) {
 	if err := tt.Click("装在 LiveContainer 外面（主屏幕独立 App）"); err != nil {
 		t.Fatal(err)
 	}
-	if m.lcPlacement != "outside" {
-		t.Fatalf("expected lcPlacement=outside, got %q", m.lcPlacement)
+	if m.lcPlacement.Peek() != "outside" {
+		t.Fatalf("expected lcPlacement=outside, got %q", m.lcPlacement.Peek())
 	}
 	if err := tt.Click("装在 LiveContainer 里面（推荐节省名额）"); err != nil {
 		t.Fatal(err)
@@ -1111,13 +1115,14 @@ func TestRoutePrecheckLoginFloatingOverlayReturnAndLCPlacement(t *testing.T) {
 	if err := tt.Click("去登录 Apple 账号"); err != nil {
 		t.Fatal(err)
 	}
-	if m.section != "账号" || !tt.HasText("返回继续") || !tt.HasText("关闭") {
-		t.Fatalf("floating return overlay missing on account page: section=%s texts=%q", m.section, tt.Texts())
+	if m.section.Peek() != "账号" || !tt.HasText("返回继续") || !tt.HasText("关闭") {
+		t.Fatalf("floating return overlay missing on account page: section=%s texts=%q", m.section.Peek(), tt.Texts())
 	}
 
 	// Simulate login completed -> overlay updates and Return jumps back to Task Route
 	mgr.signedIn = true
 	mgr.email = "ada@example.com"
+	m.bumpAccounts()
 	tt.Frame()
 	if !tt.HasText("已登录 ada@example.com。点击「返回继续」即可回到刚才的侧载流程。") {
 		t.Fatalf("expected ready return message: %q", tt.Texts())
@@ -1125,8 +1130,8 @@ func TestRoutePrecheckLoginFloatingOverlayReturnAndLCPlacement(t *testing.T) {
 	if err := tt.Click("返回继续"); err != nil {
 		t.Fatal(err)
 	}
-	if m.section != "文件" || m.taskStage != 2 {
-		t.Fatalf("expected return to task stage 2, got section=%s stage=%d", m.section, m.taskStage)
+	if m.section.Peek() != "文件" || m.taskStage.Peek() != 2 {
+		t.Fatalf("expected return to task stage 2, got section=%s stage=%d", m.section.Peek(), m.taskStage.Peek())
 	}
 
 	// Advance to Stage 4 (Handoff): LC inside shows Send to LiveContainer Documents + switch to outside option
@@ -1138,8 +1143,8 @@ func TestRoutePrecheckLoginFloatingOverlayReturnAndLCPlacement(t *testing.T) {
 	if err := tt.Click("改到容器外面独立安装"); err != nil {
 		t.Fatal(err)
 	}
-	if m.lcPlacement != "outside" || !tt.HasText("改到容器里面安装") {
-		t.Fatalf("expected switch to outside in stage 4: placement=%s texts=%q", m.lcPlacement, tt.Texts())
+	if m.lcPlacement.Peek() != "outside" || !tt.HasText("改到容器里面安装") {
+		t.Fatalf("expected switch to outside in stage 4: placement=%s texts=%q", m.lcPlacement.Peek(), tt.Texts())
 	}
 }
 
@@ -1161,30 +1166,29 @@ func TestOpenByPathModalAndOpenPaths(t *testing.T) {
 	}
 
 	// Missing file stays open with error message
-	m.openPathInput = filepath.Join(t.TempDir(), "missing.ipa")
+	m.openPathInput.Set(filepath.Join(t.TempDir(), "missing.ipa"))
 	tt.Frame()
 	if err := tt.Click("打开并检查"); err != nil {
 		t.Fatal(err)
 	}
-	if !m.openPathModal || !tt.HasText("找不到该路径或路径是文件夹，请检查后重试。") {
-		t.Fatalf("expected missing path error, modal=%v texts=%q", m.openPathModal, tt.Texts())
+	if !m.openPathModal.Peek() || !tt.HasText("找不到该路径或路径是文件夹，请检查后重试。") {
+		t.Fatalf("expected missing path error, modal=%v texts=%q", m.openPathModal.Peek(), tt.Texts())
 	}
 
 	// Existing file closes modal and inspects file
-	m.openPathInput = ipaPath
+	m.openPathInput.Set(ipaPath)
 	tt.Frame()
 	if err := tt.Click("打开并检查"); err != nil {
 		t.Fatal(err)
 	}
-	if m.openPathModal || len(m.archives()) != 1 || m.archives()[0].path != ipaPath {
-		t.Fatalf("expected modal closed and archive loaded, modal=%v files=%+v", m.openPathModal, m.archives())
+	if m.openPathModal.Peek() || len(m.archives()) != 1 || m.archives()[0].path != ipaPath {
+		t.Fatalf("expected modal closed and archive loaded, modal=%v files=%+v", m.openPathModal.Peek(), m.archives())
 	}
 }
 
 func TestSourceKindSegmentedWrapsWithinBounds(t *testing.T) {
 	m, tt := newTest(t, false)
-	m.mu.Lock()
-	m.files = []archiveState{{
+	m.files.Set([]archiveState{{
 		path:  "PiliPlus.ipa",
 		ready: true,
 		report: ipa.Report{
@@ -1192,28 +1196,29 @@ func TestSourceKindSegmentedWrapsWithinBounds(t *testing.T) {
 			BundleID:    "com.example.piliplus",
 			Version:     "2.2.1",
 		},
-	}}
-	m.section = "文件"
-	m.taskStage = 1
-	m.mu.Unlock()
+	}})
+	m.section.Set("文件")
+	m.taskStage.Set(1)
 
-	for _, sz := range [][2]int{{960, 640}, {540, 460}} {
-		tt.SetSize(sz[0], sz[1])
+	for _, sz := range [][2]float32{{960, 640}, {540, 460}} {
+		tt.Resize(sz[0], sz[1])
 		if sz[0] < 720 {
-			m.narrowDetail = true
+			m.narrowDetail.Set(true)
+			tt.Frame()
+			tt.Scroll(ui.Point{X: 270, Y: 300}, 0, 160)
 			tt.Frame()
 		}
 		group, ok := tt.AccessByRole(ui.RoleRadioGroup, "文件来源备注")
 		if !ok {
-			t.Fatalf("%dx%d: source radio group missing", sz[0], sz[1])
+			t.Fatalf("%gx%g: source radio group missing", sz[0], sz[1])
 		}
 		for _, label := range []string{"开源项目发布包（GitHub Release）", "自己构建 / 导出的包", "本地 IPA（来源未知）"} {
 			opt, ok := tt.AccessByRole(ui.RoleRadio, label)
 			if !ok {
-				t.Fatalf("%dx%d: radio %q missing", sz[0], sz[1], label)
+				t.Fatalf("%gx%g: radio %q missing", sz[0], sz[1], label)
 			}
 			if opt.Bounds.X+opt.Bounds.W > group.Bounds.X+group.Bounds.W+1 {
-				t.Fatalf("%dx%d: option %q overflowed group: opt=%+v group=%+v", sz[0], sz[1], label, opt.Bounds, group.Bounds)
+				t.Fatalf("%gx%g: option %q overflowed group: opt=%+v group=%+v", sz[0], sz[1], label, opt.Bounds, group.Bounds)
 			}
 		}
 	}
@@ -1221,8 +1226,8 @@ func TestSourceKindSegmentedWrapsWithinBounds(t *testing.T) {
 	if err := tt.Click("自己构建 / 导出的包"); err != nil {
 		t.Fatal(err)
 	}
-	if m.sourceKind != "self" {
-		t.Fatalf("expected sourceKind=self after click, got %q", m.sourceKind)
+	if m.sourceKind.Peek() != "self" {
+		t.Fatalf("expected sourceKind=self after click, got %q", m.sourceKind.Peek())
 	}
 }
 
@@ -1275,36 +1280,32 @@ func TestToolInstallConfirmModalAndLCAdvancedGuides(t *testing.T) {
 	if err := tt.Click("安装 SideStore"); err != nil {
 		t.Fatal(err)
 	}
-	if !tt.HasText("确认安装 SideStore") || !tt.HasText(m.msg(nil).ToolConfirmConflictEmbedded()) {
+	if !tt.HasText("确认安装 SideStore") || !tt.HasText(m.msgPeek().ToolConfirmConflictEmbedded()) {
 		t.Fatalf("expected tool confirm modal with conflict warning: %q", tt.Texts())
 	}
 	if err := tt.Click("取消"); err != nil {
 		t.Fatal(err)
 	}
-	if m.pendingToolInstall != "" || tt.HasText("确认安装 SideStore") {
+	if m.pendingToolInstall.Peek() != "" || tt.HasText("确认安装 SideStore") {
 		t.Fatalf("expected confirm modal closed after cancel")
 	}
 
 	// Stage 4 offers help for LiveContainer apps.
-	m.mu.Lock()
-	m.installRoute = "livecontainer"
-	m.lcPlacement = "inside"
-	m.section = "交接"
-	m.taskStage = 4
-	m.mu.Unlock()
+	m.installRoute.Set("livecontainer")
+	m.lcPlacement.Set("inside")
+	m.section.Set("交接")
+	m.taskStage.Set(4)
 	tt.Frame()
-	if !tt.HasText(m.msg(nil).LcAdvancedTitle()) {
+	if !tt.HasText(m.msgPeek().LcAdvancedTitle()) {
 		t.Fatalf("expected LC advanced usage collapsible in stage 4: %q", tt.Texts())
 	}
 }
 
 func TestRevokeCertConfirmModalAndArchiveRemove(t *testing.T) {
 	m, tt := newTest(t, false)
-	m.mu.Lock()
-	m.files = []archiveState{{path: "A.ipa", ready: true, report: ipa.Report{DisplayName: "AppA", BundleID: "com.example.a"}}}
-	m.section = "文件"
-	m.taskStage = 1
-	m.mu.Unlock()
+	m.files.Set([]archiveState{{path: "A.ipa", ready: true, report: ipa.Report{DisplayName: "AppA", BundleID: "com.example.a"}}})
+	m.section.Set("文件")
+	m.taskStage.Set(1)
 	tt.Frame()
 	if err := tt.Click("移除"); err != nil {
 		t.Fatal(err)
@@ -1313,13 +1314,11 @@ func TestRevokeCertConfirmModalAndArchiveRemove(t *testing.T) {
 		t.Fatalf("expected archive removed, got %d", len(m.archives()))
 	}
 
-	m.mu.Lock()
-	m.pendingRevokeCert = &devportal.DevelopmentCertificate{
+	m.pendingRevokeCert.Set(&devportal.DevelopmentCertificate{
 		Name:         "iOS Development",
 		SerialNumber: "SER123",
 		MachineName:  "koiside",
-	}
-	m.mu.Unlock()
+	})
 	tt.Frame()
 	if !tt.HasText("确认吊销开发证书？") || !tt.HasText("SER123") {
 		t.Fatalf("expected revoke cert confirm modal: %q", tt.Texts())
@@ -1327,40 +1326,39 @@ func TestRevokeCertConfirmModalAndArchiveRemove(t *testing.T) {
 	if err := tt.Click("取消"); err != nil {
 		t.Fatal(err)
 	}
-	if m.pendingRevokeCert != nil {
+	if m.pendingRevokeCert.Peek() != nil {
 		t.Fatal("expected pendingRevokeCert cleared on cancel")
 	}
 }
 
 func TestSidebarCollapseToIconRailAndResponsiveBreakpoints(t *testing.T) {
 	m, tt := newTest(t, false)
-	tt.SetSize(960, 640)
-	if m.sidebarCollapsed {
+	tt.Resize(960, 640)
+	if m.sidebarCollapsed.Peek() {
 		t.Fatal("sidebar should start expanded")
 	}
 	if err := tt.Click("收起侧栏"); err != nil {
 		t.Fatal(err)
 	}
-	if !m.sidebarCollapsed {
+	if !m.sidebarCollapsed.Peek() {
 		t.Fatal("expected sidebarCollapsed=true after clicking collapse")
 	}
 	// Collapsed icon rail still switches sections
 	if err := tt.Click("设备"); err != nil {
 		t.Fatal(err)
 	}
-	if m.section != "设备" {
-		t.Fatalf("expected section=设备 from icon rail, got %s", m.section)
+	if m.section.Peek() != "设备" {
+		t.Fatalf("expected section=设备 from icon rail, got %s", m.section.Peek())
 	}
 	if err := tt.Click("展开侧栏"); err != nil {
 		t.Fatal(err)
 	}
-	if m.sidebarCollapsed {
+	if m.sidebarCollapsed.Peek() {
 		t.Fatal("expected sidebarCollapsed=false after clicking expand")
 	}
 
 	// Medium window (800x600) stacks two-column task layouts cleanly without clipping
-	m.mu.Lock()
-	m.files = []archiveState{{
+	m.files.Set([]archiveState{{
 		path:  "PiliPlus.ipa",
 		ready: true,
 		report: ipa.Report{
@@ -1368,11 +1366,10 @@ func TestSidebarCollapseToIconRailAndResponsiveBreakpoints(t *testing.T) {
 			BundleID:    "com.example.piliplus",
 			Version:     "2.2.1",
 		},
-	}}
-	m.section = "文件"
-	m.taskStage = 2
-	m.mu.Unlock()
-	tt.SetSize(800, 600)
+	}})
+	m.section.Set("文件")
+	m.taskStage.Set(2)
+	tt.Resize(800, 600)
 	if !tt.HasText("按此路线继续") || !tt.HasText("PiliPlus") {
 		t.Fatalf("medium window stage 2 missing content: %q", tt.Texts())
 	}
@@ -1387,13 +1384,11 @@ func TestStoreViewAndSinfWorkbenchDirectInstall(t *testing.T) {
 		t.Fatalf("expected store view text, got %q", tt.Texts())
 	}
 
-	m.mu.Lock()
-	m.storeResults = []appstore.Software{
+	m.storeResults.Set([]appstore.Software{
 		{ID: 1, Name: "FirstApp", BundleID: "com.example.first", Version: "1.0.0", FormattedPrice: "Free"},
 		{ID: 2, Name: "SecondApp", BundleID: "com.example.second", Version: "2.3.4", FormattedPrice: "Free", ArtistName: "Acme"},
-	}
-	m.storeSelected = 0
-	m.mu.Unlock()
+	})
+	m.storeSelected.Set(0)
 	tt.Frame()
 	if err := tt.Click("SecondApp"); err != nil {
 		t.Fatal(err)
@@ -1403,23 +1398,22 @@ func TestStoreViewAndSinfWorkbenchDirectInstall(t *testing.T) {
 	}
 
 	// Compact breakpoint drills into detail view and supports returning via top-bar back button
-	tt.SetSize(600, 560)
+	tt.Resize(600, 560)
 	if err := tt.Click("FirstApp"); err != nil {
 		t.Fatal(err)
 	}
-	if !m.storeNarrowDetail || !tt.HasText("com.example.first") {
-		t.Fatalf("expected compact drill-down to FirstApp, storeNarrowDetail=%v texts=%q", m.storeNarrowDetail, tt.Texts())
+	if !m.storeNarrowDetail.Peek() || !tt.HasText("com.example.first") {
+		t.Fatalf("expected compact drill-down to FirstApp, storeNarrowDetail=%v texts=%q", m.storeNarrowDetail.Peek(), tt.Texts())
 	}
 	if err := tt.Click("‹ 返回"); err != nil {
 		t.Fatal(err)
 	}
-	if m.storeNarrowDetail || !tt.HasText("SecondApp") {
-		t.Fatalf("expected compact back to restore search list, storeNarrowDetail=%v texts=%q", m.storeNarrowDetail, tt.Texts())
+	if m.storeNarrowDetail.Peek() || !tt.HasText("SecondApp") {
+		t.Fatalf("expected compact back to restore search list, storeNarrowDetail=%v texts=%q", m.storeNarrowDetail.Peek(), tt.Texts())
 	}
-	tt.SetSize(1180, 860)
+	tt.Resize(1180, 860)
 
-	m.mu.Lock()
-	m.files = []archiveState{{
+	m.files.Set([]archiveState{{
 		path:  "/tmp/WeChat.ipa",
 		ready: true,
 		report: ipa.Report{
@@ -1429,11 +1423,10 @@ func TestStoreViewAndSinfWorkbenchDirectInstall(t *testing.T) {
 			HasSinf:     true,
 			Findings:    []ipa.Finding{{Code: "fairplay", Severity: ipa.Block}},
 		},
-	}}
-	m.selected = 0
-	m.section = "文件"
-	m.taskStage = 1
-	m.mu.Unlock()
+	}})
+	m.selected.Set(0)
+	m.section.Set("文件")
+	m.taskStage.Set(1)
 	tt.Frame()
 	if !tt.HasText("已包含 App Store 授权 (SINF)") || !tt.HasText("直接通过 USB 安装正版包") {
 		t.Fatalf("expected Store SINF direct install option in workbench, got %q", tt.Texts())
@@ -1450,28 +1443,28 @@ func TestMotionTransitionsAndReduceMotionRespect(t *testing.T) {
 	if err := tt.Click("收起侧栏"); err != nil {
 		t.Fatal(err)
 	}
-	if !m.sidebarCollapsed {
+	if !m.sidebarCollapsed.Peek() {
 		t.Fatal("expected sidebar collapsed")
 	}
 	if err := tt.Click("展开侧栏"); err != nil {
 		t.Fatal(err)
 	}
-	if m.sidebarCollapsed {
+	if m.sidebarCollapsed.Peek() {
 		t.Fatal("expected sidebar expanded")
 	}
 
 	// 2. Navigation switching and device status pulse transition cleanly
-	m.devices = []device.Device{{ID: 1, ConnectionType: "USB"}}
+	m.devices.Set([]device.Device{{ID: 1, ConnectionType: "USB"}})
 	tt.Frame()
 	if err := tt.Click("设置"); err != nil {
 		t.Fatal(err)
 	}
-	if m.section != "设置" {
-		t.Fatalf("expected section=设置, got %s", m.section)
+	if m.section.Peek() != "设置" {
+		t.Fatalf("expected section=设置, got %s", m.section.Peek())
 	}
 
 	// 3. Invalid bundle ID triggers error feedback and shake path without panic
-	m.files = []archiveState{{
+	m.files.Set([]archiveState{{
 		path:  "/tmp/Demo.ipa",
 		ready: true,
 		report: ipa.Report{
@@ -1479,10 +1472,10 @@ func TestMotionTransitionsAndReduceMotionRespect(t *testing.T) {
 			BundleID:    "com.example.demo",
 			Version:     "1.0.0",
 		},
-	}}
-	m.selected = 0
-	m.section = "差异"
-	m.editBundleID = "bad bundle id!"
+	}})
+	m.selected.Set(0)
+	m.section.Set("差异")
+	m.editBundleID.Set("bad bundle id!")
 	tt.Frame()
 	if !tt.HasText("Bundle ID") {
 		t.Fatalf("expected diff view bundle ID error, texts=%q", tt.Texts())
@@ -1490,40 +1483,35 @@ func TestMotionTransitionsAndReduceMotionRespect(t *testing.T) {
 
 	// 4. ReduceMotion keeps all interactions & progress states immediate and valid
 	tt.SetPreferences(ui.Preferences{ReduceMotion: true, TextScale: 1})
-	m.mu.Lock()
-	m.toolInstalling = true
-	m.toolInstallPct = 65
-	m.toolInstallMsg = "upload_ipa"
-	m.mu.Unlock()
-	m.section = "设备"
+	m.toolInstalling.Set(true)
+	m.toolInstallPct.Set(65)
+	m.toolInstallMsg.Set("upload_ipa")
+	m.section.Set("设备")
 	tt.Frame()
 	if bar, ok := tt.AccessByRole(ui.RoleProgress, "upload_ipa"); !ok || bar.Now != 0.65 {
 		t.Fatalf("install in progress should expose 65%%, got %+v (found %v)", bar, ok)
 	}
-	m.mu.Lock()
-	m.toolInstalling = false
-	m.toolInstallDone = true
-	m.toolInstallMsg = "安装完成：com.example.demo"
-	m.mu.Unlock()
+	m.toolInstalling.Set(false)
+	m.toolInstallDone.Set(true)
+	m.toolInstallMsg.Set("安装完成：com.example.demo")
 	tt.Frame()
-	if bar, ok := tt.AccessByRole(ui.RoleProgress, m.toolInstallMsg); !ok || bar.Now != 1 {
+	if bar, ok := tt.AccessByRole(ui.RoleProgress, m.toolInstallMsg.Peek()); !ok || bar.Now != 1 {
 		t.Fatalf("successful install should expose 100%%, got %+v (found %v)", bar, ok)
 	}
 	if err := tt.Click("首页"); err != nil {
 		t.Fatal(err)
 	}
-	if m.section != "准备" {
-		t.Fatalf("expected section=准备 under ReduceMotion, got %s", m.section)
+	if m.section.Peek() != "准备" {
+		t.Fatalf("expected section=准备 under ReduceMotion, got %s", m.section.Peek())
 	}
 }
 
 func TestButtonsDisabledWhenDeviceDisconnectedWithTooltip(t *testing.T) {
 	m, tt := newTest(t, false)
-	needDevTip := m.msg(nil).ToolInstallNeedDevice()
+	needDevTip := m.msgPeek().ToolInstallNeedDevice()
 
 	// 1. Stage 1: Store SINF direct install requires connected device
-	m.mu.Lock()
-	m.files = []archiveState{{
+	m.files.Set([]archiveState{{
 		path:  "/tmp/StoreApp.ipa",
 		ready: true,
 		report: ipa.Report{
@@ -1533,27 +1521,26 @@ func TestButtonsDisabledWhenDeviceDisconnectedWithTooltip(t *testing.T) {
 			HasSinf:     true,
 			Findings:    []ipa.Finding{{Code: "fairplay", Severity: ipa.Block}},
 		},
-	}}
-	m.selected = 0
-	m.section = "文件"
-	m.taskStage = 1
-	m.devices = nil
-	m.directInstallOn = false
-	m.mu.Unlock()
+	}})
+	m.selected.Set(0)
+	m.section.Set("文件")
+	m.taskStage.Set(1)
+	m.devices.Set(nil)
+	m.directInstallOn.Set(false)
 	tt.Frame()
 
-	sinfBtnLabel := m.msg(nil).StoreSinfDirectInstallBtn()
+	sinfBtnLabel := m.msgPeek().StoreSinfDirectInstallBtn()
 	_ = tt.Click(sinfBtnLabel)
-	if m.directInstallOn {
+	if m.directInstallOn.Peek() {
 		t.Fatalf("expected %q not to trigger directInstallOn when disconnected", sinfBtnLabel)
 	}
 	sinfBox, ok := tt.Find(sinfBtnLabel)
 	if !ok {
 		t.Fatalf("could not find %q", sinfBtnLabel)
 	}
-	tt.Move(0, 0)
+	tt.MoveTo(ui.Point{})
 	tt.Frame()
-	tt.Move(sinfBox.X+sinfBox.W/2, sinfBox.Y+sinfBox.H/2)
+	tt.MoveTo(ui.Point{X: sinfBox.X + sinfBox.W/2, Y: sinfBox.Y + sinfBox.H/2})
 	tt.Frame()
 	tt.Advance(700 * time.Millisecond)
 	tt.Frame()
@@ -1562,25 +1549,23 @@ func TestButtonsDisabledWhenDeviceDisconnectedWithTooltip(t *testing.T) {
 	}
 
 	// 2. Stage 4: Handoff and Direct Install require connected device
-	m.mu.Lock()
-	m.section = "交接"
-	m.taskStage = 4
-	m.transferring = false
-	m.mu.Unlock()
+	m.section.Set("交接")
+	m.taskStage.Set(4)
+	m.transferring.Set(false)
 	tt.Frame()
 
-	directInstallLabel := m.msg(nil).TransferDirectInstallBtn()
+	directInstallLabel := m.msgPeek().TransferDirectInstallBtn()
 	_ = tt.Click(directInstallLabel)
-	if m.directInstallOn {
+	if m.directInstallOn.Peek() {
 		t.Fatalf("expected %q not to trigger when disconnected", directInstallLabel)
 	}
 	directBox, ok := tt.Find(directInstallLabel)
 	if !ok {
 		t.Fatalf("could not find %q", directInstallLabel)
 	}
-	tt.Move(0, 0)
+	tt.MoveTo(ui.Point{})
 	tt.Frame()
-	tt.Move(directBox.X+directBox.W/2, directBox.Y+directBox.H/2)
+	tt.MoveTo(ui.Point{X: directBox.X + directBox.W/2, Y: directBox.Y + directBox.H/2})
 	tt.Frame()
 	tt.Advance(700 * time.Millisecond)
 	tt.Frame()
@@ -1589,30 +1574,28 @@ func TestButtonsDisabledWhenDeviceDisconnectedWithTooltip(t *testing.T) {
 	}
 
 	// 3. Device View: Tool install and Pairing buttons require connected device
-	m.mu.Lock()
-	m.section = "设备"
-	m.pendingToolInstall = ""
-	m.pairingBusy = false
-	m.mu.Unlock()
+	m.section.Set("设备")
+	m.pendingToolInstall.Set("")
+	m.pairingBusy.Set(false)
 	tt.Frame()
 
-	ssInstallLabel := m.msg(nil).ToolInstallSideStoreBtn()
+	ssInstallLabel := m.msgPeek().ToolInstallSideStoreBtn()
 	_ = tt.Click(ssInstallLabel)
-	if m.pendingToolInstall != "" {
+	if m.pendingToolInstall.Peek() != "" {
 		t.Fatalf("expected %q not to open confirm modal when disconnected", ssInstallLabel)
 	}
-	pairingPlaceLabel := m.msg(nil).PairingOneClickBtn()
+	pairingPlaceLabel := m.msgPeek().PairingOneClickBtn()
 	_ = tt.Click(pairingPlaceLabel)
-	if m.pairingBusy {
+	if m.pairingBusy.Peek() {
 		t.Fatalf("expected %q not to trigger pairing when disconnected", pairingPlaceLabel)
 	}
 	ssBox, ok := tt.Find(ssInstallLabel)
 	if !ok {
 		t.Fatalf("could not find %q", ssInstallLabel)
 	}
-	tt.Move(0, 0)
+	tt.MoveTo(ui.Point{})
 	tt.Frame()
-	tt.Move(ssBox.X+ssBox.W/2, ssBox.Y+ssBox.H/2)
+	tt.MoveTo(ui.Point{X: ssBox.X + ssBox.W/2, Y: ssBox.Y + ssBox.H/2})
 	tt.Frame()
 	tt.Advance(700 * time.Millisecond)
 	tt.Frame()
@@ -1621,29 +1604,27 @@ func TestButtonsDisabledWhenDeviceDisconnectedWithTooltip(t *testing.T) {
 	}
 
 	// 4. Store View: Download and direct install button requires connected device
-	m.mu.Lock()
-	m.section = "商店"
-	m.devices = nil
-	m.storeResults = []appstore.Software{{
+	m.section.Set("商店")
+	m.devices.Set(nil)
+	m.storeResults.Set([]appstore.Software{{
 		ID:             101,
 		Name:           "TestStoreApp",
 		BundleID:       "com.example.teststore",
 		Version:        "1.0.0",
 		ArtistName:     "Test Dev",
 		FormattedPrice: "Free",
-	}}
-	m.storeSelected = 0
-	m.mu.Unlock()
+	}})
+	m.storeSelected.Set(0)
 	tt.Frame()
 
-	storeInstallLabel := m.msg(nil).StoreDownloadInstallBtn()
+	storeInstallLabel := m.msgPeek().StoreDownloadInstallBtn()
 	storeBox, ok := tt.Find(storeInstallLabel)
 	if !ok {
 		t.Fatalf("could not find %q", storeInstallLabel)
 	}
-	tt.Move(0, 0)
+	tt.MoveTo(ui.Point{})
 	tt.Frame()
-	tt.Move(storeBox.X+storeBox.W/2, storeBox.Y+storeBox.H/2)
+	tt.MoveTo(ui.Point{X: storeBox.X + storeBox.W/2, Y: storeBox.Y + storeBox.H/2})
 	tt.Frame()
 	tt.Advance(700 * time.Millisecond)
 	tt.Frame()
@@ -1658,7 +1639,7 @@ func TestButtonsDisabledWhenDeviceDisconnectedWithTooltip(t *testing.T) {
 		SideStoreEmbedded: false,
 		USBVerified:       true,
 	}, nil)
-	m.section = "设备"
+	m.section.Set("设备")
 	tt.Frame()
 
 	if err := tt.Click(ssInstallLabel); err != nil {
@@ -1668,8 +1649,7 @@ func TestButtonsDisabledWhenDeviceDisconnectedWithTooltip(t *testing.T) {
 
 func TestHandoffCountsEveryExtensionItRegisters(t *testing.T) {
 	m, tt := newTest(t, false)
-	m.mu.Lock()
-	m.files = []archiveState{{
+	m.files.Set([]archiveState{{
 		path:  "/tmp/Ext.ipa",
 		ready: true,
 		report: ipa.Report{
@@ -1682,11 +1662,10 @@ func TestHandoffCountsEveryExtensionItRegisters(t *testing.T) {
 				{Path: "Payload/Ext.app/PlugIns/Deep/Nested.appex", Kind: "extension", BundleID: "com.example.ext.nested.TEAM"},
 			},
 		},
-	}}
-	m.selected = 0
-	m.section = "交接"
-	m.taskStage = 4
-	m.mu.Unlock()
+	}})
+	m.selected.Set(0)
+	m.section.Set("交接")
+	m.taskStage.Set(4)
 	tt.Frame()
 
 	const note = "此 IPA 含 2 个扩展"
@@ -1701,13 +1680,13 @@ func TestHandoffCountsEveryExtensionItRegisters(t *testing.T) {
 	if box, ok := tt.AccessByRole(ui.RoleCheckBox, toggle); !ok || !box.Checked {
 		t.Fatalf("skip toggle did not stay checked: %+v (found %v)", box, ok)
 	}
-	if m.skipExtensionsFor != "/tmp/Ext.ipa" {
-		t.Fatalf("skip choice not remembered for this IPA: %q", m.skipExtensionsFor)
+	if m.skipExtensionsFor.Peek() != "/tmp/Ext.ipa" {
+		t.Fatalf("skip choice not remembered for this IPA: %q", m.skipExtensionsFor.Peek())
 	}
 
-	m.mu.Lock()
-	m.files[0].report.Components = m.files[0].report.Components[:1]
-	m.mu.Unlock()
+	fs := append([]archiveState(nil), m.files.Peek()...)
+	fs[0].report.Components = fs[0].report.Components[:1]
+	m.files.Set(fs)
 	tt.Frame()
 	if tt.HasText(note) || tt.HasText(toggle) {
 		t.Fatalf("extension controls must disappear without extensions, got %q", tt.Texts())

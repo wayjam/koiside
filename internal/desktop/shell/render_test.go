@@ -24,11 +24,11 @@ func TestRenderScreenshots(t *testing.T) {
 	renderAndSave := func(filename string, w, h int, dark bool, lang string, setup func(m *Model)) {
 		m := Open(nil, services)
 		if dark {
-			m.appearance = "dark"
+			m.appearance.Set("dark")
 		} else {
-			m.appearance = "light"
+			m.appearance.Set("light")
 		}
-		m.language = lang
+		m.language.Set(lang)
 		if setup != nil {
 			setup(m)
 		}
@@ -78,55 +78,55 @@ func TestRenderScreenshots(t *testing.T) {
 
 	// 1. Home view (zh-Hans & en)
 	renderAndSave("01_home_light_zh.png", 960, 640, false, "zh-Hans", func(m *Model) {
-		m.section = "准备"
-		m.devices = []device.Device{{ID: 1, ConnectionType: "USB"}}
-		m.files = sampleFiles
-		m.taskStage = 2
+		m.section.Set("准备")
+		m.devices.Set([]device.Device{{ID: 1, ConnectionType: "USB"}})
+		m.files.Set(sampleFiles)
+		m.taskStage.Set(2)
 	})
 	renderAndSave("01_home_dark_en.png", 960, 640, true, "en", func(m *Model) {
-		m.section = "准备"
-		m.devices = []device.Device{{ID: 1, ConnectionType: "USB"}}
-		m.files = sampleFiles
+		m.section.Set("准备")
+		m.devices.Set([]device.Device{{ID: 1, ConnectionType: "USB"}})
+		m.files.Set(sampleFiles)
 	})
 
 	// 2. Task Stage 2 (Route selection) & Stage 3 (Prepare choice)
 	renderAndSave("02_route_light_zh.png", 960, 640, false, "zh-Hans", func(m *Model) {
-		m.section = "文件"
-		m.taskStage = 2
-		m.installRoute = "livecontainer"
-		m.files = sampleFiles
+		m.section.Set("文件")
+		m.taskStage.Set(2)
+		m.installRoute.Set("livecontainer")
+		m.files.Set(sampleFiles)
 	})
 	renderAndSave("02_prepare_choice_dark_en.png", 960, 640, true, "en", func(m *Model) {
-		m.section = "文件"
-		m.taskStage = 3
-		m.files = sampleFiles
+		m.section.Set("文件")
+		m.taskStage.Set(3)
+		m.files.Set(sampleFiles)
 	})
 
 	// 3. Edit & Review Diff
 	renderAndSave("03_diff_dark_en.png", 960, 640, true, "en", func(m *Model) {
-		m.section = "差异"
-		m.files = sampleFiles
-		m.selected = 0
-		m.editName = "Orbit Lab"
-		m.editBundleID = "com.example.orbitlab"
+		m.section.Set("差异")
+		m.files.Set(sampleFiles)
+		m.selected.Set(0)
+		m.editName.Set("Orbit Lab")
+		m.editBundleID.Set("com.example.orbitlab")
 	})
 
 	// 4. Handoff & Maintain
 	renderAndSave("04_transfer_verify_zh.png", 960, 640, false, "zh-Hans", func(m *Model) {
-		m.section = "交接"
-		m.files = sampleFiles
-		m.transferState = "done"
-		m.usbVerified = true
+		m.section.Set("交接")
+		m.files.Set(sampleFiles)
+		m.transferState.Set("done")
+		m.usbVerified.Set(true)
 	})
 	renderAndSave("05_maintain_dark_zh.png", 960, 640, true, "zh-Hans", func(m *Model) {
-		m.section = "维护"
-		m.files = sampleFiles
+		m.section.Set("维护")
+		m.files.Set(sampleFiles)
 	})
 
 	// 5. Help & Settings & Compact
 	renderAndSave("06_help_hub_light_zh.png", 960, 640, false, "zh-Hans", func(m *Model) {
-		m.section = "工具"
-		m.lastTaskSection = "交接"
+		m.section.Set("工具")
+		m.lastTaskSection.Set("交接")
 	})
 	renderAndSave("07_device_tree_light_zh.png", 960, 640, false, "zh-Hans", func(m *Model) {
 		m.SetSnapshot(device.Snapshot{
@@ -153,18 +153,18 @@ func TestRenderScreenshots(t *testing.T) {
 			},
 			USBVerified: true,
 		}, nil)
-		m.docTreeOpen["/Documents/Apps"] = true
-		m.section = "设备"
-		m.deviceTab = 2
+		m.docTreeOpen.Add("/Documents/Apps")
+		m.section.Set("设备")
+		m.deviceTab.Set(2)
 	})
 	renderAndSave("08_account_light_zh.png", 960, 640, false, "zh-Hans", func(m *Model) {
-		m.section = "账号"
-		m.loginEmail = "user@example.com"
+		m.section.Set("账号")
+		m.loginEmail.Set("user@example.com")
 	})
 	renderAndSave("06_compact_library_light_zh.png", 600, 560, false, "zh-Hans", func(m *Model) {
-		m.section = "文件"
-		m.taskStage = 1
-		m.files = sampleFiles
-		m.narrowDetail = true
+		m.section.Set("文件")
+		m.taskStage.Set(1)
+		m.files.Set(sampleFiles)
+		m.narrowDetail.Set(true)
 	})
 }

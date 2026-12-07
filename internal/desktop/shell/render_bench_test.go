@@ -41,12 +41,12 @@ func BenchmarkCachedBitmap(b *testing.B) {
 func BenchmarkShellViewHome(b *testing.B) {
 	services := app.New()
 	m := Open(nil, services)
-	m.appearance = "dark"
-	m.language = "zh-Hans"
-	m.section = "准备"
-	m.devices = []device.Device{{ID: 1, ConnectionType: "USB"}}
+	m.appearance.Set("dark")
+	m.language.Set("zh-Hans")
+	m.section.Set("准备")
+	m.devices.Set([]device.Device{{ID: 1, ConnectionType: "USB"}})
 	icon := makeTestIconPNG()
-	m.files = []archiveState{
+	m.files.Set([]archiveState{
 		{
 			path:      "/Users/test/Orbit_1.2.0.ipa",
 			sizeBytes: 28400000,
@@ -69,7 +69,7 @@ func BenchmarkShellViewHome(b *testing.B) {
 				IconPNG:     icon,
 			},
 		},
-	}
+	})
 
 	b.ReportAllocs()
 	b.ResetTimer()
@@ -81,8 +81,8 @@ func BenchmarkShellViewHome(b *testing.B) {
 func BenchmarkShellViewDeviceApps(b *testing.B) {
 	services := app.New()
 	m := Open(nil, services)
-	m.appearance = "dark"
-	m.language = "zh-Hans"
+	m.appearance.Set("dark")
+	m.language.Set("zh-Hans")
 	apps := make([]device.InstalledApp, 100)
 	for i := range apps {
 		apps[i] = device.InstalledApp{
@@ -98,8 +98,8 @@ func BenchmarkShellViewDeviceApps(b *testing.B) {
 		Info:   device.Info{Name: "iPhone", Version: "27.0"},
 		Apps:   apps,
 	}, nil)
-	m.section = "设备"
-	m.deviceTab = 1
+	m.section.Set("设备")
+	m.deviceTab.Set(1)
 
 	b.ReportAllocs()
 	b.ResetTimer()
