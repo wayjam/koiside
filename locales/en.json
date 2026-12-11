@@ -742,6 +742,8 @@
   "storeVersionsBtn": "Versions",
   "storeVersionsLoading": "Fetching version history…",
   "storeVersionLatest": "Latest",
+  "storeBlockUpdates": "Block App Store updates",
+  "storeBlockUpdatesHint": "Write a sentinel version ID when installing older versions to hide App Store update prompts",
   "storeDownloadBtn": "Download IPA",
   "storeDownloadInstallBtn": "Download & Install",
   "storeDownloading": "Acquiring license & downloading ({pct}%)…",

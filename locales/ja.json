@@ -764,6 +764,8 @@
   "storeVersionsBtn": "バージョン",
   "storeVersionsLoading": "バージョン履歴を取得しています…",
   "storeVersionLatest": "最新",
+  "storeBlockUpdates": "App Store のアップデート通知をブロック",
+  "storeBlockUpdatesHint": "旧バージョンのインストール時にプレースホルダーのバージョン ID を書き込み、更新通知を防ぎます",
   "storeDownloadBtn": "IPAをダウンロード",
   "storeDownloadInstallBtn": "ダウンロード＆インストール",
   "storeDownloading": "ライセンスを取得してダウンロード中 ({pct}%)…",

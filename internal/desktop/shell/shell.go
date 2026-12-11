@@ -208,8 +208,9 @@ type Model struct {
 	storeNarrowDetail  *ui.Signal[bool]
 	storeVersionsBusy  *ui.Signal[bool]
 	storeVersionsErr   *ui.Signal[string]
-	storeVersions      *ui.Signal[[]string]
+	storeVersions      *ui.Signal[[]appstore.VersionEntry]
 	storeSelectedVer   *ui.Signal[string]
+	storeBlockUpdates  *ui.Signal[bool]
 	storeDownloadBusy  *ui.Signal[bool]
 	storeDownloadPct   *ui.Signal[int]
 	storeDownloadErr   *ui.Signal[string]
@@ -381,8 +382,9 @@ func New(services app.Services) *Model {
 		storeNarrowDetail:       ui.NewSignal(false),
 		storeVersionsBusy:       ui.NewSignal(false),
 		storeVersionsErr:        ui.NewSignal(""),
-		storeVersions:           ui.NewSignalFunc([]string(nil), nil),
+		storeVersions:           ui.NewSignalFunc([]appstore.VersionEntry(nil), nil),
 		storeSelectedVer:        ui.NewSignal(""),
+		storeBlockUpdates:       ui.NewSignal(false),
 		storeDownloadBusy:       ui.NewSignal(false),
 		storeDownloadPct:        ui.NewSignal(0),
 		storeDownloadErr:        ui.NewSignal(""),

@@ -7476,6 +7476,30 @@ func (msgs Messages) StoreVersionLatest() string {
 	return Catalog.Format(msgs.locale, "storeVersionLatest", nil)
 }
 
+// StoreBlockUpdates says "屏蔽 App Store 更新提示"
+// in the language the app shows.
+func StoreBlockUpdates() string {
+	return i18n.Say(func(l string) string { return In(l).StoreBlockUpdates() })
+}
+
+// StoreBlockUpdates says "屏蔽 App Store 更新提示"
+// in the language of msgs.
+func (msgs Messages) StoreBlockUpdates() string {
+	return Catalog.Format(msgs.locale, "storeBlockUpdates", nil)
+}
+
+// StoreBlockUpdatesHint says "安装历史版本时写入占位版本号，避免 App Store 提示更新"
+// in the language the app shows.
+func StoreBlockUpdatesHint() string {
+	return i18n.Say(func(l string) string { return In(l).StoreBlockUpdatesHint() })
+}
+
+// StoreBlockUpdatesHint says "安装历史版本时写入占位版本号，避免 App Store 提示更新"
+// in the language of msgs.
+func (msgs Messages) StoreBlockUpdatesHint() string {
+	return Catalog.Format(msgs.locale, "storeBlockUpdatesHint", nil)
+}
+
 // StoreDownloadBtn says "下载 IPA"
 // in the language the app shows.
 func StoreDownloadBtn() string {

@@ -397,6 +397,11 @@ func (m *Model) storeDetailCard(msg locales.Messages, sw appstore.Software, sign
 			})
 		})
 
+		ui.Column().Style(s.Width(s.Fill), s.Gap(2)).Children(func() {
+			ui.Checkbox(m.storeBlockUpdates, msg.StoreBlockUpdates()).Key("store-block-updates").Style(s.Cursor(s.CursorPointer))
+			ui.Text(msg.StoreBlockUpdatesHint()).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+		})
+
 		ui.Dynamic(func() {
 			if m.storeVersionsBusy.Get() {
 				ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
@@ -441,8 +446,12 @@ func (m *Model) storeDetailCard(msg locales.Messages, sw appstore.Software, sign
 				if limit > 8 {
 					limit = 8
 				}
-				for _, vid := range versions[:limit] {
-					vid := vid
+				for _, entry := range versions[:limit] {
+					vid := entry.ExternalVersionID
+					chipLabel := vid
+					if entry.DisplayVersion != "" {
+						chipLabel = fmt.Sprintf("v%s · %s", entry.DisplayVersion, vid)
+					}
 					sel := func() bool { return m.storeSelectedVer.Get() == vid }
 					btn := ui.ButtonBase().Key("store-ver-"+vid).Style(
 						s.Padding(3, 8),
@@ -460,8 +469,8 @@ func (m *Model) storeDetailCard(msg locales.Messages, sw appstore.Software, sign
 							)
 						}),
 						pressPoseAttr(0.96),
-					).Label(vid)
-					btn.Children(func() { monoText(vid).Style(s.FontSize(11)) })
+					).Label(chipLabel)
+					btn.Children(func() { monoText(chipLabel).Style(s.FontSize(11)) })
 					btn.OnClick(func() {
 						m.storeSelectedVer.Set(vid)
 					})
@@ -540,7 +549,7 @@ func (m *Model) fetchStoreVersions(sw appstore.Software) {
 	m.storeVersionsErr.Set("")
 
 	go func() {
-		vers, cookies, err := m.services.Accounts.StoreClient().ListVersions(context.Background(), acc, sw)
+		vers, cookies, err := m.services.Accounts.StoreClient().ListVersionDetails(context.Background(), acc, sw, 8)
 		if len(cookies) > 0 {
 			m.services.Accounts.UpdateStoreCookies(acc.Email, cookies)
 		}
@@ -564,6 +573,7 @@ func (m *Model) downloadStoreIPA(sw appstore.Software, versionID string, install
 		return
 	}
 	devCopy := append([]device.Device(nil), m.devices.Peek()...)
+	blockUpdates := m.storeBlockUpdates.Peek()
 	m.storeDownloadBusy.Set(true)
 	m.storeDownloadPct.Set(5)
 	m.storeDownloadErr.Set("")
@@ -634,7 +644,10 @@ func (m *Model) downloadStoreIPA(sw appstore.Software, versionID string, install
 		}
 
 		if installAfter && len(devCopy) > 0 {
-			if err := installer.InstallStoreIPA(ctx, dest, devCopy[0], nil, func(pct int, _ string) {
+			if err := installer.InstallStoreIPAWithOptions(ctx, dest, devCopy[0], nil, installer.StoreInstallOptions{
+				BundleID:     sw.BundleID,
+				BlockUpdates: blockUpdates,
+			}, func(pct int, _ string) {
 				report(75 + pct/4)
 			}); err != nil {
 				m.finishStoreDownload(dest, "", err)

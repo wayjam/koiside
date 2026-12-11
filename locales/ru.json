@@ -764,6 +764,8 @@
   "storeVersionsBtn": "Версии",
   "storeVersionsLoading": "Получение истории версий…",
   "storeVersionLatest": "Последняя",
+  "storeBlockUpdates": "Блокировать обновления App Store",
+  "storeBlockUpdatesHint": "Записывает фиктивный ID версии при установке старых версий, чтобы скрыть уведомления об обновлении",
   "storeDownloadBtn": "Скачать IPA",
   "storeDownloadInstallBtn": "Скачать и установить",
   "storeDownloading": "Получение лицензии и загрузка ({pct}%)…",
