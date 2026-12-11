@@ -622,3 +622,178 @@ func assertZipEntryExists(t *testing.T, zipPath, name string) {
 	t.Helper()
 	_ = readZipEntryBytes(t, zipPath, name)
 }
+
+func TestChunkedDownloaderResumeAndETagReset(t *testing.T) {
+	payload := make([]byte, 2*1024*1024+513)
+	if _, err := rand.Read(payload); err != nil {
+		t.Fatal(err)
+	}
+
+	var etag atomic.Value
+	etag.Store(`"v1"`)
+	var failChunk2 atomic.Bool
+	failChunk2.Store(true)
+	var rangeRequests atomic.Int32
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Accept-Ranges", "bytes")
+		w.Header().Set("ETag", etag.Load().(string))
+		if r.Method == http.MethodHead {
+			w.Header().Set("Content-Length", fmt.Sprintf("%d", len(payload)))
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		rng := r.Header.Get("Range")
+		var start, end int
+		_, _ = fmt.Sscanf(rng, "bytes=%d-%d", &start, &end)
+		if end >= len(payload) {
+			end = len(payload) - 1
+		}
+		rangeRequests.Add(1)
+		if failChunk2.Load() && start >= len(payload)/2 && start < (len(payload)*3)/4 {
+			// Simulate partial delivery then connection drop on chunk 2.
+			half := start + (end-start+1)/2
+			w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, end, len(payload)))
+			w.Header().Set("Content-Length", fmt.Sprintf("%d", end-start+1))
+			w.WriteHeader(http.StatusPartialContent)
+			_, _ = w.Write(payload[start:half])
+			return
+		}
+		w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, end, len(payload)))
+		w.Header().Set("Content-Length", fmt.Sprintf("%d", end-start+1))
+		w.WriteHeader(http.StatusPartialContent)
+		_, _ = w.Write(payload[start : end+1])
+	}))
+	defer srv.Close()
+
+	dir := t.TempDir()
+	dest := filepath.Join(dir, "resumable.ipa")
+
+	// First attempt fails on chunk 2, but preserves completed/partial chunks when Resume=true.
+	if err := DownloadFile(context.Background(), srv.URL+"/app.ipa", dest, DownloadOptions{
+		Threads:           4,
+		Resume:            true,
+		AllowInsecureHTTP: true,
+	}); err == nil {
+		t.Fatal("expected first download attempt to fail on interrupted chunk 2")
+	}
+	if _, err := os.Stat(dest + ".resume.json"); err != nil {
+		t.Fatalf("expected resume manifest to be preserved on error: %v", err)
+	}
+
+	// Second attempt with same ETag reuses completed chunks and resumes chunk 2.
+	failChunk2.Store(false)
+	beforeResume := rangeRequests.Load()
+	if err := DownloadFile(context.Background(), srv.URL+"/app.ipa", dest, DownloadOptions{
+		Threads:           4,
+		Resume:            true,
+		AllowInsecureHTTP: true,
+	}); err != nil {
+		t.Fatalf("resumed DownloadFile failed: %v", err)
+	}
+	resumedReqs := rangeRequests.Load() - beforeResume
+	if resumedReqs >= 4 {
+		t.Fatalf("expected completed chunks to be skipped on resume, got %d range requests", resumedReqs)
+	}
+	got, err := os.ReadFile(dest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got, payload) {
+		t.Fatal("resumed file bytes do not match source payload")
+	}
+	if _, err := os.Stat(dest + ".resume.json"); !os.IsNotExist(err) {
+		t.Fatal("expected resume manifest to be removed after successful merge")
+	}
+
+	// Verify ETag mismatch invalidates stale partial files instead of mixing bytes.
+	staleDest := filepath.Join(dir, "etag-reset.ipa")
+	_ = os.WriteFile(staleDest+".part0", bytes.Repeat([]byte("X"), len(payload)/4+1), 0o600)
+	_ = writeResumeManifest(staleDest+".resume.json", resumeManifest{
+		URL:     srv.URL + "/app.ipa",
+		Total:   int64(len(payload)),
+		ETag:    `"old-etag"`,
+		Threads: 4,
+	})
+	etag.Store(`"v2"`)
+	if err := DownloadFile(context.Background(), srv.URL+"/app.ipa", staleDest, DownloadOptions{
+		Threads:           4,
+		Resume:            true,
+		AllowInsecureHTTP: true,
+	}); err != nil {
+		t.Fatalf("DownloadFile after ETag change failed: %v", err)
+	}
+	got2, err := os.ReadFile(staleDest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got2, payload) {
+		t.Fatal("stale chunks leaked into download after ETag change")
+	}
+}
+
+func TestListVersionDetails(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		raw, _ := io.ReadAll(r.Body)
+		var req map[string]any
+		_, _ = plist.Unmarshal(raw, &req)
+		ver := stringify(req["externalVersionId"])
+		shortVer := "9.13.0"
+		relDate := "2026-10-01T00:00:00Z"
+		switch ver {
+		case "200":
+			shortVer = "9.12.0"
+			relDate = "2026-09-01T00:00:00Z"
+		case "100":
+			// Simulate one unavailable legacy version metadata to verify graceful fallback.
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		b, _ := plist.Marshal(map[string]any{
+			"status": 0,
+			"songList": []any{map[string]any{
+				"URL": "https://example.apple.com/app.ipa",
+				"metadata": map[string]any{
+					"itemId":                             736536022,
+					"softwareVersionBundleId":            "tv.danmaku.bilianime",
+					"softwareVersionExternalIdentifiers": []any{100, 200, 300},
+					"bundleShortVersionString":           shortVer,
+					"bundleVersion":                      "1",
+					"releaseDate":                        relDate,
+				},
+			}},
+		}, plist.XMLFormat)
+		_, _ = w.Write(b)
+	}))
+	defer srv.Close()
+
+	c := NewClient()
+	c.BagURL = srv.URL + "/bag.xml"
+	c.CatalogHost = strings.TrimPrefix(srv.URL, "http://")
+
+	acc := Account{
+		Email:            "test@example.invalid",
+		Store:            "143465",
+		DSID:             "123",
+		PasswordToken:    "tok",
+		DeviceIdentifier: "aabbccddeeff",
+	}
+	sw := Software{ID: 736536022, BundleID: "tv.danmaku.bilianime"}
+
+	details, _, err := c.ListVersionDetails(context.Background(), acc, sw, 3)
+	if err != nil {
+		t.Fatalf("ListVersionDetails failed: %v", err)
+	}
+	if len(details) != 3 {
+		t.Fatalf("expected 3 version entries, got %d", len(details))
+	}
+	if details[0].ExternalVersionID != "300" || details[0].DisplayVersion != "9.13.0" {
+		t.Fatalf("unexpected newest entry: %+v", details[0])
+	}
+	if details[1].ExternalVersionID != "200" || details[1].DisplayVersion != "9.12.0" {
+		t.Fatalf("unexpected second entry: %+v", details[1])
+	}
+	if details[2].ExternalVersionID != "100" || details[2].DisplayVersion != "" {
+		t.Fatalf("expected failed metadata lookup to keep ID only, got %+v", details[2])
+	}
+}

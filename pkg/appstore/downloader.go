@@ -2,6 +2,7 @@ package appstore
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -31,6 +32,9 @@ type DownloadOptions struct {
 	MaxBytes   int64
 	HTTPClient *http.Client
 	OnProgress func(DownloadProgress)
+	// Resume preserves completed/partial chunk files on interruption and resumes from existing bytes
+	// when the remote Content-Length and ETag still match.
+	Resume bool
 	// AllowInsecureHTTP permits http:// URLs in unit tests only.
 	AllowInsecureHTTP bool
 }
@@ -40,6 +44,13 @@ const (
 	chunkRetryCount        = 3
 	chunkRetryDelay        = 2 * time.Second
 )
+
+type resumeManifest struct {
+	URL     string `json:"url"`
+	Total   int64  `json:"total"`
+	ETag    string `json:"etag,omitempty"`
+	Threads int    `json:"threads"`
+}
 
 // ValidateDownloadURL enforces HTTPS and *.apple.com host restriction on the initial CDN URL.
 func ValidateDownloadURL(rawURL string) error {
@@ -81,7 +92,7 @@ func DownloadFile(ctx context.Context, rawURL, destPath string, opts DownloadOpt
 		return err
 	}
 
-	supportsRange, contentLength := probeRange(ctx, client, rawURL)
+	supportsRange, contentLength, etag := probeRange(ctx, client, rawURL)
 	if opts.MaxBytes > 0 && contentLength > opts.MaxBytes {
 		return fmt.Errorf("appstore: file too large (%d bytes exceeds %d byte limit)", contentLength, opts.MaxBytes)
 	}
@@ -90,30 +101,30 @@ func DownloadFile(ctx context.Context, rawURL, destPath string, opts DownloadOpt
 		return downloadSingleStream(ctx, client, rawURL, destPath, opts.MaxBytes, opts.OnProgress)
 	}
 
-	return downloadChunked(ctx, client, rawURL, destPath, contentLength, threads, opts.OnProgress)
+	return downloadChunked(ctx, client, rawURL, destPath, contentLength, etag, threads, opts.Resume, opts.OnProgress)
 }
 
-func probeRange(ctx context.Context, client *http.Client, rawURL string) (bool, int64) {
+func probeRange(ctx context.Context, client *http.Client, rawURL string) (bool, int64, string) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodHead, rawURL, nil)
 	if err != nil {
-		return false, 0
+		return false, 0, ""
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		return false, 0
+		return false, 0, ""
 	}
 	resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return false, 0
+		return false, 0, ""
 	}
 	if !strings.EqualFold(resp.Header.Get("Accept-Ranges"), "bytes") {
-		return false, 0
+		return false, 0, ""
 	}
 	cl, err := strconv.ParseInt(resp.Header.Get("Content-Length"), 10, 64)
 	if err != nil || cl <= 0 {
-		return false, 0
+		return false, 0, ""
 	}
-	return true, cl
+	return true, cl, strings.TrimSpace(resp.Header.Get("ETag"))
 }
 
 func downloadSingleStream(ctx context.Context, client *http.Client, rawURL, destPath string, maxBytes int64, onProgress func(DownloadProgress)) error {
@@ -195,7 +206,7 @@ type chunkSpec struct {
 	end   int64
 }
 
-func downloadChunked(ctx context.Context, client *http.Client, rawURL, destPath string, total int64, threads int, onProgress func(DownloadProgress)) error {
+func downloadChunked(ctx context.Context, client *http.Client, rawURL, destPath string, total int64, etag string, threads int, resume bool, onProgress func(DownloadProgress)) error {
 	chunkSize := (total + int64(threads) - 1) / int64(threads)
 	var chunks []chunkSpec
 	for i := range threads {
@@ -214,13 +225,43 @@ func downloadChunked(ctx context.Context, client *http.Client, rawURL, destPath 
 	for i := range chunks {
 		partPaths[i] = fmt.Sprintf("%s.part%d", destPath, i)
 	}
+	manifestPath := destPath + ".resume.json"
 	cleanupParts := func() {
 		for _, p := range partPaths {
 			_ = os.Remove(p)
 		}
+		_ = os.Remove(manifestPath)
+	}
+
+	wantManifest := resumeManifest{
+		URL:     rawURL,
+		Total:   total,
+		ETag:    etag,
+		Threads: len(chunks),
+	}
+	if resume {
+		if !resumeManifestMatches(manifestPath, wantManifest) {
+			cleanupParts()
+			_ = writeResumeManifest(manifestPath, wantManifest)
+		}
+	} else {
+		cleanupParts()
 	}
 
 	chunkCounts := make([]atomic.Int64, len(chunks))
+	if resume {
+		for i, ch := range chunks {
+			expected := ch.end - ch.start + 1
+			if st, err := os.Stat(partPaths[i]); err == nil && !st.IsDir() {
+				if st.Size() > expected {
+					_ = os.Remove(partPaths[i])
+				} else if st.Size() > 0 {
+					chunkCounts[i].Store(st.Size())
+				}
+			}
+		}
+	}
+
 	stopProgress := make(chan struct{})
 	var progressWG sync.WaitGroup
 	if onProgress != nil {
@@ -231,6 +272,9 @@ func downloadChunked(ctx context.Context, client *http.Client, rawURL, destPath 
 			defer ticker.Stop()
 			lastTick := time.Now()
 			var lastBytes int64
+			for i := range chunkCounts {
+				lastBytes += chunkCounts[i].Load()
+			}
 			for {
 				select {
 				case <-stopProgress:
@@ -242,7 +286,7 @@ func downloadChunked(ctx context.Context, client *http.Client, rawURL, destPath 
 					}
 					elapsed := time.Since(lastTick).Seconds()
 					speed := 0.0
-					if elapsed > 0 {
+					if elapsed > 0 && sum >= lastBytes {
 						speed = float64(sum-lastBytes) / elapsed
 					}
 					lastTick = time.Now()
@@ -264,14 +308,18 @@ func downloadChunked(ctx context.Context, client *http.Client, rawURL, destPath 
 	close(stopProgress)
 	progressWG.Wait()
 	if err != nil {
-		cleanupParts()
+		if !resume {
+			cleanupParts()
+		}
 		return err
 	}
 
 	tmpOut := destPath + ".merging"
 	out, err := os.Create(tmpOut)
 	if err != nil {
-		cleanupParts()
+		if !resume {
+			cleanupParts()
+		}
 		return err
 	}
 	for _, p := range partPaths {
@@ -279,7 +327,9 @@ func downloadChunked(ctx context.Context, client *http.Client, rawURL, destPath 
 		if openErr != nil {
 			_ = out.Close()
 			_ = os.Remove(tmpOut)
-			cleanupParts()
+			if !resume {
+				cleanupParts()
+			}
 			return openErr
 		}
 		_, copyErr := io.Copy(out, in)
@@ -287,13 +337,17 @@ func downloadChunked(ctx context.Context, client *http.Client, rawURL, destPath 
 		if copyErr != nil {
 			_ = out.Close()
 			_ = os.Remove(tmpOut)
-			cleanupParts()
+			if !resume {
+				cleanupParts()
+			}
 			return copyErr
 		}
 	}
 	if err := out.Close(); err != nil {
 		_ = os.Remove(tmpOut)
-		cleanupParts()
+		if !resume {
+			cleanupParts()
+		}
 		return err
 	}
 	cleanupParts()
@@ -307,19 +361,52 @@ func downloadChunked(ctx context.Context, client *http.Client, rawURL, destPath 
 	return nil
 }
 
+func resumeManifestMatches(manifestPath string, want resumeManifest) bool {
+	raw, err := os.ReadFile(manifestPath)
+	if err != nil {
+		return false
+	}
+	var got resumeManifest
+	if err := json.Unmarshal(raw, &got); err != nil {
+		return false
+	}
+	return got.URL == want.URL && got.Total == want.Total && got.ETag == want.ETag && got.Threads == want.Threads
+}
+
+func writeResumeManifest(manifestPath string, m resumeManifest) error {
+	raw, err := json.Marshal(m)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(manifestPath, raw, 0o600)
+}
+
 func downloadOneChunk(ctx context.Context, client *http.Client, rawURL, partPath string, ch chunkSpec, counter *atomic.Int64) error {
 	expected := ch.end - ch.start + 1
 	var lastErr error
 	for attempt := range chunkRetryCount {
-		counter.Store(0)
+		var existing int64
+		if st, err := os.Stat(partPath); err == nil && !st.IsDir() {
+			if st.Size() == expected {
+				counter.Store(expected)
+				return nil
+			}
+			if st.Size() > 0 && st.Size() < expected {
+				existing = st.Size()
+			} else if st.Size() > expected {
+				_ = os.Remove(partPath)
+			}
+		}
+		counter.Store(existing)
+
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 		if err != nil {
 			return err
 		}
-		req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", ch.start, ch.end))
+		req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", ch.start+existing, ch.end))
 		resp, err := client.Do(req)
 		if err == nil {
-			err = writeChunkResponse(resp, partPath, expected, counter)
+			err = writeChunkResponse(resp, partPath, existing, expected, counter)
 		}
 		if err == nil {
 			return nil
@@ -341,18 +428,32 @@ func downloadOneChunk(ctx context.Context, client *http.Client, rawURL, partPath
 	return fmt.Errorf("appstore: chunk %d failed: %w", ch.index, lastErr)
 }
 
-func writeChunkResponse(resp *http.Response, partPath string, expected int64, counter *atomic.Int64) error {
+func writeChunkResponse(resp *http.Response, partPath string, existing, expected int64, counter *atomic.Int64) error {
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusPartialContent && resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("HTTP %d", resp.StatusCode)
 	}
-	f, err := os.Create(partPath)
+
+	// If the server ignored Range and returned 200 OK while we tried to resume mid-chunk,
+	// restart this chunk cleanly from byte 0.
+	if resp.StatusCode == http.StatusOK && existing > 0 {
+		existing = 0
+		counter.Store(0)
+	}
+
+	flags := os.O_CREATE | os.O_WRONLY
+	if existing > 0 {
+		flags |= os.O_APPEND
+	} else {
+		flags |= os.O_TRUNC
+	}
+	f, err := os.OpenFile(partPath, flags, 0o600)
 	if err != nil {
 		return err
 	}
 	defer f.Close()
 
-	var written int64
+	written := existing
 	buf := make([]byte, 128*1024)
 	for {
 		n, readErr := resp.Body.Read(buf)

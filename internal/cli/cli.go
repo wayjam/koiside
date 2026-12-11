@@ -535,16 +535,18 @@ func runStore(ctx context.Context, args []string, deps Deps, stdout, stderr io.W
 		fs := flag.NewFlagSet("store versions", flag.ContinueOnError)
 		fs.SetOutput(stderr)
 		country := fs.String("country", "", "App Store country code")
+		details := fs.Bool("details", false, "resolve display version and release date for each version ID")
+		limit := fs.Int("limit", 0, "max versions to return (default 10 when --details is set)")
 		asJSON := fs.Bool("json", false, "output JSON")
-		rest, pos := extractPositional(rest, map[string]bool{"country": true})
+		rest, pos := extractPositional(rest, map[string]bool{"country": true, "limit": true})
 		if err := fs.Parse(rest); err != nil {
 			return ExitUsage
 		}
 		if len(pos) < 1 {
-			fmt.Fprintln(stderr, "usage: koiside store versions <bundle_id|track_id> [--country US] [--json]")
+			fmt.Fprintln(stderr, "usage: koiside store versions <bundle_id|track_id> [--country US] [--details] [--limit 10] [--json]")
 			return ExitUsage
 		}
-		res, err := ListStoreVersions(ctx, deps, pos[0], *country)
+		res, err := ListStoreVersionsWithOptions(ctx, deps, pos[0], *country, *details, *limit)
 		if err != nil {
 			return emitErr(*asJSON, err, stdout, stderr)
 		}
@@ -552,8 +554,18 @@ func runStore(ctx context.Context, args []string, deps Deps, stdout, stderr io.W
 			return emitJSON(stdout, res)
 		}
 		fmt.Fprintf(stdout, "%s (%s · v%s)\n", res.App.Name, res.App.BundleID, res.App.Version)
-		for _, v := range res.Versions {
-			fmt.Fprintln(stdout, " ", v)
+		if len(res.Details) > 0 {
+			for _, d := range res.Details {
+				if d.DisplayVersion != "" {
+					fmt.Fprintf(stdout, "  %s\tv%s\t%s\n", d.ExternalVersionID, d.DisplayVersion, d.ReleaseDate)
+				} else {
+					fmt.Fprintln(stdout, " ", d.ExternalVersionID)
+				}
+			}
+		} else {
+			for _, v := range res.Versions {
+				fmt.Fprintln(stdout, " ", v)
+			}
 		}
 		return ExitOK
 

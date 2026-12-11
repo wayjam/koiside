@@ -24,10 +24,11 @@ type StoreStatusResult struct {
 	Saved       []account.StoreAccountSummary `json:"saved_accounts,omitempty"`
 }
 
-// StoreVersionsResult lists available external version IDs for an App Store app.
+// StoreVersionsResult lists available external version IDs (and optional resolved details) for an App Store app.
 type StoreVersionsResult struct {
-	App      appstore.Software `json:"app"`
-	Versions []string          `json:"versions"`
+	App      appstore.Software       `json:"app"`
+	Versions []string                `json:"versions"`
+	Details  []appstore.VersionEntry `json:"details,omitempty"`
 }
 
 // StoreDownloadResult reports a downloaded and SINF-injected IPA path.
@@ -133,6 +134,12 @@ func resolveStoreApp(ctx context.Context, d Deps, acc appstore.Account, bundleOr
 
 // ListStoreVersions lists available historical external version IDs for bundleOrID.
 func ListStoreVersions(ctx context.Context, d Deps, bundleOrID, country string) (StoreVersionsResult, error) {
+	return ListStoreVersionsWithOptions(ctx, d, bundleOrID, country, false, 0)
+}
+
+// ListStoreVersionsWithOptions lists historical external version IDs for bundleOrID, optionally
+// resolving DisplayVersion and ReleaseDate for up to limit entries.
+func ListStoreVersionsWithOptions(ctx context.Context, d Deps, bundleOrID, country string, includeDetails bool, limit int) (StoreVersionsResult, error) {
 	d = d.withDefaults()
 	acc, err := EnsureStoreSession(ctx, d.Accounts)
 	if err != nil {
@@ -142,12 +149,32 @@ func ListStoreVersions(ctx context.Context, d Deps, bundleOrID, country string) 
 	if err != nil {
 		return StoreVersionsResult{}, err
 	}
+	if includeDetails {
+		if limit <= 0 {
+			limit = 10
+		}
+		details, cookies, err := d.Accounts.StoreClient().ListVersionDetails(ctx, acc, sw, limit)
+		if len(cookies) > 0 {
+			d.Accounts.UpdateStoreCookies(acc.Email, cookies)
+		}
+		if err != nil {
+			return StoreVersionsResult{}, err
+		}
+		versions := make([]string, len(details))
+		for i, item := range details {
+			versions[i] = item.ExternalVersionID
+		}
+		return StoreVersionsResult{App: sw, Versions: versions, Details: details}, nil
+	}
 	versions, cookies, err := d.Accounts.StoreClient().ListVersions(ctx, acc, sw)
 	if len(cookies) > 0 {
 		d.Accounts.UpdateStoreCookies(acc.Email, cookies)
 	}
 	if err != nil {
 		return StoreVersionsResult{}, err
+	}
+	if limit > 0 && len(versions) > limit {
+		versions = versions[:limit]
 	}
 	return StoreVersionsResult{App: sw, Versions: versions}, nil
 }
@@ -208,6 +235,7 @@ func DownloadStoreApp(ctx context.Context, d Deps, bundleOrID, versionID, countr
 	if err := appstore.DownloadFile(ctx, dl.DownloadURL, dest, appstore.DownloadOptions{
 		HTTPClient:        httpClient,
 		OnProgress:        onProgress,
+		Resume:            true,
 		AllowInsecureHTTP: allowHTTP,
 	}); err != nil {
 		return StoreDownloadResult{}, err

@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"howett.net/plist"
@@ -484,6 +485,66 @@ func (c *Client) ListVersions(ctx context.Context, account Account, app Software
 		return nil, cookies, errors.New("appstore: no versions found")
 	}
 	return versions, cookies, nil
+}
+
+// VersionEntry describes one historical App Store version with optional resolved display metadata.
+type VersionEntry struct {
+	ExternalVersionID string `json:"external_version_id"`
+	DisplayVersion    string `json:"display_version,omitempty"`
+	ReleaseDate       string `json:"release_date,omitempty"`
+}
+
+// ListVersionDetails lists historical external version IDs (newest first) and resolves
+// DisplayVersion and ReleaseDate for up to limit entries with bounded concurrency.
+// Individual metadata lookup errors are tolerated so the returned list still includes the ID.
+func (c *Client) ListVersionDetails(ctx context.Context, account Account, app Software, limit int) ([]VersionEntry, []Cookie, error) {
+	versions, cookies, err := c.ListVersions(ctx, account, app)
+	if err != nil {
+		return nil, cookies, err
+	}
+	if len(cookies) > 0 {
+		account.Cookies = MergeCookies(account.Cookies, cookies)
+	}
+	if limit > 0 && len(versions) > limit {
+		versions = versions[:limit]
+	}
+
+	entries := make([]VersionEntry, len(versions))
+	for i, vid := range versions {
+		entries[i] = VersionEntry{ExternalVersionID: vid}
+	}
+
+	const maxWorkers = 4
+	sem := make(chan struct{}, maxWorkers)
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	mergedCookies := append([]Cookie(nil), cookies...)
+
+	for i, vid := range versions {
+		i, vid := i, vid
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			select {
+			case sem <- struct{}{}:
+				defer func() { <-sem }()
+			case <-ctx.Done():
+				return
+			}
+			meta, cks, mErr := c.GetVersionMetadata(ctx, account, app, vid)
+			mu.Lock()
+			defer mu.Unlock()
+			if len(cks) > 0 {
+				mergedCookies = MergeCookies(mergedCookies, cks)
+			}
+			if mErr == nil {
+				entries[i].DisplayVersion = meta.DisplayVersion
+				entries[i].ReleaseDate = meta.ReleaseDate
+			}
+		}()
+	}
+	wg.Wait()
+	return entries, mergedCookies, nil
 }
 
 // GetVersionMetadata fetches the display version and release date for one historical external version ID.

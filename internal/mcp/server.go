@@ -7,8 +7,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"koiside/pkg/appstore"
 	"koiside/internal/cli"
+	"koiside/pkg/appstore"
+	"koiside/pkg/installer"
 	"strings"
 	"sync"
 )
@@ -292,13 +293,15 @@ func (s *Server) callTool(ctx context.Context, name string, rawArgs json.RawMess
 
 	case "store_versions":
 		var a struct {
-			Target  string `json:"target"`
-			Country string `json:"country"`
+			Target         string `json:"target"`
+			Country        string `json:"country"`
+			IncludeDetails bool   `json:"include_details"`
+			Limit          int    `json:"limit"`
 		}
 		if err := json.Unmarshal(rawArgs, &a); err != nil {
 			return nil, err
 		}
-		return cli.ListStoreVersions(ctx, s.deps, a.Target, a.Country)
+		return cli.ListStoreVersionsWithOptions(ctx, s.deps, a.Target, a.Country, a.IncludeDetails, a.Limit)
 
 	case "store_download":
 		var a struct {
@@ -318,14 +321,17 @@ func (s *Server) callTool(ctx context.Context, name string, rawArgs json.RawMess
 
 	case "store_install":
 		var a struct {
-			Target    string `json:"target"`
-			VersionID string `json:"version_id"`
-			Country   string `json:"country"`
+			Target       string `json:"target"`
+			VersionID    string `json:"version_id"`
+			Country      string `json:"country"`
+			BlockUpdates bool   `json:"block_updates"`
 		}
 		if err := json.Unmarshal(rawArgs, &a); err != nil {
 			return nil, err
 		}
-		return cli.InstallStoreApp(ctx, s.deps, a.Target, a.VersionID, a.Country, false, func(pct int, stage string) {
+		return cli.InstallStoreAppWithOptions(ctx, s.deps, a.Target, a.VersionID, a.Country, false, installer.StoreInstallOptions{
+			BlockUpdates: a.BlockUpdates,
+		}, func(pct int, stage string) {
 			if errOut != nil {
 				_, _ = fmt.Fprintf(errOut, "[koiside-mcp] store_install %d%%: %s\n", pct, stage)
 			}
@@ -473,13 +479,15 @@ func toolCatalog() []map[string]any {
 		},
 		{
 			"name":        "store_versions",
-			"description": "List available historical App Store external version IDs for a Bundle ID or track ID using the restored Store session.",
+			"description": "List available historical App Store external version IDs (and optional display versions/release dates) for a Bundle ID or track ID using the restored Store session.",
 			"annotations": map[string]any{"readOnlyHint": true},
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
-					"target":  map[string]any{"type": "string", "description": "Bundle ID or numeric App Store track ID."},
-					"country": map[string]any{"type": "string", "description": "Optional ISO country override."},
+					"target":          map[string]any{"type": "string", "description": "Bundle ID or numeric App Store track ID."},
+					"country":         map[string]any{"type": "string", "description": "Optional ISO country override."},
+					"include_details": map[string]any{"type": "boolean", "description": "If true, resolve display_version and release_date for each version ID."},
+					"limit":           map[string]any{"type": "integer", "description": "Optional maximum number of versions to return (default 10 when include_details is true)."},
 				},
 				"required": []string{"target"},
 			},
@@ -501,14 +509,15 @@ func toolCatalog() []map[string]any {
 		},
 		{
 			"name":        "store_install",
-			"description": "Install a SINF-licensed App Store .ipa path or download from App Store and install directly over USB without re-signing.",
+			"description": "Install or upgrade a SINF-licensed App Store .ipa path or download from App Store and install directly over USB without re-signing, with optional App Store update blocking.",
 			"annotations": map[string]any{"readOnlyHint": false, "destructiveHint": true},
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
-					"target":     map[string]any{"type": "string", "description": "Local SINF .ipa path, Bundle ID, or track ID."},
-					"version_id": map[string]any{"type": "string", "description": "Optional historical external version ID."},
-					"country":    map[string]any{"type": "string", "description": "Optional ISO country override."},
+					"target":        map[string]any{"type": "string", "description": "Local SINF .ipa path, Bundle ID, or track ID."},
+					"version_id":    map[string]any{"type": "string", "description": "Optional historical external version ID."},
+					"country":       map[string]any{"type": "string", "description": "Optional ISO country override."},
+					"block_updates": map[string]any{"type": "boolean", "description": "If true, rewrite iTunesMetadata version ID in installation_proxy ClientOptions to block App Store update prompts."},
 				},
 				"required": []string{"target"},
 			},

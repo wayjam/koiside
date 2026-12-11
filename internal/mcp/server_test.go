@@ -93,7 +93,10 @@ func TestMCPInitializeListAndToolsCall(t *testing.T) {
 	var listResp struct {
 		Result struct {
 			Tools []struct {
-				Name string `json:"name"`
+				Name        string `json:"name"`
+				InputSchema struct {
+					Properties map[string]any `json:"properties"`
+				} `json:"inputSchema"`
 			} `json:"tools"`
 		} `json:"result"`
 	}
@@ -102,6 +105,21 @@ func TestMCPInitializeListAndToolsCall(t *testing.T) {
 	}
 	if len(listResp.Result.Tools) != 14 {
 		t.Fatalf("expected 14 tools, got %d", len(listResp.Result.Tools))
+	}
+	for _, tool := range listResp.Result.Tools {
+		switch tool.Name {
+		case "store_install":
+			if _, ok := tool.InputSchema.Properties["block_updates"]; !ok {
+				t.Fatalf("store_install missing block_updates schema property: %+v", tool.InputSchema.Properties)
+			}
+		case "store_versions":
+			if _, ok := tool.InputSchema.Properties["include_details"]; !ok {
+				t.Fatalf("store_versions missing include_details schema property: %+v", tool.InputSchema.Properties)
+			}
+			if _, ok := tool.InputSchema.Properties["limit"]; !ok {
+				t.Fatalf("store_versions missing limit schema property: %+v", tool.InputSchema.Properties)
+			}
+		}
 	}
 
 	// 3. inspect_ipa

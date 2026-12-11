@@ -616,6 +616,7 @@ func (m *Model) downloadStoreIPA(sw appstore.Software, versionID string, install
 			maxDL = 95
 		}
 		if err := appstore.DownloadFile(ctx, dl.DownloadURL, dest, appstore.DownloadOptions{
+			Resume: true,
 			OnProgress: func(p appstore.DownloadProgress) {
 				if p.Total > 0 {
 					report(15 + int(p.Downloaded*int64(maxDL-15)/p.Total))
