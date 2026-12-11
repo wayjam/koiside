@@ -367,6 +367,7 @@ func (c *Client) GetDownloadInfo(ctx context.Context, account Account, app Softw
 
 	return DownloadOutput{
 		DownloadURL:              dlURL,
+		MD5:                      strings.TrimSpace(stringify(item["md5"])),
 		Sinfs:                    sinfs,
 		BundleShortVersionString: shortVer,
 		BundleVersion:            bundleVer,

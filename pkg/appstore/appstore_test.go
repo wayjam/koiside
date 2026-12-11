@@ -4,8 +4,10 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"crypto/md5"
 	"crypto/rand"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -331,6 +333,7 @@ func TestSearchLookupPurchaseAndDownloadRecovery(t *testing.T) {
 				"status": 0,
 				"songList": []any{map[string]any{
 					"URL": "https://example.apple.com/app.ipa",
+					"md5": "d41d8cd98f00b204e9800998ecf8427e",
 					"metadata": map[string]any{
 						"itemId":                             736536022,
 						"softwareVersionBundleId":            "tv.danmaku.bilianime",
@@ -388,7 +391,7 @@ func TestSearchLookupPurchaseAndDownloadRecovery(t *testing.T) {
 	if stage.Load() != 1 {
 		t.Fatal("expected redownload fallback to trigger before updateProduct")
 	}
-	if dl.DownloadURL != "https://example.apple.com/app.ipa" || len(dl.Sinfs) != 1 {
+	if dl.DownloadURL != "https://example.apple.com/app.ipa" || dl.MD5 != "d41d8cd98f00b204e9800998ecf8427e" || len(dl.Sinfs) != 1 {
 		t.Fatalf("unexpected DownloadOutput: %+v", dl)
 	}
 	if bytes.Contains(dl.ITunesMetadata, []byte("passwordToken")) {
@@ -796,4 +799,118 @@ func TestListVersionDetails(t *testing.T) {
 	if details[2].ExternalVersionID != "100" || details[2].DisplayVersion != "" {
 		t.Fatalf("expected failed metadata lookup to keep ID only, got %+v", details[2])
 	}
+}
+
+func TestDownloadFileExpectedMD5(t *testing.T) {
+	smallPayload := []byte("small-single-stream-ipa-bytes")
+	smallSum := md5.Sum(smallPayload)
+	smallMD5 := hex.EncodeToString(smallSum[:])
+
+	bigPayload := make([]byte, 2*1024*1024+97)
+	if _, err := rand.Read(bigPayload); err != nil {
+		t.Fatal(err)
+	}
+	bigSum := md5.Sum(bigPayload)
+	bigMD5 := hex.EncodeToString(bigSum[:])
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/small.ipa" {
+			w.Header().Set("Content-Length", fmt.Sprintf("%d", len(smallPayload)))
+			_, _ = w.Write(smallPayload)
+			return
+		}
+		w.Header().Set("Accept-Ranges", "bytes")
+		if r.Method == http.MethodHead {
+			w.Header().Set("Content-Length", fmt.Sprintf("%d", len(bigPayload)))
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		var start, end int
+		_, _ = fmt.Sscanf(r.Header.Get("Range"), "bytes=%d-%d", &start, &end)
+		if end >= len(bigPayload) {
+			end = len(bigPayload) - 1
+		}
+		w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, end, len(bigPayload)))
+		w.Header().Set("Content-Length", fmt.Sprintf("%d", end-start+1))
+		w.WriteHeader(http.StatusPartialContent)
+		_, _ = w.Write(bigPayload[start : end+1])
+	}))
+	defer srv.Close()
+
+	dir := t.TempDir()
+
+	// Single-stream match and mismatch.
+	if err := DownloadFile(context.Background(), srv.URL+"/small.ipa", filepath.Join(dir, "small-ok.ipa"), DownloadOptions{
+		ExpectedMD5:       strings.ToUpper(smallMD5),
+		AllowInsecureHTTP: true,
+	}); err != nil {
+		t.Fatalf("single-stream MD5 match failed: %v", err)
+	}
+	badSmall := filepath.Join(dir, "small-bad.ipa")
+	if err := DownloadFile(context.Background(), srv.URL+"/small.ipa", badSmall, DownloadOptions{
+		ExpectedMD5:       "00000000000000000000000000000000",
+		AllowInsecureHTTP: true,
+	}); err == nil || !strings.Contains(err.Error(), "MD5 mismatch") {
+		t.Fatalf("expected single-stream MD5 mismatch error, got %v", err)
+	}
+	if _, err := os.Stat(badSmall); !os.IsNotExist(err) {
+		t.Fatal("expected mismatched single-stream target not to exist")
+	}
+
+	// Chunked match and mismatch (verifying corrupted chunks are purged even with Resume=true).
+	if err := DownloadFile(context.Background(), srv.URL+"/big.ipa", filepath.Join(dir, "big-ok.ipa"), DownloadOptions{
+		Threads:           4,
+		Resume:            true,
+		ExpectedMD5:       bigMD5,
+		AllowInsecureHTTP: true,
+	}); err != nil {
+		t.Fatalf("chunked MD5 match failed: %v", err)
+	}
+	badBig := filepath.Join(dir, "big-bad.ipa")
+	if err := DownloadFile(context.Background(), srv.URL+"/big.ipa", badBig, DownloadOptions{
+		Threads:           4,
+		Resume:            true,
+		ExpectedMD5:       "ffffffffffffffffffffffffffffffff",
+		AllowInsecureHTTP: true,
+	}); err == nil || !strings.Contains(err.Error(), "MD5 mismatch") {
+		t.Fatalf("expected chunked MD5 mismatch error, got %v", err)
+	}
+	if _, err := os.Stat(badBig + ".resume.json"); !os.IsNotExist(err) {
+		t.Fatal("expected resume manifest to be purged on MD5 mismatch")
+	}
+}
+
+func TestParseAppStoreTarget(t *testing.T) {
+	cases := []struct {
+		in   string
+		want Target
+	}{
+		{"686449807", Target{TrackID: 686449807}},
+		{"id686449807", Target{TrackID: 686449807}},
+		{"ID414478124", Target{TrackID: 414478124}},
+		{"https://apps.apple.com/us/app/telegram-messenger/id686449807?mt=8", Target{TrackID: 686449807, Country: "US"}},
+		{"https://apps.apple.com/cn/app/id414478124", Target{TrackID: 414478124, Country: "CN"}},
+		{"https://itunes.apple.com/app/id686449807", Target{TrackID: 686449807}},
+		{"ph.telegra.Telegraph", Target{BundleID: "ph.telegra.Telegraph"}},
+		{"Telegram Messenger", Target{}},
+		{"", Target{}},
+	}
+	for _, tc := range cases {
+		if got := ParseAppStoreTarget(tc.in); got != tc.want {
+			t.Fatalf("ParseAppStoreTarget(%q) = %+v, want %+v", tc.in, got, tc.want)
+		}
+	}
+}
+
+func TestInjectSinfAndMetadataMatchesByID(t *testing.T) {
+	dir := t.TempDir()
+	ipaPath := createTestIPA(t, dir, "OrderedSinf", "Exec", []string{"SC_Info/first.sinf", "SC_Info/second.sinf"})
+	if err := InjectSinfAndMetadata(ipaPath, []Sinf{
+		{ID: 1, Data: []byte("sinf-for-second")},
+		{ID: 0, Data: []byte("sinf-for-first")},
+	}, nil); err != nil {
+		t.Fatalf("InjectSinfAndMetadata out-of-order failed: %v", err)
+	}
+	assertZipEntryEquals(t, ipaPath, "Payload/OrderedSinf.app/SC_Info/first.sinf", []byte("sinf-for-first"))
+	assertZipEntryEquals(t, ipaPath, "Payload/OrderedSinf.app/SC_Info/second.sinf", []byte("sinf-for-second"))
 }

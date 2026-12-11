@@ -35,15 +35,25 @@ func InjectSinfAndMetadata(ipaPath string, sinfs []Sinf, iTunesMetadataXML []byt
 	var additions []injectEntry
 
 	if meta.sinfPaths != nil {
+		sinfByID := make(map[int64][]byte, len(sinfs))
+		for _, sf := range sinfs {
+			if len(sf.Data) > 0 {
+				sinfByID[sf.ID] = sf.Data
+			}
+		}
 		for i, sinfRel := range meta.sinfPaths {
-			if i >= len(sinfs) {
-				continue
+			data, ok := sinfByID[int64(i)]
+			if !ok {
+				if i >= len(sinfs) {
+					continue
+				}
+				data = sinfs[i].Data
 			}
 			target, err := safePayloadEntry(meta.bundleName, sinfRel)
 			if err != nil {
 				return err
 			}
-			additions = append(additions, injectEntry{name: target, data: sinfs[i].Data})
+			additions = append(additions, injectEntry{name: target, data: data})
 		}
 	} else if meta.executable != "" {
 		if len(sinfs) > 0 {

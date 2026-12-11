@@ -2,6 +2,8 @@ package appstore
 
 import (
 	"context"
+	"crypto/md5"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -35,6 +37,8 @@ type DownloadOptions struct {
 	// Resume preserves completed/partial chunk files on interruption and resumes from existing bytes
 	// when the remote Content-Length and ETag still match.
 	Resume bool
+	// ExpectedMD5 optionally verifies the hex-encoded MD5 digest of the downloaded IPA before finalizing.
+	ExpectedMD5 string
 	// AllowInsecureHTTP permits http:// URLs in unit tests only.
 	AllowInsecureHTTP bool
 }
@@ -97,11 +101,12 @@ func DownloadFile(ctx context.Context, rawURL, destPath string, opts DownloadOpt
 		return fmt.Errorf("appstore: file too large (%d bytes exceeds %d byte limit)", contentLength, opts.MaxBytes)
 	}
 
+	expectedMD5 := strings.TrimSpace(opts.ExpectedMD5)
 	if !supportsRange || threads <= 1 || contentLength < 1<<20 {
-		return downloadSingleStream(ctx, client, rawURL, destPath, opts.MaxBytes, opts.OnProgress)
+		return downloadSingleStream(ctx, client, rawURL, destPath, opts.MaxBytes, expectedMD5, opts.OnProgress)
 	}
 
-	return downloadChunked(ctx, client, rawURL, destPath, contentLength, etag, threads, opts.Resume, opts.OnProgress)
+	return downloadChunked(ctx, client, rawURL, destPath, contentLength, etag, threads, opts.Resume, expectedMD5, opts.OnProgress)
 }
 
 func probeRange(ctx context.Context, client *http.Client, rawURL string) (bool, int64, string) {
@@ -127,7 +132,7 @@ func probeRange(ctx context.Context, client *http.Client, rawURL string) (bool, 
 	return true, cl, strings.TrimSpace(resp.Header.Get("ETag"))
 }
 
-func downloadSingleStream(ctx context.Context, client *http.Client, rawURL, destPath string, maxBytes int64, onProgress func(DownloadProgress)) error {
+func downloadSingleStream(ctx context.Context, client *http.Client, rawURL, destPath string, maxBytes int64, expectedMD5 string, onProgress func(DownloadProgress)) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 	if err != nil {
 		return err
@@ -158,6 +163,14 @@ func downloadSingleStream(ctx context.Context, client *http.Client, rawURL, dest
 		}
 	}()
 
+	var md5Hash io.Writer
+	var sumFn func() string
+	if expectedMD5 != "" {
+		h := md5.New()
+		md5Hash = h
+		sumFn = func() string { return hex.EncodeToString(h.Sum(nil)) }
+	}
+
 	var downloaded int64
 	lastTick := time.Now()
 	var lastBytes int64
@@ -171,6 +184,9 @@ func downloadSingleStream(ctx context.Context, client *http.Client, rawURL, dest
 			}
 			if _, werr := f.Write(buf[:n]); werr != nil {
 				return werr
+			}
+			if md5Hash != nil {
+				_, _ = md5Hash.Write(buf[:n])
 			}
 			if onProgress != nil && time.Since(lastTick) >= 250*time.Millisecond {
 				elapsed := time.Since(lastTick).Seconds()
@@ -190,6 +206,11 @@ func downloadSingleStream(ctx context.Context, client *http.Client, rawURL, dest
 	if err := f.Close(); err != nil {
 		return err
 	}
+	if sumFn != nil {
+		if gotMD5 := sumFn(); !strings.EqualFold(gotMD5, expectedMD5) {
+			return fmt.Errorf("appstore: download MD5 mismatch: got %s, want %s", gotMD5, expectedMD5)
+		}
+	}
 	if onProgress != nil {
 		onProgress(DownloadProgress{Downloaded: downloaded, Total: total})
 	}
@@ -206,7 +227,7 @@ type chunkSpec struct {
 	end   int64
 }
 
-func downloadChunked(ctx context.Context, client *http.Client, rawURL, destPath string, total int64, etag string, threads int, resume bool, onProgress func(DownloadProgress)) error {
+func downloadChunked(ctx context.Context, client *http.Client, rawURL, destPath string, total int64, etag string, threads int, resume bool, expectedMD5 string, onProgress func(DownloadProgress)) error {
 	chunkSize := (total + int64(threads) - 1) / int64(threads)
 	var chunks []chunkSpec
 	for i := range threads {
@@ -322,6 +343,13 @@ func downloadChunked(ctx context.Context, client *http.Client, rawURL, destPath 
 		}
 		return err
 	}
+	var mergeWriter io.Writer = out
+	var sumFn func() string
+	if expectedMD5 != "" {
+		h := md5.New()
+		mergeWriter = io.MultiWriter(out, h)
+		sumFn = func() string { return hex.EncodeToString(h.Sum(nil)) }
+	}
 	for _, p := range partPaths {
 		in, openErr := os.Open(p)
 		if openErr != nil {
@@ -332,7 +360,7 @@ func downloadChunked(ctx context.Context, client *http.Client, rawURL, destPath 
 			}
 			return openErr
 		}
-		_, copyErr := io.Copy(out, in)
+		_, copyErr := io.Copy(mergeWriter, in)
 		_ = in.Close()
 		if copyErr != nil {
 			_ = out.Close()
@@ -349,6 +377,14 @@ func downloadChunked(ctx context.Context, client *http.Client, rawURL, destPath 
 			cleanupParts()
 		}
 		return err
+	}
+	if sumFn != nil {
+		if gotMD5 := sumFn(); !strings.EqualFold(gotMD5, expectedMD5) {
+			_ = os.Remove(tmpOut)
+			// Always purge corrupted chunks so a subsequent retry fetches clean data.
+			cleanupParts()
+			return fmt.Errorf("appstore: download MD5 mismatch: got %s, want %s", gotMD5, expectedMD5)
+		}
 	}
 	cleanupParts()
 	if err := os.Rename(tmpOut, destPath); err != nil {

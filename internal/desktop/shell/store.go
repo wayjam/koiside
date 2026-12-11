@@ -525,7 +525,25 @@ func (m *Model) searchAppStore(country string) {
 	m.storeSelectedVer.Set("")
 
 	go func() {
-		res, err := m.services.Accounts.StoreClient().SearchApps(context.Background(), term, country, "software", 20)
+		ctx := context.Background()
+		client := m.services.Accounts.StoreClient()
+		var res []appstore.Software
+		var err error
+		if parsed := appstore.ParseAppStoreTarget(term); parsed.TrackID > 0 || parsed.BundleID != "" {
+			lookupCC := country
+			if parsed.Country != "" {
+				lookupCC = parsed.Country
+			}
+			var sw *appstore.Software
+			sw, err = client.LookupApp(ctx, parsed.BundleID, parsed.TrackID, lookupCC)
+			if err == nil && sw != nil {
+				res = []appstore.Software{*sw}
+			} else if err == nil && parsed.BundleID != "" {
+				res, err = client.SearchApps(ctx, term, lookupCC, "software", 20)
+			}
+		} else {
+			res, err = client.SearchApps(ctx, term, country, "software", 20)
+		}
 		m.onUI(func() {
 			m.storeSearching.Set(false)
 			if err != nil {
@@ -626,7 +644,8 @@ func (m *Model) downloadStoreIPA(sw appstore.Software, versionID string, install
 			maxDL = 95
 		}
 		if err := appstore.DownloadFile(ctx, dl.DownloadURL, dest, appstore.DownloadOptions{
-			Resume: true,
+			Resume:      true,
+			ExpectedMD5: dl.MD5,
 			OnProgress: func(p appstore.DownloadProgress) {
 				if p.Total > 0 {
 					report(15 + int(p.Downloaded*int64(maxDL-15)/p.Total))

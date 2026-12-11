@@ -74,6 +74,7 @@ type Sinf struct {
 // DownloadOutput contains the public Apple CDN URL, SINF blobs, and metadata needed to assemble an IPA.
 type DownloadOutput struct {
 	DownloadURL              string
+	MD5                      string
 	Sinfs                    []Sinf
 	BundleShortVersionString string
 	BundleVersion            string

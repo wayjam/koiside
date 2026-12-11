@@ -106,8 +106,11 @@ func SearchStoreApps(ctx context.Context, d Deps, term, country, entity string, 
 }
 
 func resolveStoreApp(ctx context.Context, d Deps, acc appstore.Account, bundleOrID, country string) (appstore.Software, error) {
+	parsed := appstore.ParseAppStoreTarget(bundleOrID)
 	if country == "" {
-		if cc, ok := appstore.StoreIDToCountry(acc.Store); ok {
+		if parsed.Country != "" {
+			country = parsed.Country
+		} else if cc, ok := appstore.StoreIDToCountry(acc.Store); ok {
 			country = cc
 		} else {
 			country = "US"
@@ -116,12 +119,14 @@ func resolveStoreApp(ctx context.Context, d Deps, acc appstore.Account, bundleOr
 	client := d.Accounts.StoreClient()
 	var sw *appstore.Software
 	var err error
-	if isDigits(bundleOrID) {
-		var id int64
-		_, _ = fmt.Sscanf(bundleOrID, "%d", &id)
-		sw, err = client.LookupApp(ctx, "", id, country)
+	if parsed.TrackID > 0 {
+		sw, err = client.LookupApp(ctx, "", parsed.TrackID, country)
 	} else {
-		sw, err = client.LookupApp(ctx, bundleOrID, 0, country)
+		bid := parsed.BundleID
+		if bid == "" {
+			bid = strings.TrimSpace(bundleOrID)
+		}
+		sw, err = client.LookupApp(ctx, bid, 0, country)
 	}
 	if err != nil {
 		return appstore.Software{}, err
@@ -236,6 +241,7 @@ func DownloadStoreApp(ctx context.Context, d Deps, bundleOrID, versionID, countr
 		HTTPClient:        httpClient,
 		OnProgress:        onProgress,
 		Resume:            true,
+		ExpectedMD5:       dl.MD5,
 		AllowInsecureHTTP: allowHTTP,
 	}); err != nil {
 		return StoreDownloadResult{}, err
@@ -321,14 +327,3 @@ func InstallStoreAppWithOptions(ctx context.Context, d Deps, targetOrPath, versi
 	}, nil
 }
 
-func isDigits(s string) bool {
-	if s == "" {
-		return false
-	}
-	for _, r := range s {
-		if r < '0' || r > '9' {
-			return false
-		}
-	}
-	return true
-}

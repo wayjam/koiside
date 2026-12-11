@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -151,4 +152,64 @@ func (c *Client) LookupApp(ctx context.Context, bundleID string, trackID int64, 
 	}
 	sw := parsed.Results[0].toSoftware()
 	return &sw, nil
+}
+
+// Target describes a parsed App Store lookup input (App Store URL, id<digits>, track ID, or Bundle ID).
+type Target struct {
+	TrackID  int64
+	BundleID string
+	Country  string
+}
+
+var (
+	appStoreTrackIDRe = regexp.MustCompile(`(?i)(?:^|/)id([1-9]\d*)(?:$|[^\d])`)
+	bundleIDRe        = regexp.MustCompile(`^[A-Za-z0-9-]+(\.[A-Za-z0-9_-]+)+$`)
+)
+
+// ParseAppStoreTarget parses an App Store URL, "id<digits>", numeric track ID, or Bundle ID.
+// Free-text search queries return an empty Target.
+func ParseAppStoreTarget(raw string) Target {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return Target{}
+	}
+	if id, err := strconv.ParseInt(s, 10, 64); err == nil && id > 0 {
+		return Target{TrackID: id}
+	}
+	if strings.HasPrefix(strings.ToLower(s), "id") {
+		if id, err := strconv.ParseInt(s[2:], 10, 64); err == nil && id > 0 {
+			return Target{TrackID: id}
+		}
+	}
+	if u, err := url.Parse(s); err == nil && u.Host != "" {
+		host := strings.ToLower(u.Hostname())
+		if host == "apps.apple.com" || host == "itunes.apple.com" || strings.HasSuffix(host, ".apple.com") {
+			var t Target
+			if m := appStoreTrackIDRe.FindStringSubmatch(u.Path); len(m) == 2 {
+				if id, pErr := strconv.ParseInt(m[1], 10, 64); pErr == nil && id > 0 {
+					t.TrackID = id
+				}
+			}
+			if t.TrackID == 0 {
+				if qID := strings.TrimSpace(u.Query().Get("id")); qID != "" {
+					if id, pErr := strconv.ParseInt(qID, 10, 64); pErr == nil && id > 0 {
+						t.TrackID = id
+					}
+				}
+			}
+			segs := strings.Split(strings.Trim(u.Path, "/"), "/")
+			if len(segs) > 0 && len(segs[0]) == 2 {
+				if _, ok := CountryToStoreID(segs[0]); ok {
+					t.Country = strings.ToUpper(segs[0])
+				}
+			}
+			if t.TrackID > 0 {
+				return t
+			}
+		}
+	}
+	if bundleIDRe.MatchString(s) {
+		return Target{BundleID: s}
+	}
+	return Target{}
 }
