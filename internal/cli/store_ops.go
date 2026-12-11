@@ -234,6 +234,11 @@ func DownloadStoreApp(ctx context.Context, d Deps, bundleOrID, versionID, countr
 
 // InstallStoreApp installs either a local SINF-injected .ipa path or downloads bundleOrID from the Store and installs over USB.
 func InstallStoreApp(ctx context.Context, d Deps, targetOrPath, versionID, country string, allowHTTP bool, onProgress installer.Progress) (StoreInstallResult, error) {
+	return InstallStoreAppWithOptions(ctx, d, targetOrPath, versionID, country, allowHTTP, installer.StoreInstallOptions{}, onProgress)
+}
+
+// InstallStoreAppWithOptions installs or upgrades a Store IPA over USB with configurable StoreInstallOptions (such as BlockUpdates).
+func InstallStoreAppWithOptions(ctx context.Context, d Deps, targetOrPath, versionID, country string, allowHTTP bool, opts installer.StoreInstallOptions, onProgress installer.Progress) (StoreInstallResult, error) {
 	d = d.withDefaults()
 	snap, err := requireTrustedDevice(d)
 	if err != nil {
@@ -246,7 +251,7 @@ func InstallStoreApp(ctx context.Context, d Deps, targetOrPath, versionID, count
 	}
 
 	if st, statErr := os.Stat(targetOrPath); statErr == nil && !st.IsDir() {
-		if err := installer.InstallStoreIPA(ctx, targetOrPath, snap.Device, d.Dial, onProgress); err != nil {
+		if err := installer.InstallStoreIPAWithOptions(ctx, targetOrPath, snap.Device, d.Dial, opts, onProgress); err != nil {
 			return StoreInstallResult{}, err
 		}
 		rep, _ := InspectIPA(targetOrPath)
@@ -268,7 +273,10 @@ func InstallStoreApp(ctx context.Context, d Deps, targetOrPath, versionID, count
 	if err != nil {
 		return StoreInstallResult{}, err
 	}
-	if err := installer.InstallStoreIPA(ctx, dlRes.OutputPath, snap.Device, d.Dial, func(pct int, stage string) {
+	if opts.BundleID == "" {
+		opts.BundleID = dlRes.App.BundleID
+	}
+	if err := installer.InstallStoreIPAWithOptions(ctx, dlRes.OutputPath, snap.Device, d.Dial, opts, func(pct int, stage string) {
 		if onProgress != nil {
 			onProgress(50+pct/2, stage)
 		}

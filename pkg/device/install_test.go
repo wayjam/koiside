@@ -1,9 +1,12 @@
 package device
 
 import (
+	"archive/zip"
 	"bytes"
 	"encoding/binary"
 	"io"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"howett.net/plist"
@@ -204,5 +207,176 @@ func TestSetSideStorePairingPreferences(t *testing.T) {
 	// Verify written bytes contain isPairingReset and rppairing
 	if !bytes.Contains(conn.written, []byte("isPairingReset")) || !bytes.Contains(conn.written, []byte("rppairing")) {
 		t.Fatalf("expected written preferences to contain isPairingReset and rppairing, got: %s", string(conn.written))
+	}
+}
+
+func writeTestIPAForInstall(t *testing.T, dir, bundleID string, withMetadata bool) string {
+	t.Helper()
+	p := filepath.Join(dir, "StoreApp.ipa")
+	f, err := os.Create(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	zw := zip.NewWriter(f)
+	infoBytes, _ := plist.Marshal(map[string]any{
+		"CFBundleIdentifier": bundleID,
+		"CFBundleExecutable": "StoreApp",
+	}, plist.XMLFormat)
+	w, err := zw.Create("Payload/StoreApp.app/Info.plist")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Write(infoBytes); err != nil {
+		t.Fatal(err)
+	}
+	if withMetadata {
+		metaBytes, _ := plist.Marshal(map[string]any{
+			"itemId":                            uint64(736536022),
+			"softwareVersionBundleId":           bundleID,
+			"softwareVersionExternalIdentifier": uint64(891730218),
+		}, plist.BinaryFormat)
+		mw, err := zw.Create("iTunesMetadata.plist")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := mw.Write(metaBytes); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+func TestBuildBlockedUpdateMetadata(t *testing.T) {
+	dir := t.TempDir()
+	ipaPath := writeTestIPAForInstall(t, dir, "com.example.store", true)
+	blocked, err := BuildBlockedUpdateMetadata(ipaPath)
+	if err != nil {
+		t.Fatalf("BuildBlockedUpdateMetadata failed: %v", err)
+	}
+	if !bytes.HasPrefix(blocked, []byte("bplist")) {
+		t.Fatalf("expected binary plist, got %q", blocked[:min(8, len(blocked))])
+	}
+	var parsed map[string]any
+	if _, err := plist.Unmarshal(blocked, &parsed); err != nil {
+		t.Fatalf("unmarshal blocked metadata: %v", err)
+	}
+	if parsed["softwareVersionExternalIdentifier"] != BlockedAppStoreVersionID {
+		t.Fatalf("expected blocked version ID %d, got %v", BlockedAppStoreVersionID, parsed["softwareVersionExternalIdentifier"])
+	}
+
+	noMetaIPA := writeTestIPAForInstall(t, t.TempDir(), "com.example.nometa", false)
+	if _, err := BuildBlockedUpdateMetadata(noMetaIPA); err == nil {
+		t.Fatal("expected error when IPA has no iTunesMetadata.plist")
+	}
+}
+
+func TestIsAppInstalledLookup(t *testing.T) {
+	lookupInstalled := &fakeInstallConn{
+		reply: encodePlistFrameBytes(map[string]any{
+			"LookupResult": map[string]any{
+				"com.example.store": map[string]any{"CFBundleIdentifier": "com.example.store"},
+			},
+		}),
+	}
+	sess := &Session{
+		startService: func(name string) (io.ReadWriteCloser, error) {
+			if name != installationProxyService {
+				t.Fatalf("unexpected service: %s", name)
+			}
+			return lookupInstalled, nil
+		},
+	}
+	ok, err := sess.IsAppInstalled("com.example.store")
+	if err != nil || !ok {
+		t.Fatalf("expected installed=true, got ok=%v err=%v", ok, err)
+	}
+	var req map[string]any
+	if _, err := plist.Unmarshal(lookupInstalled.written[4:], &req); err != nil {
+		t.Fatal(err)
+	}
+	if req["Command"] != "Lookup" {
+		t.Fatalf("expected Lookup command, got %v", req["Command"])
+	}
+
+	lookupMissing := &fakeInstallConn{
+		reply: encodePlistFrameBytes(map[string]any{"LookupResult": map[string]any{}}),
+	}
+	sess.startService = func(_ string) (io.ReadWriteCloser, error) { return lookupMissing, nil }
+	ok, err = sess.IsAppInstalled("com.example.missing")
+	if err != nil || ok {
+		t.Fatalf("expected installed=false, got ok=%v err=%v", ok, err)
+	}
+}
+
+func TestInstallIPAFileAutoUpgradeAndBlockUpdates(t *testing.T) {
+	ipaPath := writeTestIPAForInstall(t, t.TempDir(), "com.example.store", true)
+
+	var lookupConn, installConn *fakeInstallConn
+	instCalls := 0
+	sess := &Session{
+		startService: func(name string) (io.ReadWriteCloser, error) {
+			switch name {
+			case "com.apple.afc":
+				return &afcConn{}, nil
+			case installationProxyService:
+				instCalls++
+				if instCalls == 1 {
+					lookupConn = &fakeInstallConn{
+						reply: encodePlistFrameBytes(map[string]any{
+							"LookupResult": map[string]any{
+								"com.example.store": map[string]any{"CFBundleIdentifier": "com.example.store"},
+							},
+						}),
+					}
+					return lookupConn, nil
+				}
+				installConn = &fakeInstallConn{
+					reply: encodePlistFrameBytes(map[string]any{"PercentComplete": int64(100), "Status": "Complete"}),
+				}
+				return installConn, nil
+			default:
+				t.Fatalf("unexpected service: %s", name)
+				return nil, nil
+			}
+		},
+	}
+
+	err := sess.InstallIPAFile(ipaPath, InstallOptions{
+		AutoUpgrade:  true,
+		BlockUpdates: true,
+	}, nil)
+	if err != nil {
+		t.Fatalf("InstallIPAFile failed: %v", err)
+	}
+	if lookupConn == nil || installConn == nil {
+		t.Fatalf("expected lookup and install proxy calls, got %d", instCalls)
+	}
+	var req map[string]any
+	if _, err := plist.Unmarshal(installConn.written[4:], &req); err != nil {
+		t.Fatal(err)
+	}
+	if req["Command"] != "Upgrade" {
+		t.Fatalf("expected Upgrade when app is already installed, got %v", req["Command"])
+	}
+	clientOpts, _ := req["ClientOptions"].(map[string]any)
+	if clientOpts["CFBundleIdentifier"] != "com.example.store" {
+		t.Fatalf("expected CFBundleIdentifier=com.example.store, got %v", clientOpts["CFBundleIdentifier"])
+	}
+	rawMeta, ok := clientOpts["iTunesMetadata"].([]byte)
+	if !ok || len(rawMeta) == 0 {
+		t.Fatalf("expected binary iTunesMetadata in ClientOptions, got %T", clientOpts["iTunesMetadata"])
+	}
+	var meta map[string]any
+	if _, err := plist.Unmarshal(rawMeta, &meta); err != nil {
+		t.Fatalf("unmarshal ClientOptions iTunesMetadata: %v", err)
+	}
+	if meta["softwareVersionExternalIdentifier"] != BlockedAppStoreVersionID {
+		t.Fatalf("expected blocked version ID %d, got %v", BlockedAppStoreVersionID, meta["softwareVersionExternalIdentifier"])
 	}
 }

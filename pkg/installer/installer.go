@@ -308,8 +308,23 @@ func checkRecoveryApp(sess *device.Session, bundleID, teamID string) error {
 	return fmt.Errorf("installer: app %q must already be installed on the selected iPhone to recover it", bundleID)
 }
 
-// InstallStoreIPA installs a pre-signed / App Store SINF IPA directly over USB without re-signing.
-func InstallStoreIPA(_ context.Context, ipaPath string, dev device.Device, dial device.Dialer, onProgress Progress) error {
+// StoreInstallOptions configures USB installation of an App Store SINF IPA.
+type StoreInstallOptions struct {
+	// BundleID optionally avoids reading Info.plist from the IPA for upgrade detection.
+	BundleID string
+	// BlockUpdates rewrites iTunesMetadata.plist's version ID in installation_proxy ClientOptions
+	// so the App Store does not prompt to update the installed copy.
+	BlockUpdates bool
+}
+
+// InstallStoreIPA installs or upgrades a pre-signed / App Store SINF IPA directly over USB without re-signing.
+func InstallStoreIPA(ctx context.Context, ipaPath string, dev device.Device, dial device.Dialer, onProgress Progress) error {
+	return InstallStoreIPAWithOptions(ctx, ipaPath, dev, dial, StoreInstallOptions{}, onProgress)
+}
+
+// InstallStoreIPAWithOptions installs or upgrades a pre-signed / App Store SINF IPA over USB
+// with automatic Upgrade detection and optional App Store update blocking.
+func InstallStoreIPAWithOptions(_ context.Context, ipaPath string, dev device.Device, dial device.Dialer, opts StoreInstallOptions, onProgress Progress) error {
 	report := func(pct int, stage string) {
 		if onProgress != nil {
 			onProgress(pct, stage)
@@ -327,7 +342,11 @@ func InstallStoreIPA(_ context.Context, ipaPath string, dev device.Device, dial 
 		return err
 	}
 	defer sess.Close()
-	return sess.InstallIPAFile(ipaPath, device.InstallOptions{}, func(pct int, status string) {
+	return sess.InstallIPAFile(ipaPath, device.InstallOptions{
+		BundleID:     opts.BundleID,
+		AutoUpgrade:  true,
+		BlockUpdates: opts.BlockUpdates,
+	}, func(pct int, status string) {
 		report(pct, status)
 	})
 }

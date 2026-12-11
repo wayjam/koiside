@@ -1,6 +1,8 @@
 package device
 
 import (
+	"archive/zip"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -155,20 +157,186 @@ func (s *Session) installAppDir(appDir, command string, onProgress InstallProgre
 	return installStagedPackage(instConn, stageDir, command, InstallOptions{PackageType: "Developer"}, onProgress)
 }
 
-// InstallOptions configures installation_proxy ClientOptions for staged packages.
+// BlockedAppStoreVersionID is written into softwareVersionExternalIdentifier when
+// blocking App Store updates, exceeding any real Apple external version ID.
+const BlockedAppStoreVersionID uint64 = 2_000_000_000
+
+// InstallOptions configures installation_proxy ClientOptions and behavior for staged packages.
 type InstallOptions struct {
 	// PackageType overrides ClientOptions["PackageType"] (e.g. "Developer"). Empty omits it (standard for Store IPAs).
 	PackageType string
+	// BundleID identifies the app for AutoUpgrade lookup and ClientOptions["CFBundleIdentifier"].
+	// When empty during InstallIPAFile with AutoUpgrade, it is read from Payload/*.app/Info.plist.
+	BundleID string
+	// AutoUpgrade checks installation_proxy before installing and switches to Command="Upgrade"
+	// when the app is already installed, preserving its sandbox data in place.
+	AutoUpgrade bool
+	// BlockUpdates rewrites the IPA's iTunesMetadata.plist softwareVersionExternalIdentifier to
+	// BlockedAppStoreVersionID and sends it via ClientOptions["iTunesMetadata"] so App Store
+	// does not offer updates for the installed version.
+	BlockUpdates bool
+	// ITunesMetadata overrides ClientOptions["iTunesMetadata"] directly with raw binary plist bytes.
+	// Takes precedence over BlockUpdates if explicitly set.
+	ITunesMetadata []byte
+}
+
+// IsAppInstalled queries installation_proxy Lookup for a single bundleID.
+func (s *Session) IsAppInstalled(bundleID string) (bool, error) {
+	bundleID = strings.TrimSpace(bundleID)
+	if bundleID == "" {
+		return false, nil
+	}
+	conn, err := s.StartService(installationProxyService)
+	if err != nil {
+		return false, fmt.Errorf("device: start installation_proxy: %w", err)
+	}
+	defer conn.Close()
+
+	req := map[string]any{
+		"Command": "Lookup",
+		"ClientOptions": map[string]any{
+			"ApplicationType":  "Any",
+			"BundleIDs":        []string{bundleID},
+			"ReturnAttributes": []string{"CFBundleIdentifier"},
+		},
+	}
+	if err := writePlistFrame(conn, req); err != nil {
+		return false, err
+	}
+	reply, err := readPlistFrame(conn)
+	if err != nil {
+		return false, fmt.Errorf("device: installation_proxy lookup read: %w", err)
+	}
+	if errMsg := stringValue(reply["Error"]); errMsg != "" {
+		return false, fmt.Errorf("device: installation_proxy lookup: %s", errMsg)
+	}
+	lookupRes, ok := reply["LookupResult"].(map[string]any)
+	if !ok {
+		return false, errors.New("device: installation_proxy lookup missing LookupResult")
+	}
+	_, installed := lookupRes[bundleID]
+	return installed, nil
+}
+
+// BuildBlockedUpdateMetadata extracts iTunesMetadata.plist from ipaPath, raises
+// softwareVersionExternalIdentifier to BlockedAppStoreVersionID, and returns binary plist bytes.
+func BuildBlockedUpdateMetadata(ipaPath string) ([]byte, error) {
+	r, err := zip.OpenReader(ipaPath)
+	if err != nil {
+		return nil, fmt.Errorf("device: open IPA for metadata: %w", err)
+	}
+	defer r.Close()
+
+	const maxMetadataBytes = 4 << 20
+	var raw []byte
+	for _, zf := range r.File {
+		if zf.Name != "iTunesMetadata.plist" {
+			continue
+		}
+		rc, err := zf.Open()
+		if err != nil {
+			return nil, fmt.Errorf("device: open iTunesMetadata.plist: %w", err)
+		}
+		b, readErr := io.ReadAll(io.LimitReader(rc, maxMetadataBytes+1))
+		_ = rc.Close()
+		if readErr != nil {
+			return nil, fmt.Errorf("device: read iTunesMetadata.plist: %w", readErr)
+		}
+		if len(b) > maxMetadataBytes {
+			return nil, errors.New("device: iTunesMetadata.plist exceeds 4 MiB limit")
+		}
+		raw = b
+		break
+	}
+	if len(raw) == 0 {
+		return nil, errors.New("device: IPA has no iTunesMetadata.plist; cannot block App Store updates")
+	}
+
+	var record map[string]any
+	if _, err := plist.Unmarshal(raw, &record); err != nil || record == nil {
+		return nil, fmt.Errorf("device: parse iTunesMetadata.plist: %w", err)
+	}
+	record["softwareVersionExternalIdentifier"] = BlockedAppStoreVersionID
+	bin, err := plist.Marshal(record, plist.BinaryFormat)
+	if err != nil {
+		return nil, fmt.Errorf("device: encode blocked iTunesMetadata.plist: %w", err)
+	}
+	return bin, nil
+}
+
+func readIPABundleID(ipaPath string) (string, error) {
+	r, err := zip.OpenReader(ipaPath)
+	if err != nil {
+		return "", err
+	}
+	defer r.Close()
+
+	const maxInfoBytes = 4 << 20
+	for _, zf := range r.File {
+		if !strings.HasPrefix(zf.Name, "Payload/") || !strings.HasSuffix(zf.Name, ".app/Info.plist") || strings.Contains(zf.Name, "/Watch/") {
+			continue
+		}
+		parts := strings.Split(zf.Name, "/")
+		if len(parts) != 3 || !strings.HasSuffix(parts[1], ".app") {
+			continue
+		}
+		rc, err := zf.Open()
+		if err != nil {
+			return "", err
+		}
+		b, readErr := io.ReadAll(io.LimitReader(rc, maxInfoBytes+1))
+		_ = rc.Close()
+		if readErr != nil {
+			return "", readErr
+		}
+		if len(b) > maxInfoBytes {
+			return "", errors.New("device: Info.plist exceeds 4 MiB limit")
+		}
+		var info map[string]any
+		if _, err := plist.Unmarshal(b, &info); err != nil || info == nil {
+			return "", err
+		}
+		return strings.TrimSpace(stringValue(info["CFBundleIdentifier"])), nil
+	}
+	return "", nil
 }
 
 // InstallIPAFile streams a local .ipa file to PublicStaging/<name>.ipa via com.apple.afc
-// and installs it via com.apple.mobile.installation_proxy without re-signing.
+// and installs (or upgrades when opts.AutoUpgrade is set and the app is already installed)
+// via com.apple.mobile.installation_proxy without re-signing.
 func (s *Session) InstallIPAFile(ipaPath string, opts InstallOptions, onProgress InstallProgress) error {
 	report := func(pct int, status string) {
 		if onProgress != nil {
 			onProgress(pct, status)
 		}
 	}
+
+	if opts.BlockUpdates && len(opts.ITunesMetadata) == 0 {
+		blockedMeta, err := BuildBlockedUpdateMetadata(ipaPath)
+		if err != nil {
+			return err
+		}
+		opts.ITunesMetadata = blockedMeta
+	}
+	opts.BundleID = strings.TrimSpace(opts.BundleID)
+	if opts.BundleID == "" && opts.AutoUpgrade {
+		if bid, err := readIPABundleID(ipaPath); err == nil {
+			opts.BundleID = bid
+		}
+	}
+
+	command := "Install"
+	if opts.AutoUpgrade && opts.BundleID != "" {
+		report(3, "Checking existing installation")
+		installed, err := s.IsAppInstalled(opts.BundleID)
+		if err != nil {
+			return err
+		}
+		if installed {
+			command = "Upgrade"
+		}
+	}
+
 	f, err := os.Open(ipaPath)
 	if err != nil {
 		return err
@@ -223,7 +391,7 @@ func (s *Session) InstallIPAFile(ipaPath string, opts InstallOptions, onProgress
 	}
 	defer instConn.Close()
 
-	return InstallStagedPackageWithOptions(instConn, stagePath, opts, onProgress)
+	return installStagedPackage(instConn, stagePath, command, opts, onProgress)
 }
 
 // InstallStagedPackageWithOptions sends Install to installation_proxy with configurable ClientOptions.
@@ -235,6 +403,12 @@ func installStagedPackage(conn io.ReadWriteCloser, packagePath, command string, 
 	clientOpts := map[string]any{}
 	if opts.PackageType != "" {
 		clientOpts["PackageType"] = opts.PackageType
+	}
+	if opts.BundleID != "" {
+		clientOpts["CFBundleIdentifier"] = opts.BundleID
+	}
+	if len(opts.ITunesMetadata) > 0 {
+		clientOpts["iTunesMetadata"] = opts.ITunesMetadata
 	}
 	req := map[string]any{
 		"Command":       command,

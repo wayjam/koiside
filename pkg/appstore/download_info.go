@@ -357,15 +357,8 @@ func (c *Client) GetDownloadInfo(ctx context.Context, account Account, app Softw
 		return DownloadOutput{}, cookies, &DownloadError{Message: "appstore: response contained no SINF licenses"}
 	}
 
-	metaCopy := make(map[string]any, len(metadata)+2)
-	for k, v := range metadata {
-		if k == "passwordToken" {
-			continue
-		}
-		metaCopy[k] = v
-	}
-	metaCopy["apple-id"] = account.Email
-	metaCopy["userName"] = account.Email
+	purchaseDate := resolvePurchaseDate(item["purchaseDate"])
+	metaCopy := BuildPurchaseMetadata(metadata, account, app.ID, purchaseDate)
 	metaXML, err := plist.Marshal(metaCopy, plist.XMLFormat)
 	if err != nil {
 		return DownloadOutput{}, cookies, err
@@ -378,6 +371,94 @@ func (c *Client) GetDownloadInfo(ctx context.Context, account Account, app Softw
 		BundleVersion:            bundleVer,
 		ITunesMetadata:           metaXML,
 	}, cookies, nil
+}
+
+// BuildPurchaseMetadata enriches Apple's product metadata with the full purchaser record
+// (com.apple.iTunesStore.downloadInfo, DSPersonID, StoreFront, and itemId) expected by installd
+// so the system App Store recognizes the installed app as legitimately owned and updatable.
+func BuildPurchaseMetadata(source map[string]any, account Account, appID int64, purchaseDate time.Time) map[string]any {
+	metaCopy := make(map[string]any, len(source)+8)
+	for k, v := range source {
+		if k == "passwordToken" {
+			continue
+		}
+		metaCopy[k] = v
+	}
+
+	appleID := strings.TrimSpace(account.AppleID)
+	if appleID == "" {
+		appleID = strings.TrimSpace(account.Email)
+	}
+	if purchaseDate.IsZero() {
+		purchaseDate = time.Now().UTC()
+	} else {
+		purchaseDate = purchaseDate.UTC()
+	}
+
+	var dsidNum uint64
+	if parsed, err := strconv.ParseUint(strings.TrimSpace(account.DSID), 10, 64); err == nil {
+		dsidNum = parsed
+	}
+
+	accountInfo := map[string]any{
+		"AppleID":      appleID,
+		"UserName":     appleID,
+		"DSPersonID":   dsidNum,
+		"DownloaderID": dsidNum,
+		"PurchaserID":  dsidNum,
+		"FamilyID":     uint64(0),
+	}
+	if first := strings.TrimSpace(account.FirstName); first != "" {
+		accountInfo["FirstName"] = first
+	}
+	if last := strings.TrimSpace(account.LastName); last != "" {
+		accountInfo["LastName"] = last
+	}
+	if storeFront := strings.TrimSpace(account.Store); storeFront != "" {
+		accountInfo["AccountStoreFront"] = storeFront
+	}
+
+	metaCopy["com.apple.iTunesStore.downloadInfo"] = map[string]any{
+		"accountInfo":  accountInfo,
+		"purchaseDate": purchaseDate.Format(time.RFC3339),
+	}
+	metaCopy["appleId"] = appleID
+	metaCopy["apple-id"] = appleID
+	metaCopy["userName"] = appleID
+	if dsidNum > 0 {
+		metaCopy["DSPersonID"] = dsidNum
+		metaCopy["downloader-id"] = dsidNum
+		metaCopy["purchaser-id"] = dsidNum
+	}
+
+	if rawItemID, exists := metaCopy["itemId"]; exists {
+		if strID, ok := rawItemID.(string); ok {
+			if n, err := strconv.ParseUint(strings.TrimSpace(strID), 10, 64); err == nil && n > 0 {
+				metaCopy["itemId"] = n
+			}
+		}
+	} else if appID > 0 {
+		metaCopy["itemId"] = uint64(appID)
+	}
+
+	if metaCopy["purchaseDate"] == nil {
+		metaCopy["purchaseDate"] = purchaseDate
+	}
+	return metaCopy
+}
+
+func resolvePurchaseDate(raw any) time.Time {
+	switch v := raw.(type) {
+	case time.Time:
+		if !v.IsZero() {
+			return v.UTC()
+		}
+	case string:
+		if t, err := time.Parse(time.RFC3339, strings.TrimSpace(v)); err == nil {
+			return t.UTC()
+		}
+	}
+	return time.Now().UTC()
 }
 
 // ListVersions returns available historical external version IDs from newest to oldest.

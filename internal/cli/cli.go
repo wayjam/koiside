@@ -14,6 +14,7 @@ import (
 	"golang.org/x/term"
 
 	"koiside/pkg/appstore"
+	"koiside/pkg/installer"
 )
 
 type stringSliceFlag []string
@@ -593,16 +594,19 @@ func runStore(ctx context.Context, args []string, deps Deps, stdout, stderr io.W
 		fs.SetOutput(stderr)
 		country := fs.String("country", "", "App Store country code")
 		ver := fs.String("version", "", "external version ID")
+		blockUpdates := fs.Bool("block-updates", false, "block App Store updates for the installed version")
 		asJSON := fs.Bool("json", false, "output JSON")
 		rest, pos := extractPositional(rest, map[string]bool{"country": true, "version": true})
 		if err := fs.Parse(rest); err != nil {
 			return ExitUsage
 		}
 		if len(pos) < 1 {
-			fmt.Fprintln(stderr, "usage: koiside store install <bundle_id|track_id|path.ipa> [--version id] [--json]")
+			fmt.Fprintln(stderr, "usage: koiside store install <bundle_id|track_id|path.ipa> [--version id] [--block-updates] [--json]")
 			return ExitUsage
 		}
-		res, err := InstallStoreApp(ctx, deps, pos[0], *ver, *country, false, func(pct int, stage string) {
+		res, err := InstallStoreAppWithOptions(ctx, deps, pos[0], *ver, *country, false, installer.StoreInstallOptions{
+			BlockUpdates: *blockUpdates,
+		}, func(pct int, stage string) {
 			if !*asJSON {
 				fmt.Fprintf(stderr, "[%3d%%] %s\n", pct, stage)
 			}

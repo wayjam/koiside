@@ -394,6 +394,33 @@ func TestSearchLookupPurchaseAndDownloadRecovery(t *testing.T) {
 	if bytes.Contains(dl.ITunesMetadata, []byte("passwordToken")) {
 		t.Fatal("passwordToken leaked into iTunesMetadata")
 	}
+	var parsedMeta map[string]any
+	if _, err := plist.Unmarshal(dl.ITunesMetadata, &parsedMeta); err != nil {
+		t.Fatalf("unmarshal iTunesMetadata failed: %v", err)
+	}
+	if parsedMeta["appleId"] != "test@example.invalid" || parsedMeta["apple-id"] != "test@example.invalid" || parsedMeta["userName"] != "test@example.invalid" {
+		t.Fatalf("unexpected account identity fields in iTunesMetadata: %+v", parsedMeta)
+	}
+	if parsedMeta["DSPersonID"] != uint64(123) || parsedMeta["downloader-id"] != uint64(123) || parsedMeta["purchaser-id"] != uint64(123) {
+		t.Fatalf("unexpected DSID fields in iTunesMetadata: %+v", parsedMeta)
+	}
+	dlInfo, ok := parsedMeta["com.apple.iTunesStore.downloadInfo"].(map[string]any)
+	if !ok {
+		t.Fatalf("missing com.apple.iTunesStore.downloadInfo in iTunesMetadata: %+v", parsedMeta)
+	}
+	accInfo, ok := dlInfo["accountInfo"].(map[string]any)
+	if !ok {
+		t.Fatalf("missing accountInfo in downloadInfo: %+v", dlInfo)
+	}
+	if accInfo["AppleID"] != "test@example.invalid" || accInfo["UserName"] != "test@example.invalid" ||
+		accInfo["DSPersonID"] != uint64(123) || accInfo["DownloaderID"] != uint64(123) ||
+		accInfo["PurchaserID"] != uint64(123) || accInfo["FamilyID"] != uint64(0) ||
+		accInfo["AccountStoreFront"] != "143465-19,32" {
+		t.Fatalf("unexpected accountInfo in downloadInfo: %+v", accInfo)
+	}
+	if rawDate, _ := dlInfo["purchaseDate"].(string); rawDate == "" {
+		t.Fatalf("missing purchaseDate in downloadInfo: %+v", dlInfo)
+	}
 
 	versions, _, err := c.ListVersions(context.Background(), acc, *looked)
 	if err != nil || len(versions) != 2 || versions[0] != "891730218" || versions[1] != "100" {
