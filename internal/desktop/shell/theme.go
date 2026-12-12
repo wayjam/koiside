@@ -12,16 +12,27 @@ import (
 	"koiside/locales"
 )
 
+const sharedCardTransitionDuration = 400 * time.Millisecond
+
 type (
 	navIndicatorMatch struct{ scope string }
 	heroAppIconMatch  struct{ path string }
 	radioDotMatch     struct{ group string }
+	sharedCardMatch   struct {
+		scope string
+		id    string
+	}
 )
 
 var (
 	accentInkColor  = style.LightDark(style.Hex(accentLight), style.Hex(accentDark))
 	successInkColor = style.LightDark(style.Hex("#047857"), style.Hex("#6EE7B7"))
 
+	sharedCardAnim = ui.Animation{
+		Duration: sharedCardTransitionDuration,
+		Ease:     ui.EaseInOut,
+		Oklab:    true,
+	}
 	motionFeedbackAnim = ui.Animation{
 		Duration: 140 * time.Millisecond,
 		Ease:     ui.EaseOut,
@@ -111,9 +122,22 @@ func navIndicatorTransition(scope string) *ui.Transition {
 	}
 }
 
+func sharedCardTransition(scope, id string) *ui.Transition {
+	return &ui.Transition{
+		Animation: sharedCardAnim,
+		Position:  true,
+		Size:      true,
+		Colors:    true,
+		Shadow:    true,
+		Pose:      true,
+		Match:     sharedCardMatch{scope: scope, id: id},
+		Fly:       true,
+	}
+}
+
 func heroIconTransition(path string) *ui.Transition {
 	return &ui.Transition{
-		Animation: ui.Snappy,
+		Animation: sharedCardAnim,
 		Position:  true,
 		Size:      true,
 		Match:     heroAppIconMatch{path: path},

@@ -1730,3 +1730,111 @@ func TestDeviceAppsTabRendersManagedExpiryAndRenewButton(t *testing.T) {
 		t.Fatal("expected one-click renew button for managed app")
 	}
 }
+
+func TestSharedElementCardTransitions(t *testing.T) {
+	tr := sharedCardTransition("store", "42")
+	if tr.Duration != 400*time.Millisecond {
+		t.Fatalf("expected 400ms shared card transition duration, got %v", tr.Duration)
+	}
+	if !tr.Position || !tr.Size || !tr.Colors || !tr.Shadow || !tr.Fly {
+		t.Fatalf("expected Position/Size/Colors/Shadow/Fly enabled on sharedCardTransition, got %+v", tr)
+	}
+	if tr.Match != (sharedCardMatch{scope: "store", id: "42"}) {
+		t.Fatalf("unexpected shared card match key: %#v", tr.Match)
+	}
+	hero := heroIconTransition("Orbit.ipa")
+	if hero.Duration != 400*time.Millisecond || !hero.Fly {
+		t.Fatalf("expected heroIconTransition to sync at 400ms with Fly, got %+v", hero)
+	}
+
+	m, tt := newTest(t, false)
+	m.SetSnapshot(device.Snapshot{
+		Device: device.Device{ID: 1, UDID: "UDID-SET", ConnectionType: "USB"},
+		Info:   device.Info{Name: "TestPhone", Version: "18.0", Type: "iPhone16,1"},
+	}, nil)
+	tt.Frame()
+
+	// 1. Home device card -> Device detail card -> Home reverse flight
+	if err := tt.Click("TestPhone"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Advance(200 * time.Millisecond)
+	tt.Advance(250 * time.Millisecond)
+	if m.section.Peek() != "设备" || !tt.HasText("型号：iPhone16,1") {
+		t.Fatalf("expected device detail after shared transition, section=%s texts=%q", m.section.Peek(), tt.Texts())
+	}
+	if err := tt.Click("首页"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Advance(200 * time.Millisecond)
+	tt.Advance(250 * time.Millisecond)
+	if m.section.Peek() != "准备" {
+		t.Fatalf("expected return to home after reverse transition, section=%s", m.section.Peek())
+	}
+
+	// 2. Compact Archive list card -> detail card -> back reverse flight
+	m.files.Set([]archiveState{
+		{
+			path:  "Orbit.ipa",
+			ready: true,
+			report: ipa.Report{
+				DisplayName: "Orbit",
+				BundleID:    "com.example.orbit",
+				Version:     "1.2.0",
+			},
+		},
+		{
+			path:  "Nova.ipa",
+			ready: true,
+			report: ipa.Report{
+				DisplayName: "Nova",
+				BundleID:    "com.example.nova",
+				Version:     "2.0.0",
+			},
+		},
+	})
+	m.section.Set("文件")
+	m.taskStage.Set(1)
+	tt.Resize(600, 560)
+	if err := tt.Click("Orbit"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Advance(200 * time.Millisecond)
+	tt.Advance(250 * time.Millisecond)
+	if !m.narrowDetail.Peek() || !tt.HasText("com.example.orbit") {
+		t.Fatalf("expected archive detail card in compact mode, narrowDetail=%v texts=%q", m.narrowDetail.Peek(), tt.Texts())
+	}
+	if err := tt.Click("‹ 返回"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Advance(200 * time.Millisecond)
+	tt.Advance(250 * time.Millisecond)
+	if m.narrowDetail.Peek() || !tt.HasText("Nova") {
+		t.Fatalf("expected reverse flight back to archive list, narrowDetail=%v texts=%q", m.narrowDetail.Peek(), tt.Texts())
+	}
+
+	// 3. Compact Store result card -> detail card -> back reverse flight
+	m.section.Set("商店")
+	m.storeResults.Set([]appstore.Software{
+		{ID: 101, Name: "FirstApp", BundleID: "com.example.first", Version: "1.0.0", FormattedPrice: "Free"},
+		{ID: 102, Name: "SecondApp", BundleID: "com.example.second", Version: "2.0.0", FormattedPrice: "Free"},
+	})
+	m.storeSelected.Set(0)
+	tt.Frame()
+	if err := tt.Click("FirstApp"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Advance(200 * time.Millisecond)
+	tt.Advance(250 * time.Millisecond)
+	if !m.storeNarrowDetail.Peek() || !tt.HasText("com.example.first") {
+		t.Fatalf("expected store detail card in compact mode, storeNarrowDetail=%v texts=%q", m.storeNarrowDetail.Peek(), tt.Texts())
+	}
+	if err := tt.Click("‹ 返回"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Advance(200 * time.Millisecond)
+	tt.Advance(250 * time.Millisecond)
+	if m.storeNarrowDetail.Peek() || !tt.HasText("SecondApp") {
+		t.Fatalf("expected reverse flight back to store list, storeNarrowDetail=%v texts=%q", m.storeNarrowDetail.Peek(), tt.Texts())
+	}
+}

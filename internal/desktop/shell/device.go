@@ -618,7 +618,12 @@ func (m *Model) deviceView(msg locales.Messages) {
 	})
 
 	ui.Show(func() bool { return !m.hasConnectedDevice() }, func() {
-		surfaceCard("device-disconnected-card").Style(s.Padding(26, 24), s.Gap(12), s.Align(s.Center)).Children(func() {
+		surfaceCard("device-disconnected-card").Style(
+			s.Padding(26, 24),
+			s.Gap(12),
+			s.Align(s.Center),
+			ui.Animate(sharedCardTransition("device", "primary")),
+		).Children(func() {
 			ui.Image(phDeviceSlashDuotone).Style(s.Width(56), s.Height(56), s.TextColor(s.Palette.TextMuted))
 			ui.Text(msg.DeviceDisconnectedTitle()).Style(s.FontSize(18), s.FontWeight(s.Bold))
 			ui.Text(func() string { return m.deviceStatusText(msg) }).Key("device-page-status").Style(s.FontSize(13), s.TextColor(s.Palette.TextMuted))
@@ -636,7 +641,10 @@ func (m *Model) deviceView(msg locales.Messages) {
 			})
 		})
 	}, func() {
-		surfaceCard("device-main-card").Style(s.Padding(18, 20)).Children(func() {
+		surfaceCard("device-main-card").Style(
+			s.Padding(18, 20),
+			ui.Animate(sharedCardTransition("device", "primary")),
+		).Children(func() {
 			ui.Row().Style(s.Width(s.Fill), s.Gap(16), s.Align(s.Center)).Children(func() {
 				ui.Image(phoneBadgeSVG).Style(s.Width(32), s.Height(54))
 				ui.Column().Style(s.Grow(1), s.Gap(4)).Children(func() {

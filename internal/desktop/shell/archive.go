@@ -499,6 +499,7 @@ func (m *Model) archiveList(msg locales.Messages, compact bool) {
 		ui.Dynamic(func() {
 			files := m.archives()
 			sel := m.selected.Get()
+			seenPaths := map[string]bool{}
 			for i, file := range files {
 				i, file := i, file
 				baseName := filepath.Base(file.path)
@@ -511,6 +512,10 @@ func (m *Model) archiveList(msg locales.Messages, compact bool) {
 				if selected {
 					cardBg = style.Palette.Selection
 				}
+				canMatch := compact && file.path != "" && !seenPaths[file.path]
+				if canMatch {
+					seenPaths[file.path] = true
+				}
 				item := ui.ButtonBase().Key(fmt.Sprintf("archive-%d", i)).Style(
 					style.Width(style.Fill),
 					style.Padding(10, 12),
@@ -520,9 +525,16 @@ func (m *Model) archiveList(msg locales.Messages, compact bool) {
 					rowInsertAttr,
 					pressPoseAttr(0.992),
 				).Label(name)
+				if canMatch {
+					item.Style(style.Radius(12), ui.Animate(sharedCardTransition("archive", file.path)))
+				}
 				item.Children(func() {
 					ui.Row().Style(style.Width(style.Fill), style.Gap(10), style.Align(style.Center)).Children(func() {
-						appIconBadge(file, 34)
+						if canMatch {
+							appIconBadgeHero(file, 34)
+						} else {
+							appIconBadge(file, 34)
+						}
 						ui.Column().Style(style.Grow(1), style.Gap(2)).Children(func() {
 							ui.Text(name).Style(style.FontWeight(style.Bold), style.FontSize(13))
 							sub := msg.LibraryFileInfo(baseName, valueOrUnknown(msg, file.report.Version))
@@ -575,6 +587,7 @@ func (m *Model) archiveSummary(msg locales.Messages) {
 			return
 		}
 		baseName := filepath.Base(file.path)
+		cardMatch := ui.Animate(sharedCardTransition("archive", file.path))
 		if file.err != "" {
 			ui.Column().Key("summary-err-card").Style(
 				style.Width(style.Fill),
@@ -584,6 +597,7 @@ func (m *Model) archiveSummary(msg locales.Messages) {
 				style.Background(style.Palette.Surface),
 				style.BorderWidth(1),
 				style.BorderColor(style.Hex("#EF4444")),
+				cardMatch,
 			).Children(func() {
 				ui.Row().Style(style.Gap(10), style.Align(style.Center)).Children(func() {
 					ui.Icon(phXCircleFill).Style(style.Width(22), style.Height(22), style.TextColor(style.Hex("#EF4444")))
@@ -616,6 +630,7 @@ func (m *Model) archiveSummary(msg locales.Messages) {
 					style.Background(style.Palette.Surface),
 					style.BorderWidth(1),
 					style.BorderColor(accentInkColor.Alpha(0.55)),
+					cardMatch,
 				).Children(func() {
 					ui.Row().Style(style.Gap(12), style.Align(style.Center)).Children(func() {
 						appIconBadgeHero(file, 44)
@@ -689,6 +704,7 @@ func (m *Model) archiveSummary(msg locales.Messages) {
 				style.Background(style.Palette.Surface),
 				style.BorderWidth(1),
 				style.BorderColor(style.Hex("#F59E0B")),
+				cardMatch,
 			).Children(func() {
 				ui.Image(phLockKeyDuotone).Style(style.Width(56), style.Height(56), style.TextColor(style.Hex("#F59E0B")))
 				ui.Text(msg.LibraryEncryptedTitle()).Style(style.FontSize(18), style.FontWeight(style.Bold))
@@ -713,7 +729,7 @@ func (m *Model) archiveSummary(msg locales.Messages) {
 			name = msg.LibraryUnknownName()
 		}
 
-		card := surfaceCard("summary-card").Style(style.Padding(18, 20), style.Gap(14))
+		card := surfaceCard("summary-card").Style(style.Padding(18, 20), style.Gap(14), cardMatch)
 		card.Children(func() {
 			ui.Row().Style(style.Gap(14), style.Align(style.Center)).Children(func() {
 				appIconBadgeHero(file, 48)

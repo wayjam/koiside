@@ -1162,7 +1162,7 @@ func (m *Model) home(msg locales.Messages) {
 			}, func() {
 				ui.Text(msg.GuideContinue()).Style(s.FontSize(12), s.FontWeight(s.Bold), s.TextColor(accentInkColor))
 				ui.Icon(phCaretRight).Style(s.Width(14), s.Height(14), s.TextColor(accentInkColor))
-			})
+			}).Style(s.Radius(12), ui.Animate(sharedCardTransition("archive", file.path)))
 			row.OnClick(func() {
 				last := m.lastTaskSection.Peek()
 				if m.isTaskSection(last) {
@@ -1294,6 +1294,7 @@ func (m *Model) deviceCard(msg locales.Messages) {
 			)
 		}),
 		pressPoseAttr(0.992),
+		ui.Animate(sharedCardTransition("device", "primary")),
 	).Label(func() string {
 		return cardTitle() + " · " + m.deviceStatusText(msg) + " · " + m.sideStoreSummaryText(msg)
 	})
@@ -1346,6 +1347,11 @@ func (m *Model) recentFiles(msg locales.Messages) {
 		if limit > 3 {
 			limit = 3
 		}
+		selFile, hasSel := m.selectedArchive()
+		seenPaths := map[string]bool{}
+		if hasSel {
+			seenPaths[selFile.path] = true
+		}
 		insetGroup("recent-files-group", func() {
 			for i := 0; i < limit; i++ {
 				i, file := i, files[i]
@@ -1358,13 +1364,24 @@ func (m *Model) recentFiles(msg locales.Messages) {
 				if file.sizeBytes > 0 {
 					sub = sub + " · " + formatBytes(file.sizeBytes)
 				}
+				canMatch := file.path != "" && !seenPaths[file.path]
+				if canMatch {
+					seenPaths[file.path] = true
+				}
 				row := groupRow(fmt.Sprintf("recent-%d", i), name, func() {
-					appIconBadge(file, 36)
+					if canMatch {
+						appIconBadgeHero(file, 36)
+					} else {
+						appIconBadge(file, 36)
+					}
 					ui.Column().Style(s.Grow(1), s.Gap(2)).Children(func() {
 						ui.Text(name).Style(s.FontWeight(s.Bold), s.FontSize(14))
 						monoText(sub).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
 					})
 				}, nil).Description(sub)
+				if canMatch {
+					row.Style(s.Radius(12), ui.Animate(sharedCardTransition("archive", file.path)))
+				}
 				row.OnClick(func() {
 					m.selectArchiveIndex(i)
 					m.goTaskSection("文件", 1)

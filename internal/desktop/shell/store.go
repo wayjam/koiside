@@ -197,7 +197,7 @@ func (m *Model) storeView(msg locales.Messages, compact bool) {
 			if compact {
 				ui.Show(m.storeNarrowDetail, func() {
 					ui.DynamicOn(selectedIdxFn, func(idx int) {
-						m.storeDetailCard(msg, results[idx], signedIn)
+						m.storeDetailCard(msg, results[idx], signedIn, true)
 					})
 				}, func() {
 					m.storeResultsList(results, true, nil)
@@ -233,7 +233,7 @@ func (m *Model) storeView(msg locales.Messages, compact bool) {
 				})
 				ui.Column().Style(s.Grow(1), s.MinWidth(0)).Children(func() {
 					ui.DynamicOn(selectedIdxFn, func(idx int) {
-						m.storeDetailCard(msg, results[idx], signedIn)
+						m.storeDetailCard(msg, results[idx], signedIn, false)
 					})
 				})
 			})
@@ -241,9 +241,20 @@ func (m *Model) storeView(msg locales.Messages, compact bool) {
 	})
 }
 
+func storeCardMatchID(sw appstore.Software) string {
+	if sw.ID != 0 {
+		return fmt.Sprintf("%d", sw.ID)
+	}
+	if sw.BundleID != "" {
+		return sw.BundleID
+	}
+	return sw.Name
+}
+
 func (m *Model) storeResultsList(results []appstore.Software, compact bool, maxHeight func() s.Length) {
 	insetGroup("store-results-group", func() {
 		renderRows := func() {
+			seenIDs := map[string]bool{}
 			for i, sw := range results {
 				i, sw := i, sw
 				if i > 0 {
@@ -255,6 +266,11 @@ func (m *Model) storeResultsList(results []appstore.Software, compact bool, maxH
 						idx = 0
 					}
 					return i == idx
+				}
+				matchID := storeCardMatchID(sw)
+				canMatch := compact && matchID != "" && !seenIDs[matchID]
+				if canMatch {
+					seenIDs[matchID] = true
 				}
 				row := ui.ButtonBase().Key(fmt.Sprintf("store-res-%d", i)).Style(
 					s.Width(s.Fill),
@@ -268,6 +284,9 @@ func (m *Model) storeResultsList(results []appstore.Software, compact bool, maxH
 					}),
 					pressPoseAttr(0.992),
 				).Label(sw.Name)
+				if canMatch {
+					row.Style(s.Radius(12), ui.Animate(sharedCardTransition("store", matchID)))
+				}
 				row.Children(func() {
 					ui.Row().Style(s.Width(s.Fill), s.Gap(8), s.Align(s.Center)).Children(func() {
 						ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(2)).Children(func() {
@@ -321,8 +340,14 @@ func (m *Model) storeResultsList(results []appstore.Software, compact bool, maxH
 	})
 }
 
-func (m *Model) storeDetailCard(msg locales.Messages, sw appstore.Software, signedIn func() bool) {
-	surfaceCard("store-detail-card").Style(s.Padding(18, 20), s.Gap(14)).Children(func() {
+func (m *Model) storeDetailCard(msg locales.Messages, sw appstore.Software, signedIn func() bool, compact bool) {
+	card := surfaceCard("store-detail-card").Style(s.Padding(18, 20), s.Gap(14))
+	if compact {
+		if matchID := storeCardMatchID(sw); matchID != "" {
+			card.Style(ui.Animate(sharedCardTransition("store", matchID)))
+		}
+	}
+	card.Children(func() {
 		// App identity header
 		ui.Column().Style(s.Width(s.Fill), s.Gap(3)).Children(func() {
 			ui.Row().Style(s.Width(s.Fill), s.Gap(8), s.Align(s.Center)).Children(func() {
