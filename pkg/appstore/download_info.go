@@ -433,14 +433,14 @@ func BuildPurchaseMetadata(source map[string]any, account Account, appID int64, 
 		metaCopy["purchaser-id"] = dsidNum
 	}
 
-	if rawItemID, exists := metaCopy["itemId"]; exists {
-		if strID, ok := rawItemID.(string); ok {
-			if n, err := strconv.ParseUint(strings.TrimSpace(strID), 10, 64); err == nil && n > 0 {
-				metaCopy["itemId"] = n
-			}
+	if rawItemID, exists := metaCopy["itemId"]; !exists || rawItemID == nil {
+		if appID > 0 {
+			metaCopy["itemId"] = uint64(appID)
 		}
-	} else if appID > 0 {
-		metaCopy["itemId"] = uint64(appID)
+	} else if strID, ok := rawItemID.(string); ok {
+		if n, err := strconv.ParseUint(strings.TrimSpace(strID), 10, 64); err == nil && n > 0 {
+			metaCopy["itemId"] = n
+		}
 	}
 
 	if metaCopy["purchaseDate"] == nil {
@@ -516,34 +516,43 @@ func (c *Client) ListVersionDetails(ctx context.Context, account Account, app So
 	}
 
 	const maxWorkers = 4
-	sem := make(chan struct{}, maxWorkers)
+	workers := min(maxWorkers, len(versions))
+	jobs := make(chan int)
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 	mergedCookies := append([]Cookie(nil), cookies...)
 
-	for i, vid := range versions {
-		i, vid := i, vid
+	for range workers {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			select {
-			case sem <- struct{}{}:
-				defer func() { <-sem }()
-			case <-ctx.Done():
-				return
-			}
-			meta, cks, mErr := c.GetVersionMetadata(ctx, account, app, vid)
-			mu.Lock()
-			defer mu.Unlock()
-			if len(cks) > 0 {
-				mergedCookies = MergeCookies(mergedCookies, cks)
-			}
-			if mErr == nil {
-				entries[i].DisplayVersion = meta.DisplayVersion
-				entries[i].ReleaseDate = meta.ReleaseDate
+			for i := range jobs {
+				if ctx.Err() != nil {
+					return
+				}
+				meta, cks, mErr := c.GetVersionMetadata(ctx, account, app, versions[i])
+				mu.Lock()
+				if len(cks) > 0 {
+					mergedCookies = MergeCookies(mergedCookies, cks)
+				}
+				if mErr == nil {
+					entries[i].DisplayVersion = meta.DisplayVersion
+					entries[i].ReleaseDate = meta.ReleaseDate
+				}
+				mu.Unlock()
 			}
 		}()
 	}
+
+sendLoop:
+	for i := range versions {
+		select {
+		case jobs <- i:
+		case <-ctx.Done():
+			break sendLoop
+		}
+	}
+	close(jobs)
 	wg.Wait()
 	return entries, mergedCookies, nil
 }
@@ -566,10 +575,7 @@ func (c *Client) GetVersionMetadata(ctx context.Context, account Account, app So
 	case time.Time:
 		releaseDate = rd.UTC().Format(time.RFC3339)
 	case string:
-		releaseDate = rd
-	}
-	if releaseDate == "" {
-		return VersionMetadata{}, cookies, errors.New("appstore: missing releaseDate")
+		releaseDate = strings.TrimSpace(rd)
 	}
 	return VersionMetadata{
 		DisplayVersion: displayVer,

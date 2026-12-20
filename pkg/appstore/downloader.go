@@ -442,7 +442,7 @@ func downloadOneChunk(ctx context.Context, client *http.Client, rawURL, partPath
 		req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", ch.start+existing, ch.end))
 		resp, err := client.Do(req)
 		if err == nil {
-			err = writeChunkResponse(resp, partPath, existing, expected, counter)
+			err = writeChunkResponse(resp, partPath, ch.start, existing, expected, counter)
 		}
 		if err == nil {
 			return nil
@@ -464,7 +464,27 @@ func downloadOneChunk(ctx context.Context, client *http.Client, rawURL, partPath
 	return fmt.Errorf("appstore: chunk %d failed: %w", ch.index, lastErr)
 }
 
-func writeChunkResponse(resp *http.Response, partPath string, existing, expected int64, counter *atomic.Int64) error {
+func parseContentRangeStart(header string) (int64, bool) {
+	s := strings.TrimSpace(header)
+	if !strings.HasPrefix(strings.ToLower(s), "bytes ") {
+		return 0, false
+	}
+	rangePart := strings.TrimSpace(s[len("bytes "):])
+	if slash := strings.IndexByte(rangePart, '/'); slash >= 0 {
+		rangePart = rangePart[:slash]
+	}
+	dash := strings.IndexByte(rangePart, '-')
+	if dash <= 0 {
+		return 0, false
+	}
+	start, err := strconv.ParseInt(strings.TrimSpace(rangePart[:dash]), 10, 64)
+	if err != nil || start < 0 {
+		return 0, false
+	}
+	return start, true
+}
+
+func writeChunkResponse(resp *http.Response, partPath string, chunkStart, existing, expected int64, counter *atomic.Int64) error {
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusPartialContent && resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("HTTP %d", resp.StatusCode)
@@ -475,6 +495,19 @@ func writeChunkResponse(resp *http.Response, partPath string, existing, expected
 	if resp.StatusCode == http.StatusOK && existing > 0 {
 		existing = 0
 		counter.Store(0)
+	} else if resp.StatusCode == http.StatusPartialContent && existing > 0 {
+		cr := resp.Header.Get("Content-Range")
+		gotStart, ok := parseContentRangeStart(cr)
+		if !ok {
+			return fmt.Errorf("invalid Content-Range %q for resume offset %d", cr, chunkStart+existing)
+		}
+		if gotStart == chunkStart {
+			// Server restarted the chunk from its beginning despite resume Range header.
+			existing = 0
+			counter.Store(0)
+		} else if gotStart != chunkStart+existing {
+			return fmt.Errorf("unexpected Content-Range %q for resume offset %d", cr, chunkStart+existing)
+		}
 	}
 
 	flags := os.O_CREATE | os.O_WRONLY
@@ -495,8 +528,8 @@ func writeChunkResponse(resp *http.Response, partPath string, existing, expected
 		n, readErr := resp.Body.Read(buf)
 		if n > 0 {
 			written += int64(n)
-			if written > expected*2 {
-				return errors.New("chunk exceeded expected size")
+			if written > expected {
+				return fmt.Errorf("chunk exceeded expected size (%d > %d)", written, expected)
 			}
 			if _, werr := f.Write(buf[:n]); werr != nil {
 				return werr

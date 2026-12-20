@@ -1205,6 +1205,7 @@ func TestSourceKindSegmentedWrapsWithinBounds(t *testing.T) {
 		if sz[0] < 720 {
 			m.narrowDetail.Set(true)
 			tt.Frame()
+			tt.Advance(450 * time.Millisecond)
 			tt.Scroll(ui.Point{X: 270, Y: 300}, 0, 160)
 			tt.Frame()
 		}
@@ -1733,17 +1734,17 @@ func TestDeviceAppsTabRendersManagedExpiryAndRenewButton(t *testing.T) {
 
 func TestSharedElementCardTransitions(t *testing.T) {
 	tr := sharedCardTransition("store", "42")
-	if tr.Duration != 400*time.Millisecond {
-		t.Fatalf("expected 400ms shared card transition duration, got %v", tr.Duration)
+	if tr.Animation.Duration != 400*time.Millisecond {
+		t.Fatalf("expected 400ms shared card transition duration, got %v", tr.Animation.Duration)
 	}
-	if !tr.Position || !tr.Size || !tr.Colors || !tr.Shadow || !tr.Fly {
-		t.Fatalf("expected Position/Size/Colors/Shadow/Fly enabled on sharedCardTransition, got %+v", tr)
+	if !tr.Position || !tr.Size || !tr.Colors || !tr.Radius || !tr.Shadow || !tr.Fly {
+		t.Fatalf("expected Position/Size/Colors/Radius/Shadow/Fly enabled on sharedCardTransition, got %+v", tr)
 	}
 	if tr.Match != (sharedCardMatch{scope: "store", id: "42"}) {
 		t.Fatalf("unexpected shared card match key: %#v", tr.Match)
 	}
 	hero := heroIconTransition("Orbit.ipa")
-	if hero.Duration != 400*time.Millisecond || !hero.Fly {
+	if hero.Animation.Duration != 400*time.Millisecond || !hero.Fly {
 		t.Fatalf("expected heroIconTransition to sync at 400ms with Fly, got %+v", hero)
 	}
 

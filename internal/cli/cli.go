@@ -557,7 +557,11 @@ func runStore(ctx context.Context, args []string, deps Deps, stdout, stderr io.W
 		if len(res.Details) > 0 {
 			for _, d := range res.Details {
 				if d.DisplayVersion != "" {
-					fmt.Fprintf(stdout, "  %s\tv%s\t%s\n", d.ExternalVersionID, d.DisplayVersion, d.ReleaseDate)
+					if d.ReleaseDate != "" {
+						fmt.Fprintf(stdout, "  %s\tv%s\t%s\n", d.ExternalVersionID, d.DisplayVersion, d.ReleaseDate)
+					} else {
+						fmt.Fprintf(stdout, "  %s\tv%s\n", d.ExternalVersionID, d.DisplayVersion)
+					}
 				} else {
 					fmt.Fprintln(stdout, " ", d.ExternalVersionID)
 				}

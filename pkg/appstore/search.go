@@ -166,33 +166,54 @@ var (
 	bundleIDRe        = regexp.MustCompile(`^[A-Za-z0-9-]+(\.[A-Za-z0-9_-]+)+$`)
 )
 
-// ParseAppStoreTarget parses an App Store URL, "id<digits>", numeric track ID, or Bundle ID.
-// Free-text search queries return an empty Target.
+func parsePositiveDigits(s string) (int64, bool) {
+	if s == "" {
+		return 0, false
+	}
+	for i := 0; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return 0, false
+		}
+	}
+	id, err := strconv.ParseInt(s, 10, 64)
+	if err != nil || id <= 0 {
+		return 0, false
+	}
+	return id, true
+}
+
+// ParseAppStoreTarget parses an App Store URL (with or without scheme), "id<digits>",
+// numeric track ID, or Bundle ID. Free-text search queries return an empty Target.
 func ParseAppStoreTarget(raw string) Target {
 	s := strings.TrimSpace(raw)
 	if s == "" {
 		return Target{}
 	}
-	if id, err := strconv.ParseInt(s, 10, 64); err == nil && id > 0 {
+	if id, ok := parsePositiveDigits(s); ok {
 		return Target{TrackID: id}
 	}
 	if strings.HasPrefix(strings.ToLower(s), "id") {
-		if id, err := strconv.ParseInt(s[2:], 10, 64); err == nil && id > 0 {
+		if id, ok := parsePositiveDigits(s[2:]); ok {
 			return Target{TrackID: id}
 		}
 	}
-	if u, err := url.Parse(s); err == nil && u.Host != "" {
+	parseCandidate := s
+	lower := strings.ToLower(s)
+	if !strings.Contains(s, "://") && (strings.HasPrefix(lower, "apps.apple.com/") || strings.HasPrefix(lower, "itunes.apple.com/")) {
+		parseCandidate = "https://" + s
+	}
+	if u, err := url.Parse(parseCandidate); err == nil && u.Host != "" {
 		host := strings.ToLower(u.Hostname())
 		if host == "apps.apple.com" || host == "itunes.apple.com" || strings.HasSuffix(host, ".apple.com") {
 			var t Target
 			if m := appStoreTrackIDRe.FindStringSubmatch(u.Path); len(m) == 2 {
-				if id, pErr := strconv.ParseInt(m[1], 10, 64); pErr == nil && id > 0 {
+				if id, ok := parsePositiveDigits(m[1]); ok {
 					t.TrackID = id
 				}
 			}
 			if t.TrackID == 0 {
 				if qID := strings.TrimSpace(u.Query().Get("id")); qID != "" {
-					if id, pErr := strconv.ParseInt(qID, 10, 64); pErr == nil && id > 0 {
+					if id, ok := parsePositiveDigits(qID); ok {
 						t.TrackID = id
 					}
 				}

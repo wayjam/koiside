@@ -124,14 +124,16 @@ func navIndicatorTransition(scope string) *ui.Transition {
 
 func sharedCardTransition(scope, id string) *ui.Transition {
 	return &ui.Transition{
-		Animation: sharedCardAnim,
-		Position:  true,
-		Size:      true,
-		Colors:    true,
-		Shadow:    true,
-		Pose:      true,
-		Match:     sharedCardMatch{scope: scope, id: id},
-		Fly:       true,
+		Animation:    sharedCardAnim,
+		Position:     true,
+		Size:         true,
+		Colors:       true,
+		Radius:       true,
+		Shadow:       true,
+		Pose:         true,
+		Match:        sharedCardMatch{scope: scope, id: id},
+		Fly:          true,
+		ScaleContent: true,
 	}
 }
 

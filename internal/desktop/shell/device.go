@@ -2073,7 +2073,9 @@ func (m *Model) directInstallStoreIPA(ipaPath, bundleID string) {
 	m.directDoneMsg.Set("")
 
 	go func() {
-		err := installer.InstallStoreIPA(context.Background(), ipaPath, dev, nil, func(pct int, stage string) {
+		err := installer.InstallStoreIPAWithOptions(context.Background(), ipaPath, dev, nil, installer.StoreInstallOptions{
+			BundleID: bundleID,
+		}, func(pct int, stage string) {
 			m.onUI(func() {
 				m.directPct.Set(pct)
 				m.directStage.Set(stage)

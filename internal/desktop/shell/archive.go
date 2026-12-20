@@ -587,7 +587,10 @@ func (m *Model) archiveSummary(msg locales.Messages) {
 			return
 		}
 		baseName := filepath.Base(file.path)
-		cardMatch := ui.Animate(sharedCardTransition("archive", file.path))
+		var cardMatch style.Attr
+		if file.path != "" {
+			cardMatch = ui.Animate(sharedCardTransition("archive", file.path))
+		}
 		if file.err != "" {
 			ui.Column().Key("summary-err-card").Style(
 				style.Width(style.Fill),

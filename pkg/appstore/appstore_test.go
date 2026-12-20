@@ -746,7 +746,7 @@ func TestListVersionDetails(t *testing.T) {
 		switch ver {
 		case "200":
 			shortVer = "9.12.0"
-			relDate = "2026-09-01T00:00:00Z"
+			relDate = ""
 		case "100":
 			// Simulate one unavailable legacy version metadata to verify graceful fallback.
 			w.WriteHeader(http.StatusInternalServerError)
@@ -891,6 +891,10 @@ func TestParseAppStoreTarget(t *testing.T) {
 		{"https://apps.apple.com/us/app/telegram-messenger/id686449807?mt=8", Target{TrackID: 686449807, Country: "US"}},
 		{"https://apps.apple.com/cn/app/id414478124", Target{TrackID: 414478124, Country: "CN"}},
 		{"https://itunes.apple.com/app/id686449807", Target{TrackID: 686449807}},
+		{"apps.apple.com/us/app/telegram-messenger/id686449807", Target{TrackID: 686449807, Country: "US"}},
+		{"itunes.apple.com/jp/app/id414478124", Target{TrackID: 414478124, Country: "JP"}},
+		{"+686449807", Target{}},
+		{"id+686449807", Target{}},
 		{"ph.telegra.Telegraph", Target{BundleID: "ph.telegra.Telegraph"}},
 		{"Telegram Messenger", Target{}},
 		{"", Target{}},
@@ -913,4 +917,60 @@ func TestInjectSinfAndMetadataMatchesByID(t *testing.T) {
 	}
 	assertZipEntryEquals(t, ipaPath, "Payload/OrderedSinf.app/SC_Info/first.sinf", []byte("sinf-for-first"))
 	assertZipEntryEquals(t, ipaPath, "Payload/OrderedSinf.app/SC_Info/second.sinf", []byte("sinf-for-second"))
+
+	// Without Manifest.plist, out-of-order SINFs should still prefer ID=0 for the main executable.
+	noManifestIPA := createTestIPA(t, dir, "NoManifest", "Exec", nil)
+	if err := InjectSinfAndMetadata(noManifestIPA, []Sinf{
+		{ID: 1, Data: []byte("plugin-sinf")},
+		{ID: 0, Data: []byte("main-exec-sinf")},
+	}, nil); err != nil {
+		t.Fatalf("InjectSinfAndMetadata without manifest failed: %v", err)
+	}
+	assertZipEntryEquals(t, noManifestIPA, "Payload/NoManifest.app/SC_Info/Exec.sinf", []byte("main-exec-sinf"))
+}
+
+func TestWriteChunkResponseContentRangeValidation(t *testing.T) {
+	dir := t.TempDir()
+	partPath := filepath.Join(dir, "chunk.part0")
+	if err := os.WriteFile(partPath, []byte("0123"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var counter atomic.Int64
+
+	// Misaligned Content-Range on resume must fail instead of silently appending wrong bytes.
+	misaligned := &http.Response{
+		StatusCode: http.StatusPartialContent,
+		Header:     http.Header{"Content-Range": []string{"bytes 2-9/10"}},
+		Body:       io.NopCloser(strings.NewReader("23456789")),
+	}
+	if err := writeChunkResponse(misaligned, partPath, 0, 4, 10, &counter); err == nil || !strings.Contains(err.Error(), "Content-Range") {
+		t.Fatalf("expected Content-Range validation error, got %v", err)
+	}
+
+	// Server restarting from chunkStart via 206 must truncate and rewrite cleanly.
+	restart := &http.Response{
+		StatusCode: http.StatusPartialContent,
+		Header:     http.Header{"Content-Range": []string{"bytes 0-9/10"}},
+		Body:       io.NopCloser(strings.NewReader("abcdefghij")),
+	}
+	if err := writeChunkResponse(restart, partPath, 0, 4, 10, &counter); err != nil {
+		t.Fatalf("expected clean restart on chunkStart Content-Range, got %v", err)
+	}
+	got, err := os.ReadFile(partPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != "abcdefghij" {
+		t.Fatalf("expected restarted chunk bytes %q, got %q", "abcdefghij", string(got))
+	}
+
+	// Oversized response must fail immediately at expected boundary.
+	oversized := &http.Response{
+		StatusCode: http.StatusPartialContent,
+		Header:     http.Header{"Content-Range": []string{"bytes 0-11/12"}},
+		Body:       io.NopCloser(strings.NewReader("0123456789ab")),
+	}
+	if err := writeChunkResponse(oversized, partPath, 0, 0, 10, &counter); err == nil || !strings.Contains(err.Error(), "exceeded expected size") {
+		t.Fatalf("expected oversized chunk error, got %v", err)
+	}
 }

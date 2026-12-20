@@ -218,40 +218,64 @@ func (s *Session) IsAppInstalled(bundleID string) (bool, error) {
 	return installed, nil
 }
 
-// BuildBlockedUpdateMetadata extracts iTunesMetadata.plist from ipaPath, raises
-// softwareVersionExternalIdentifier to BlockedAppStoreVersionID, and returns binary plist bytes.
-func BuildBlockedUpdateMetadata(ipaPath string) ([]byte, error) {
+func readIPAEntryLimited(zf *zip.File, limit int64, label string) ([]byte, error) {
+	rc, err := zf.Open()
+	if err != nil {
+		return nil, fmt.Errorf("device: open %s: %w", label, err)
+	}
+	b, readErr := io.ReadAll(io.LimitReader(rc, limit+1))
+	_ = rc.Close()
+	if readErr != nil {
+		return nil, fmt.Errorf("device: read %s: %w", label, readErr)
+	}
+	if int64(len(b)) > limit {
+		return nil, fmt.Errorf("device: %s exceeds 4 MiB limit", label)
+	}
+	return b, nil
+}
+
+func readIPAMetadataAndBundleID(ipaPath string, wantMeta, wantBundleID bool) (bundleID string, metaRaw []byte, err error) {
 	r, err := zip.OpenReader(ipaPath)
 	if err != nil {
-		return nil, fmt.Errorf("device: open IPA for metadata: %w", err)
+		return "", nil, fmt.Errorf("device: open IPA for metadata: %w", err)
 	}
 	defer r.Close()
 
-	const maxMetadataBytes = 4 << 20
-	var raw []byte
+	const maxPlistBytes = 4 << 20
 	for _, zf := range r.File {
-		if zf.Name != "iTunesMetadata.plist" {
-			continue
+		if wantMeta && len(metaRaw) == 0 && zf.Name == "iTunesMetadata.plist" {
+			b, readErr := readIPAEntryLimited(zf, maxPlistBytes, "iTunesMetadata.plist")
+			if readErr != nil {
+				return "", nil, readErr
+			}
+			metaRaw = b
+		} else if wantBundleID && bundleID == "" &&
+			strings.HasPrefix(zf.Name, "Payload/") &&
+			strings.HasSuffix(zf.Name, ".app/Info.plist") &&
+			!strings.Contains(zf.Name, "/Watch/") {
+			parts := strings.Split(zf.Name, "/")
+			if len(parts) == 3 && strings.HasSuffix(parts[1], ".app") {
+				b, readErr := readIPAEntryLimited(zf, maxPlistBytes, "Info.plist")
+				if readErr != nil {
+					return "", nil, readErr
+				}
+				var info map[string]any
+				if _, uErr := plist.Unmarshal(b, &info); uErr == nil && info != nil {
+					bundleID = strings.TrimSpace(stringValue(info["CFBundleIdentifier"]))
+				}
+			}
 		}
-		rc, err := zf.Open()
-		if err != nil {
-			return nil, fmt.Errorf("device: open iTunesMetadata.plist: %w", err)
+		if (!wantMeta || len(metaRaw) > 0) && (!wantBundleID || bundleID != "") {
+			break
 		}
-		b, readErr := io.ReadAll(io.LimitReader(rc, maxMetadataBytes+1))
-		_ = rc.Close()
-		if readErr != nil {
-			return nil, fmt.Errorf("device: read iTunesMetadata.plist: %w", readErr)
-		}
-		if len(b) > maxMetadataBytes {
-			return nil, errors.New("device: iTunesMetadata.plist exceeds 4 MiB limit")
-		}
-		raw = b
-		break
 	}
+	return bundleID, metaRaw, nil
+}
+
+func encodeBlockedUpdateMetadata(raw []byte) ([]byte, error) {
 	if len(raw) == 0 {
 		return nil, errors.New("device: IPA has no iTunesMetadata.plist; cannot block App Store updates")
 	}
-
 	var record map[string]any
 	if _, err := plist.Unmarshal(raw, &record); err != nil || record == nil {
 		return nil, fmt.Errorf("device: parse iTunesMetadata.plist: %w", err)
@@ -264,41 +288,14 @@ func BuildBlockedUpdateMetadata(ipaPath string) ([]byte, error) {
 	return bin, nil
 }
 
-func readIPABundleID(ipaPath string) (string, error) {
-	r, err := zip.OpenReader(ipaPath)
+// BuildBlockedUpdateMetadata extracts iTunesMetadata.plist from ipaPath, raises
+// softwareVersionExternalIdentifier to BlockedAppStoreVersionID, and returns binary plist bytes.
+func BuildBlockedUpdateMetadata(ipaPath string) ([]byte, error) {
+	_, raw, err := readIPAMetadataAndBundleID(ipaPath, true, false)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
-	defer r.Close()
-
-	const maxInfoBytes = 4 << 20
-	for _, zf := range r.File {
-		if !strings.HasPrefix(zf.Name, "Payload/") || !strings.HasSuffix(zf.Name, ".app/Info.plist") || strings.Contains(zf.Name, "/Watch/") {
-			continue
-		}
-		parts := strings.Split(zf.Name, "/")
-		if len(parts) != 3 || !strings.HasSuffix(parts[1], ".app") {
-			continue
-		}
-		rc, err := zf.Open()
-		if err != nil {
-			return "", err
-		}
-		b, readErr := io.ReadAll(io.LimitReader(rc, maxInfoBytes+1))
-		_ = rc.Close()
-		if readErr != nil {
-			return "", readErr
-		}
-		if len(b) > maxInfoBytes {
-			return "", errors.New("device: Info.plist exceeds 4 MiB limit")
-		}
-		var info map[string]any
-		if _, err := plist.Unmarshal(b, &info); err != nil || info == nil {
-			return "", err
-		}
-		return strings.TrimSpace(stringValue(info["CFBundleIdentifier"])), nil
-	}
-	return "", nil
+	return encodeBlockedUpdateMetadata(raw)
 }
 
 // InstallIPAFile streams a local .ipa file to PublicStaging/<name>.ipa via com.apple.afc
@@ -311,16 +308,22 @@ func (s *Session) InstallIPAFile(ipaPath string, opts InstallOptions, onProgress
 		}
 	}
 
-	if opts.BlockUpdates && len(opts.ITunesMetadata) == 0 {
-		blockedMeta, err := BuildBlockedUpdateMetadata(ipaPath)
-		if err != nil {
-			return err
-		}
-		opts.ITunesMetadata = blockedMeta
-	}
 	opts.BundleID = strings.TrimSpace(opts.BundleID)
-	if opts.BundleID == "" && opts.AutoUpgrade {
-		if bid, err := readIPABundleID(ipaPath); err == nil {
+	needMeta := opts.BlockUpdates && len(opts.ITunesMetadata) == 0
+	needBundleID := opts.BundleID == "" && opts.AutoUpgrade
+	if needMeta || needBundleID {
+		bid, rawMeta, readErr := readIPAMetadataAndBundleID(ipaPath, needMeta, needBundleID)
+		if readErr != nil && needMeta {
+			return readErr
+		}
+		if needMeta {
+			blockedMeta, err := encodeBlockedUpdateMetadata(rawMeta)
+			if err != nil {
+				return err
+			}
+			opts.ITunesMetadata = blockedMeta
+		}
+		if needBundleID && bid != "" {
 			opts.BundleID = bid
 		}
 	}

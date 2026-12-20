@@ -34,13 +34,14 @@ func InjectSinfAndMetadata(ipaPath string, sinfs []Sinf, iTunesMetadataXML []byt
 	}
 	var additions []injectEntry
 
-	if meta.sinfPaths != nil {
-		sinfByID := make(map[int64][]byte, len(sinfs))
-		for _, sf := range sinfs {
-			if len(sf.Data) > 0 {
-				sinfByID[sf.ID] = sf.Data
-			}
+	sinfByID := make(map[int64][]byte, len(sinfs))
+	for _, sf := range sinfs {
+		if len(sf.Data) > 0 {
+			sinfByID[sf.ID] = sf.Data
 		}
+	}
+
+	if meta.sinfPaths != nil {
 		for i, sinfRel := range meta.sinfPaths {
 			data, ok := sinfByID[int64(i)]
 			if !ok {
@@ -49,6 +50,9 @@ func InjectSinfAndMetadata(ipaPath string, sinfs []Sinf, iTunesMetadataXML []byt
 				}
 				data = sinfs[i].Data
 			}
+			if len(data) == 0 {
+				continue
+			}
 			target, err := safePayloadEntry(meta.bundleName, sinfRel)
 			if err != nil {
 				return err
@@ -56,12 +60,21 @@ func InjectSinfAndMetadata(ipaPath string, sinfs []Sinf, iTunesMetadataXML []byt
 			additions = append(additions, injectEntry{name: target, data: data})
 		}
 	} else if meta.executable != "" {
-		if len(sinfs) > 0 {
+		data := sinfByID[0]
+		if len(data) == 0 {
+			for _, sf := range sinfs {
+				if len(sf.Data) > 0 {
+					data = sf.Data
+					break
+				}
+			}
+		}
+		if len(data) > 0 {
 			target, err := safePayloadEntry(meta.bundleName, "SC_Info/"+meta.executable+".sinf")
 			if err != nil {
 				return err
 			}
-			additions = append(additions, injectEntry{name: target, data: sinfs[0].Data})
+			additions = append(additions, injectEntry{name: target, data: data})
 		}
 	} else {
 		return errors.New("appstore: could not read Manifest.plist or Info.plist in IPA")

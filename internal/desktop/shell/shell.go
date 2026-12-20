@@ -1162,7 +1162,10 @@ func (m *Model) home(msg locales.Messages) {
 			}, func() {
 				ui.Text(msg.GuideContinue()).Style(s.FontSize(12), s.FontWeight(s.Bold), s.TextColor(accentInkColor))
 				ui.Icon(phCaretRight).Style(s.Width(14), s.Height(14), s.TextColor(accentInkColor))
-			}).Style(s.Radius(12), ui.Animate(sharedCardTransition("archive", file.path)))
+			})
+			if file.path != "" {
+				row.Style(s.Radius(12), ui.Animate(sharedCardTransition("archive", file.path)))
+			}
 			row.OnClick(func() {
 				last := m.lastTaskSection.Peek()
 				if m.isTaskSection(last) {

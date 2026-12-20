@@ -495,6 +495,12 @@ func (m *Model) storeDetailCard(msg locales.Messages, sw appstore.Software, sign
 						}),
 						pressPoseAttr(0.96),
 					).Label(chipLabel)
+					if rd := strings.TrimSpace(entry.ReleaseDate); rd != "" {
+						if len(rd) >= 10 && rd[4] == '-' && rd[7] == '-' {
+							rd = rd[:10]
+						}
+						btn.Tooltip(rd)
+					}
 					btn.Children(func() { monoText(chipLabel).Style(s.FontSize(11)) })
 					btn.OnClick(func() {
 						m.storeSelectedVer.Set(vid)
