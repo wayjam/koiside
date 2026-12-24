@@ -348,13 +348,19 @@ func (m *Model) renderDeveloperAccountTab(msg locales.Messages) {
 							monoText(fmt.Sprintf("%s · %s (%s)", msg.AccountTeamLabel(), team.Name, kind)).Role(ui.RoleStatus).Style(s.FontSize(11), s.TextColor(accentInkColor))
 						}
 					})
-					uiBtn("account-sign-out", msg.AccountSignOutBtn()).OnClick(func() {
-						mgr.SignOutDeveloper()
-						m.portalCerts.Set(nil)
-						m.portalCertErr.Set("")
-						m.portalQuotaKnown.Set(false)
-						m.bumpAccounts()
-						m.addLog("developer account signed out")
+					ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
+						uiBtn("account-reauth", msg.AccountReauthBtn()).OnClick(func() {
+							m.reauthPassword.Set("")
+							m.reauthOpen.Set(true)
+						})
+						uiBtn("account-sign-out", msg.AccountSignOutBtn()).OnClick(func() {
+							mgr.SignOutDeveloper()
+							m.portalCerts.Set(nil)
+							m.portalCertErr.Set("")
+							m.portalQuotaKnown.Set(false)
+							m.bumpAccounts()
+							m.addLog("developer account signed out")
+						})
 					})
 				})
 			})
@@ -911,6 +917,48 @@ func (m *Model) accountModals(msg locales.Messages) {
 						m.submitStore2FACode(strings.TrimSpace(m.store2FACode.Peek()))
 					})
 			})
+		})
+	})
+
+	ui.Dialog(m.reauthOpen, func(panel ui.Element) {
+		panel.Key("account-reauth-modal").Style(s.Width(380), s.Gap(12))
+		devSess := m.services.Accounts.Developer()
+		if devSess == nil || !devSess.SignedIn() {
+			return
+		}
+		email := devSess.Email()
+		ui.Text(msg.AccountReauthTitle()).Style(s.FontWeight(s.Bold), s.FontSize(16))
+		ui.Text(msg.AccountReauthDesc(email)).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+		ui.TextInput(m.reauthPassword).
+			Password(true).Placeholder(msg.AccountPasswordPlaceholder()).Key("reauth-password-input").
+			Style(s.Width(s.Fill)).AutoFocus().Label(msg.AccountPasswordLabel())
+		hasSaved := false
+		for _, saved := range m.services.Accounts.SavedAccounts() {
+			if strings.EqualFold(saved, email) {
+				hasSaved = true
+				break
+			}
+		}
+		ui.Row().Style(s.Width(s.Fill), s.Gap(8), s.Justify(s.End)).Children(func() {
+			if hasSaved {
+				uiBtn("reauth-use-saved", msg.AccountUseSavedBtn()).OnClick(func() {
+					m.reauthOpen.Set(false)
+					m.reauthPassword.Set("")
+					m.startLogin(email, "", false, true)
+				})
+			}
+			uiBtn("reauth-cancel", msg.LibraryCancel()).OnClick(func() {
+				m.reauthOpen.Set(false)
+				m.reauthPassword.Set("")
+			})
+			uiPrimaryBtn("reauth-submit", msg.AccountReauthSubmitBtn()).
+				Disabled(func() bool { return m.reauthPassword.Get() == "" }).
+				OnClick(func() {
+					pwd := m.reauthPassword.Peek()
+					m.reauthOpen.Set(false)
+					m.reauthPassword.Set("")
+					m.startLogin(email, pwd, false, false)
+				})
 		})
 	})
 }

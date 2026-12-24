@@ -27,6 +27,14 @@ const (
 	AnisetteStateKey     = "anisette_state"
 )
 
+// DefaultAnisetteV3Fallbacks lists community-compatible Anisette v3 endpoints tried in order
+// when the configured primary server is unreachable or returns a transient server error.
+var DefaultAnisetteV3Fallbacks = []string{
+	"https://mac-ani.jkcoxson.com",
+	"https://new.ani.sidestore.io",
+	"https://ani.sidestore.io",
+}
+
 // DefaultMacClientInfo mimics a modern macOS AuthKit client for Xcode token & developer portal calls.
 var DefaultMacClientInfo = ClientInfo{
 	ClientInfo: "<MacBookPro18,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>",
@@ -199,10 +207,12 @@ func (s *anisetteState) deviceID() string {
 		b[0:4], b[4:6], b[6:8], b[8:10], b[10:16])
 }
 
-// RemoteV3AnisetteProvider talks to an Anisette v3 server over HTTP and WebSocket.
+// RemoteV3AnisetteProvider talks to an Anisette v3 server over HTTP and WebSocket,
+// automatically failing over across fallback endpoints on network or server errors.
 type RemoteV3AnisetteProvider struct {
 	mu                 sync.Mutex
 	url                string
+	fallbackURLs       []string
 	serialNumber       string
 	storage            Storage
 	httpClient         *http.Client
@@ -210,8 +220,14 @@ type RemoteV3AnisetteProvider struct {
 	state              *anisetteState
 }
 
-// NewRemoteV3AnisetteProvider creates a remote Anisette v3 provider.
-func NewRemoteV3AnisetteProvider(serverURL string, storage Storage) *RemoteV3AnisetteProvider {
+type anisetteEndpointError struct {
+	err error
+}
+
+func (e *anisetteEndpointError) Error() string { return e.err.Error() }
+func (e *anisetteEndpointError) Unwrap() error { return e.err }
+
+func normalizeAnisetteURL(serverURL string) string {
 	u := strings.TrimSpace(serverURL)
 	if u == "" {
 		u = DefaultAnisetteV3URL
@@ -219,13 +235,23 @@ func NewRemoteV3AnisetteProvider(serverURL string, storage Storage) *RemoteV3Ani
 	if !strings.HasPrefix(u, "http://") && !strings.HasPrefix(u, "https://") {
 		u = "https://" + u
 	}
-	u = strings.TrimRight(u, "/")
+	return strings.TrimRight(u, "/")
+}
+
+func isFailoverHTTPStatus(code int) bool {
+	return code == http.StatusRequestTimeout || code == http.StatusNotFound || code == http.StatusTooManyRequests || code >= 500
+}
+
+// NewRemoteV3AnisetteProvider creates a remote Anisette v3 provider with automatic fallback endpoints.
+func NewRemoteV3AnisetteProvider(serverURL string, storage Storage) *RemoteV3AnisetteProvider {
+	u := normalizeAnisetteURL(serverURL)
 	if storage == nil {
 		storage = NewMemoryStorage()
 	}
 	override := DefaultMacClientInfo
 	return &RemoteV3AnisetteProvider{
 		url:                u,
+		fallbackURLs:       append([]string(nil), DefaultAnisetteV3Fallbacks...),
 		serialNumber:       "0",
 		storage:            storage,
 		httpClient:         &http.Client{Timeout: 30 * time.Second},
@@ -242,14 +268,57 @@ func (p *RemoteV3AnisetteProvider) URL() string {
 func (p *RemoteV3AnisetteProvider) SetURL(serverURL string) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	u := strings.TrimSpace(serverURL)
-	if u == "" {
-		u = DefaultAnisetteV3URL
+	p.url = normalizeAnisetteURL(serverURL)
+}
+
+// SetFallbackURLs overrides the ordered fallback Anisette v3 endpoints.
+// Passing nil or an empty slice disables automatic failover.
+func (p *RemoteV3AnisetteProvider) SetFallbackURLs(urls []string) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if len(urls) == 0 {
+		p.fallbackURLs = nil
+		return
 	}
-	if !strings.HasPrefix(u, "http://") && !strings.HasPrefix(u, "https://") {
-		u = "https://" + u
+	out := make([]string, 0, len(urls))
+	for _, raw := range urls {
+		if strings.TrimSpace(raw) == "" {
+			continue
+		}
+		out = append(out, normalizeAnisetteURL(raw))
 	}
-	p.url = strings.TrimRight(u, "/")
+	p.fallbackURLs = out
+}
+
+func (p *RemoteV3AnisetteProvider) candidateURLs() []string {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	seen := map[string]struct{}{}
+	out := make([]string, 0, 1+len(p.fallbackURLs))
+	if p.url != "" {
+		seen[p.url] = struct{}{}
+		out = append(out, p.url)
+	}
+	for _, fb := range p.fallbackURLs {
+		if fb == "" {
+			continue
+		}
+		if _, ok := seen[fb]; ok {
+			continue
+		}
+		seen[fb] = struct{}{}
+		out = append(out, fb)
+	}
+	return out
+}
+
+func (p *RemoteV3AnisetteProvider) promoteActiveURL(candidate string) {
+	if candidate == "" {
+		return
+	}
+	p.mu.Lock()
+	p.url = candidate
+	p.mu.Unlock()
 }
 
 func (p *RemoteV3AnisetteProvider) SetClientInfoOverride(info *ClientInfo) {
@@ -276,30 +345,54 @@ func (p *RemoteV3AnisetteProvider) Reset(context.Context) error {
 func (p *RemoteV3AnisetteProvider) GetClientInfo(ctx context.Context) (ClientInfo, error) {
 	p.mu.Lock()
 	override := p.clientInfoOverride
-	endpoint := p.url + "/v3/client_info"
 	client := p.httpClient
 	p.mu.Unlock()
 
 	if override != nil {
 		return *override, nil
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
-	if err != nil {
-		return ClientInfo{}, err
+	candidates := p.candidateURLs()
+	var lastErr error
+	for idx, base := range candidates {
+		if err := ctx.Err(); err != nil {
+			return ClientInfo{}, err
+		}
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/v3/client_info", nil)
+		if err != nil {
+			return ClientInfo{}, err
+		}
+		resp, err := client.Do(req)
+		if err != nil {
+			lastErr = fmt.Errorf("appleauth: anisette client_info failed: %w", err)
+			continue
+		}
+		var info ClientInfo
+		status := resp.StatusCode
+		decErr := error(nil)
+		if status >= 200 && status < 300 {
+			decErr = json.NewDecoder(resp.Body).Decode(&info)
+		}
+		_ = resp.Body.Close()
+		if status < 200 || status >= 300 {
+			lastErr = fmt.Errorf("appleauth: anisette client_info HTTP %d", status)
+			if isFailoverHTTPStatus(status) {
+				continue
+			}
+			return ClientInfo{}, lastErr
+		}
+		if decErr != nil {
+			lastErr = fmt.Errorf("appleauth: invalid anisette client_info: %w", decErr)
+			continue
+		}
+		if idx > 0 {
+			p.promoteActiveURL(base)
+		}
+		return info, nil
 	}
-	resp, err := client.Do(req)
-	if err != nil {
-		return ClientInfo{}, fmt.Errorf("appleauth: anisette client_info failed: %w", err)
+	if lastErr != nil {
+		return ClientInfo{}, lastErr
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return ClientInfo{}, fmt.Errorf("appleauth: anisette client_info HTTP %d", resp.StatusCode)
-	}
-	var info ClientInfo
-	if err := json.NewDecoder(resp.Body).Decode(&info); err != nil {
-		return ClientInfo{}, fmt.Errorf("appleauth: invalid anisette client_info: %w", err)
-	}
-	return info, nil
+	return ClientInfo{}, errors.New("appleauth: no anisette server configured")
 }
 
 func (p *RemoteV3AnisetteProvider) GetAnisetteData(ctx context.Context, gs *GrandSlamClient) (AnisetteData, error) {
@@ -353,15 +446,38 @@ func (p *RemoteV3AnisetteProvider) ensureState(ctx context.Context, gs *GrandSla
 		KeychainIdentifier: append([]byte(nil), p.state.KeychainIdentifier...),
 		ADIPB:              append([]byte(nil), p.state.ADIPB...),
 	}
-	endpoint := p.url
 	p.mu.Unlock()
 
 	if !st.provisioned() {
 		if gs == nil {
 			return nil, errors.New("appleauth: GrandSlam client required to provision Anisette")
 		}
-		if err := p.provision(ctx, st, gs, endpoint); err != nil {
-			return nil, err
+		candidates := p.candidateURLs()
+		var lastErr error
+		provisioned := false
+		for idx, base := range candidates {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+			err := p.provision(ctx, st, gs, base)
+			if err == nil {
+				if idx > 0 {
+					p.promoteActiveURL(base)
+				}
+				provisioned = true
+				break
+			}
+			var epErr *anisetteEndpointError
+			if !errors.As(err, &epErr) {
+				return nil, err
+			}
+			lastErr = err
+		}
+		if !provisioned {
+			if lastErr != nil {
+				return nil, lastErr
+			}
+			return nil, errors.New("appleauth: no anisette server configured")
 		}
 		encoded, err := plist.Marshal(st, plist.XMLFormat)
 		if err == nil && p.storage != nil {
@@ -393,58 +509,83 @@ func (p *RemoteV3AnisetteProvider) fetchHeaders(ctx context.Context, st *anisett
 		return AnisetteData{}, false, err
 	}
 	p.mu.Lock()
-	endpoint := p.url + "/v3/get_headers"
 	client := p.httpClient
 	serial := p.serialNumber
 	p.mu.Unlock()
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(rawBody))
-	if err != nil {
-		return AnisetteData{}, false, err
-	}
-	req.Header.Set("Content-Type", "application/json")
-	resp, err := client.Do(req)
-	if err != nil {
-		return AnisetteData{}, false, fmt.Errorf("appleauth: anisette get_headers failed: %w", err)
-	}
-	defer resp.Body.Close()
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return AnisetteData{}, false, err
-	}
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return AnisetteData{}, false, fmt.Errorf("appleauth: anisette get_headers HTTP %d: %s", resp.StatusCode, strings.TrimSpace(string(body)))
-	}
-
-	var decoded struct {
-		Result      string `json:"result"`
-		Message     string `json:"message"`
-		MachineID   string `json:"X-Apple-I-MD-M"`
-		OTP         string `json:"X-Apple-I-MD"`
-		RoutingInfo string `json:"X-Apple-I-MD-RINFO"`
-	}
-	if err := json.Unmarshal(body, &decoded); err != nil {
-		return AnisetteData{}, false, fmt.Errorf("appleauth: invalid anisette headers JSON: %w", err)
-	}
-	if decoded.Result == "GetHeadersError" {
-		if strings.Contains(decoded.Message, "-45061") {
-			return AnisetteData{}, true, nil
+	candidates := p.candidateURLs()
+	var lastErr error
+	for idx, base := range candidates {
+		if err := ctx.Err(); err != nil {
+			return AnisetteData{}, false, err
 		}
-		return AnisetteData{}, false, fmt.Errorf("appleauth: anisette error: %s", decoded.Message)
+		req, err := http.NewRequestWithContext(ctx, http.MethodPost, base+"/v3/get_headers", bytes.NewReader(rawBody))
+		if err != nil {
+			return AnisetteData{}, false, err
+		}
+		req.Header.Set("Content-Type", "application/json")
+		resp, err := client.Do(req)
+		if err != nil {
+			lastErr = fmt.Errorf("appleauth: anisette get_headers failed: %w", err)
+			continue
+		}
+		body, readErr := io.ReadAll(resp.Body)
+		status := resp.StatusCode
+		_ = resp.Body.Close()
+		if readErr != nil {
+			lastErr = readErr
+			continue
+		}
+		if status < 200 || status >= 300 {
+			lastErr = fmt.Errorf("appleauth: anisette get_headers HTTP %d: %s", status, strings.TrimSpace(string(body)))
+			if isFailoverHTTPStatus(status) {
+				continue
+			}
+			return AnisetteData{}, false, lastErr
+		}
+
+		var decoded struct {
+			Result      string `json:"result"`
+			Message     string `json:"message"`
+			MachineID   string `json:"X-Apple-I-MD-M"`
+			OTP         string `json:"X-Apple-I-MD"`
+			RoutingInfo string `json:"X-Apple-I-MD-RINFO"`
+		}
+		if err := json.Unmarshal(body, &decoded); err != nil {
+			lastErr = fmt.Errorf("appleauth: invalid anisette headers JSON: %w", err)
+			continue
+		}
+		if decoded.Result == "GetHeadersError" {
+			if strings.Contains(decoded.Message, "-45061") {
+				if idx > 0 {
+					p.promoteActiveURL(base)
+				}
+				return AnisetteData{}, true, nil
+			}
+			return AnisetteData{}, false, fmt.Errorf("appleauth: anisette error: %s", decoded.Message)
+		}
+		if decoded.MachineID == "" || decoded.OTP == "" {
+			lastErr = errors.New("appleauth: anisette server returned empty attestation headers")
+			continue
+		}
+		if idx > 0 {
+			p.promoteActiveURL(base)
+		}
+		return AnisetteData{
+			MachineID:              decoded.MachineID,
+			OneTimePassword:        decoded.OTP,
+			RoutingInfo:            decoded.RoutingInfo,
+			DeviceDescription:      info.ClientInfo,
+			DeviceUniqueIdentifier: st.deviceID(),
+			LocalUserID:            st.mdLU(),
+			SerialNumber:           serial,
+			GeneratedAt:            time.Now().UTC(),
+		}, false, nil
 	}
-	if decoded.MachineID == "" || decoded.OTP == "" {
-		return AnisetteData{}, false, errors.New("appleauth: anisette server returned empty attestation headers")
+	if lastErr != nil {
+		return AnisetteData{}, false, lastErr
 	}
-	return AnisetteData{
-		MachineID:              decoded.MachineID,
-		OneTimePassword:        decoded.OTP,
-		RoutingInfo:            decoded.RoutingInfo,
-		DeviceDescription:      info.ClientInfo,
-		DeviceUniqueIdentifier: st.deviceID(),
-		LocalUserID:            st.mdLU(),
-		SerialNumber:           serial,
-		GeneratedAt:            time.Now().UTC(),
-	}, false, nil
+	return AnisetteData{}, false, errors.New("appleauth: no anisette server configured")
 }
 
 func (p *RemoteV3AnisetteProvider) provision(ctx context.Context, st *anisetteState, gs *GrandSlamClient, baseURL string) error {
@@ -466,7 +607,7 @@ func (p *RemoteV3AnisetteProvider) provision(ctx context.Context, st *anisetteSt
 
 	ws, err := dialWS(ctx, wsURL, nil)
 	if err != nil {
-		return fmt.Errorf("appleauth: connect anisette provisioning: %w", err)
+		return &anisetteEndpointError{err: fmt.Errorf("appleauth: connect anisette provisioning: %w", err)}
 	}
 	defer ws.Close()
 
@@ -477,10 +618,10 @@ func (p *RemoteV3AnisetteProvider) provision(ctx context.Context, st *anisetteSt
 	for {
 		text, closed, err := ws.ReadText(ctx)
 		if err != nil {
-			return fmt.Errorf("appleauth: anisette provisioning read: %w", err)
+			return &anisetteEndpointError{err: fmt.Errorf("appleauth: anisette provisioning read: %w", err)}
 		}
 		if closed {
-			return errors.New("appleauth: anisette provisioning socket closed unexpectedly")
+			return &anisetteEndpointError{err: errors.New("appleauth: anisette provisioning socket closed unexpectedly")}
 		}
 		var msg struct {
 			Result  string `json:"result"`
@@ -489,7 +630,7 @@ func (p *RemoteV3AnisetteProvider) provision(ctx context.Context, st *anisetteSt
 			Message string `json:"message"`
 		}
 		if err := json.Unmarshal([]byte(text), &msg); err != nil {
-			return fmt.Errorf("appleauth: invalid provisioning message: %w", err)
+			return &anisetteEndpointError{err: fmt.Errorf("appleauth: invalid provisioning message: %w", err)}
 		}
 		switch msg.Result {
 		case "GiveIdentifier":
@@ -497,7 +638,7 @@ func (p *RemoteV3AnisetteProvider) provision(ctx context.Context, st *anisetteSt
 				"identifier": base64.StdEncoding.EncodeToString(st.KeychainIdentifier),
 			})
 			if err := ws.SendText(string(b)); err != nil {
-				return err
+				return &anisetteEndpointError{err: err}
 			}
 		case "GiveStartProvisioningData":
 			body := map[string]any{
@@ -514,7 +655,7 @@ func (p *RemoteV3AnisetteProvider) provision(ctx context.Context, st *anisetteSt
 			}
 			b, _ := json.Marshal(map[string]string{"spim": spim})
 			if err := ws.SendText(string(b)); err != nil {
-				return err
+				return &anisetteEndpointError{err: err}
 			}
 		case "GiveEndProvisioningData":
 			body := map[string]any{
@@ -534,17 +675,17 @@ func (p *RemoteV3AnisetteProvider) provision(ctx context.Context, st *anisetteSt
 			}
 			b, _ := json.Marshal(map[string]string{"ptm": ptm, "tk": tk})
 			if err := ws.SendText(string(b)); err != nil {
-				return err
+				return &anisetteEndpointError{err: err}
 			}
 		case "ProvisioningSuccess":
 			decoded, err := base64.StdEncoding.DecodeString(msg.ADIPB)
 			if err != nil || len(decoded) == 0 {
-				return errors.New("appleauth: invalid adi_pb in ProvisioningSuccess")
+				return &anisetteEndpointError{err: errors.New("appleauth: invalid adi_pb in ProvisioningSuccess")}
 			}
 			st.ADIPB = decoded
 			return nil
 		case "Timeout":
-			return errors.New("appleauth: anisette provisioning timed out")
+			return &anisetteEndpointError{err: errors.New("appleauth: anisette provisioning timed out")}
 		case "InvalidIdentifier":
 			return errors.New("appleauth: anisette provisioning invalid identifier")
 		case "StartProvisioningError", "EndProvisioningError":

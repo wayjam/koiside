@@ -1730,6 +1730,9 @@ func TestDeviceAppsTabRendersManagedExpiryAndRenewButton(t *testing.T) {
 	if _, ok := tt.AccessByRole(ui.RoleButton, "一键续签"); !ok {
 		t.Fatal("expected one-click renew button for managed app")
 	}
+	if _, ok := tt.AccessByRole(ui.RoleButton, "一键续签全部 (1)"); !ok {
+		t.Fatal("expected batch renew-all button for managed apps")
+	}
 }
 
 func TestSharedElementCardTransitions(t *testing.T) {
@@ -1837,5 +1840,74 @@ func TestSharedElementCardTransitions(t *testing.T) {
 	tt.Advance(250 * time.Millisecond)
 	if m.storeNarrowDetail.Peek() || !tt.HasText("SecondApp") {
 		t.Fatalf("expected reverse flight back to store list, storeNarrowDetail=%v texts=%q", m.storeNarrowDetail.Peek(), tt.Texts())
+	}
+}
+
+func TestLosslessReauthModalAndDirectSigningOptions(t *testing.T) {
+	mgr := &fakeAccountManager{
+		signedIn: true,
+		email:    "ada@example.com",
+		fullName: "Ada Lovelace",
+		saved:    []string{"ada@example.com"},
+	}
+	m := Open(nil, app.Services{Accounts: mgr})
+	tt := ui.NewTester(m.view, 1180, 860)
+
+	// 1A: Lossless re-authentication opens modal without signing out.
+	if err := tt.Click("Apple 账号"); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := tt.AccessByRole(ui.RoleButton, "无损续登录"); !ok {
+		t.Fatalf("expected lossless re-auth button when signed in, texts=%q", tt.Texts())
+	}
+	if err := tt.Click("无损续登录"); err != nil {
+		t.Fatal(err)
+	}
+	if !m.reauthOpen.Peek() || !tt.HasText("无损刷新开发者会话") {
+		t.Fatalf("expected lossless re-auth modal open, open=%v texts=%q", m.reauthOpen.Peek(), tt.Texts())
+	}
+	if !mgr.signedIn {
+		t.Fatal("opening re-auth modal must not sign out existing developer session")
+	}
+	if err := tt.Click("取消"); err != nil {
+		t.Fatal(err)
+	}
+	if m.reauthOpen.Peek() || !mgr.signedIn {
+		t.Fatalf("canceling re-auth modal should close modal and keep session, open=%v signedIn=%v", m.reauthOpen.Peek(), mgr.signedIn)
+	}
+
+	// 2A: Direct-install pre-sign advanced options collapsible toggles signals.
+	m.files.Set([]archiveState{{
+		path:  "/tmp/Orbit.ipa",
+		ready: true,
+		report: ipa.Report{
+			DisplayName: "Orbit",
+			BundleID:    "com.example.orbit",
+			Version:     "1.2.0",
+		},
+	}})
+	m.selected.Set(0)
+	m.section.Set("交接")
+	m.taskStage.Set(4)
+	tt.Frame()
+
+	if !m.directHighMem.Peek() || m.directFileSharing.Peek() {
+		t.Fatalf("unexpected initial direct options: highMem=%v fileSharing=%v", m.directHighMem.Peek(), m.directFileSharing.Peek())
+	}
+	if err := tt.Click("签名前高级选项"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Advance(250 * time.Millisecond)
+	if err := tt.Click("启用高内存权限 (Increased Memory Limit)"); err != nil {
+		t.Fatal(err)
+	}
+	if err := tt.Click("开启「文件」App 共享 (UIFileSharingEnabled)"); err != nil {
+		t.Fatal(err)
+	}
+	m.directCustomName.Set("Orbit Custom")
+	tt.Frame()
+	if m.directHighMem.Peek() || !m.directFileSharing.Peek() || m.directCustomName.Peek() != "Orbit Custom" {
+		t.Fatalf("direct signing options did not update: highMem=%v fileSharing=%v customName=%q",
+			m.directHighMem.Peek(), m.directFileSharing.Peek(), m.directCustomName.Peek())
 	}
 }

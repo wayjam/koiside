@@ -8315,3 +8315,124 @@ func HelpGuideLiveImport() string {
 func (msgs Messages) HelpGuideLiveImport() string {
 	return Catalog.Format(msgs.locale, "helpGuideLiveImport", nil)
 }
+
+// AccountReauthBtn says "无损续登录"
+func AccountReauthBtn() string {
+	return i18n.Say(func(l string) string { return In(l).AccountReauthBtn() })
+}
+
+// AccountReauthBtn says "无损续登录" in the language of msgs.
+func (msgs Messages) AccountReauthBtn() string {
+	return Catalog.Format(msgs.locale, "accountReauthBtn", nil)
+}
+
+// AccountReauthTitle says "无损刷新开发者会话"
+func AccountReauthTitle() string {
+	return i18n.Say(func(l string) string { return In(l).AccountReauthTitle() })
+}
+
+// AccountReauthTitle says "无损刷新开发者会话" in the language of msgs.
+func (msgs Messages) AccountReauthTitle() string {
+	return Catalog.Format(msgs.locale, "accountReauthTitle", nil)
+}
+
+// AccountReauthDesc says "重新登录 {email} 以刷新 Apple 会话令牌，保留现有本机签名证书与托管应用记录。"
+func AccountReauthDesc(email string) string {
+	return i18n.Say(func(l string) string { return In(l).AccountReauthDesc(email) })
+}
+
+// AccountReauthDesc says "重新登录 {email} 以刷新 Apple 会话令牌，保留现有本机签名证书与托管应用记录。"
+// in the language of msgs.
+func (msgs Messages) AccountReauthDesc(email string) string {
+	return Catalog.Format(msgs.locale, "accountReauthDesc", map[string]any{"email": email})
+}
+
+// AccountReauthSubmitBtn says "刷新会话"
+func AccountReauthSubmitBtn() string {
+	return i18n.Say(func(l string) string { return In(l).AccountReauthSubmitBtn() })
+}
+
+// AccountReauthSubmitBtn says "刷新会话" in the language of msgs.
+func (msgs Messages) AccountReauthSubmitBtn() string {
+	return Catalog.Format(msgs.locale, "accountReauthSubmitBtn", nil)
+}
+
+// DirectOptsTitle says "签名前高级选项"
+func DirectOptsTitle() string {
+	return i18n.Say(func(l string) string { return In(l).DirectOptsTitle() })
+}
+
+// DirectOptsTitle says "签名前高级选项" in the language of msgs.
+func (msgs Messages) DirectOptsTitle() string {
+	return Catalog.Format(msgs.locale, "directOptsTitle", nil)
+}
+
+// DirectOptsHighMem says "启用高内存权限 (Increased Memory Limit)"
+func DirectOptsHighMem() string {
+	return i18n.Say(func(l string) string { return In(l).DirectOptsHighMem() })
+}
+
+// DirectOptsHighMem says "启用高内存权限 (Increased Memory Limit)" in the language of msgs.
+func (msgs Messages) DirectOptsHighMem() string {
+	return Catalog.Format(msgs.locale, "directOptsHighMem", nil)
+}
+
+// DirectOptsFileSharing says "开启「文件」App 共享 (UIFileSharingEnabled)"
+func DirectOptsFileSharing() string {
+	return i18n.Say(func(l string) string { return In(l).DirectOptsFileSharing() })
+}
+
+// DirectOptsFileSharing says "开启「文件」App 共享 (UIFileSharingEnabled)" in the language of msgs.
+func (msgs Messages) DirectOptsFileSharing() string {
+	return Catalog.Format(msgs.locale, "directOptsFileSharing", nil)
+}
+
+// DirectOptsCustomName says "自定义显示名称（可选）"
+func DirectOptsCustomName() string {
+	return i18n.Say(func(l string) string { return In(l).DirectOptsCustomName() })
+}
+
+// DirectOptsCustomName says "自定义显示名称（可选）" in the language of msgs.
+func (msgs Messages) DirectOptsCustomName() string {
+	return Catalog.Format(msgs.locale, "directOptsCustomName", nil)
+}
+
+// DirectOptsCustomNamePlaceholder says "留空则保留原名称"
+func DirectOptsCustomNamePlaceholder() string {
+	return i18n.Say(func(l string) string { return In(l).DirectOptsCustomNamePlaceholder() })
+}
+
+// DirectOptsCustomNamePlaceholder says "留空则保留原名称" in the language of msgs.
+func (msgs Messages) DirectOptsCustomNamePlaceholder() string {
+	return Catalog.Format(msgs.locale, "directOptsCustomNamePlaceholder", nil)
+}
+
+// DeviceAppsRenewAllBtn says "一键续签全部 ({count})"
+func DeviceAppsRenewAllBtn(count int) string {
+	return i18n.Say(func(l string) string { return In(l).DeviceAppsRenewAllBtn(count) })
+}
+
+// DeviceAppsRenewAllBtn says "一键续签全部 ({count})" in the language of msgs.
+func (msgs Messages) DeviceAppsRenewAllBtn(count int) string {
+	return Catalog.Format(msgs.locale, "deviceAppsRenewAllBtn", map[string]any{"count": count})
+}
+
+// DeviceAppsRenewAllDone says "已续签 {ok} 个托管应用的描述文件"
+func DeviceAppsRenewAllDone(ok int) string {
+	return i18n.Say(func(l string) string { return In(l).DeviceAppsRenewAllDone(ok) })
+}
+
+// DeviceAppsRenewAllDone says "已续签 {ok} 个托管应用的描述文件" in the language of msgs.
+func (msgs Messages) DeviceAppsRenewAllDone(ok int) string {
+	return Catalog.Format(msgs.locale, "deviceAppsRenewAllDone", map[string]any{"ok": ok})
+}
+
+// DeviceAppsRenewAllPartial says "已续签 {ok} 个，{failed} 个失败：{detail}"
+func DeviceAppsRenewAllPartial(ok int, failed int, detail string) string {
+	return i18n.Say(func(l string) string { return In(l).DeviceAppsRenewAllPartial(ok, failed, detail) })
+}
+
+// DeviceAppsRenewAllPartial says "已续签 {ok} 个，{failed} 个失败：{detail}" in the language of msgs.
+func (msgs Messages) DeviceAppsRenewAllPartial(ok int, failed int, detail string) string {
+	return Catalog.Format(msgs.locale, "deviceAppsRenewAllPartial", map[string]any{"ok": ok, "failed": failed, "detail": detail})
+}

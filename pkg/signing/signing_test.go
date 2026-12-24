@@ -503,3 +503,33 @@ func TestFindExtensionDirsFindsEveryAppex(t *testing.T) {
 		t.Fatalf("found %d extensions, want 3: %v", got, findExtensionDirs(dir))
 	}
 }
+
+func TestApplyPreSignPlistCustomization(t *testing.T) {
+	plistDict := map[string]any{
+		"CFBundleIdentifier": "com.example.app",
+		"CFBundleName":       "OrigName",
+	}
+	gotName := applyPreSignPlistCustomization(plistDict, PortalSignOptions{
+		CustomDisplayName: "  My Custom App  ",
+		EnableFileSharing: true,
+	})
+	if gotName != "My Custom App" {
+		t.Fatalf("appName = %q, want %q", gotName, "My Custom App")
+	}
+	if plistDict["CFBundleDisplayName"] != "My Custom App" {
+		t.Fatalf("CFBundleDisplayName = %v, want My Custom App", plistDict["CFBundleDisplayName"])
+	}
+	if plistDict["UIFileSharingEnabled"] != true || plistDict["LSSupportsOpeningDocumentsInPlace"] != true {
+		t.Fatalf("expected file sharing plist flags true, got %+v", plistDict)
+	}
+
+	plainDict := map[string]any{
+		"CFBundleName": "PlainApp",
+	}
+	if name := applyPreSignPlistCustomization(plainDict, PortalSignOptions{}); name != "PlainApp" {
+		t.Fatalf("plain appName = %q, want PlainApp", name)
+	}
+	if _, ok := plainDict["UIFileSharingEnabled"]; ok {
+		t.Fatalf("UIFileSharingEnabled should not be set when EnableFileSharing is false")
+	}
+}

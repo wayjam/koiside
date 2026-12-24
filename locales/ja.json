@@ -878,5 +878,17 @@
   "helpGuideVPNConnect": "Wi-Fi に接続し、LocalDevVPN で「Connect」をタップします。VPN 構成の追加を求められたら許可します。",
   "helpGuideVPNCheck": "SideStore でインストールや更新をする前に、LocalDevVPN の「Connected」を確認します。別の VPN に切り替わった場合は LocalDevVPN に接続し直します。",
   "helpGuideLiveInstall": "「デバイス」で LiveContainer 単体または統合版を選びます。統合版では内蔵 SideStore のセットアップを行います。",
-  "helpGuideLiveImport": "iPhone で LiveContainer の「＋」をタップし、「ファイル」から IPA を選びます。読み込んだアプリが起動するか確認します。"
+  "helpGuideLiveImport": "iPhone で LiveContainer の「＋」をタップし、「ファイル」から IPA を選びます。読み込んだアプリが起動するか確認します。",
+  "accountReauthBtn": "再認証",
+  "accountReauthTitle": "開発者セッションを再認証",
+  "accountReauthDesc": "{email} で再ログインして Apple セッションを更新します。ローカルの署名証明書や管理対象アプリ記録は保持されます。",
+  "accountReauthSubmitBtn": "セッションを更新",
+  "directOptsTitle": "署名前の詳細オプション",
+  "directOptsHighMem": "高メモリ上限を有効化 (Increased Memory Limit)",
+  "directOptsFileSharing": "「ファイル」App 共有を有効化 (UIFileSharingEnabled)",
+  "directOptsCustomName": "カスタム表示名（任意）",
+  "directOptsCustomNamePlaceholder": "空欄の場合は元の名前を維持",
+  "deviceAppsRenewAllBtn": "すべて一括更新 ({count})",
+  "deviceAppsRenewAllDone": "{ok} 件の管理対象アプリのプロファイルを更新しました",
+  "deviceAppsRenewAllPartial": "{ok} 件成功、{failed} 件失敗：{detail}"
 }

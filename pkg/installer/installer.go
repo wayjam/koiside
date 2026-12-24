@@ -87,19 +87,22 @@ type Progress func(pct int, stage string)
 
 // InstallRequest configures direct desktop sign + USB install + optional pairing injection.
 type InstallRequest struct {
-	Target           ToolTarget
-	LocalIPAPath     string // required for TargetCustomIPA, optional override otherwise
-	RecoveryBundleID string // update this installed LiveContainer bundle in place
-	SkipExtensions   bool   // sign only the main app, leaving out app extensions
-	CacheDir         string
-	Device           device.Device
-	DeviceInfo       device.Info
-	Accounts         account.Manager
-	OnMaxCerts       devportal.MaxCertsHandler
-	OnProgress       Progress
-	HTTPClient       *http.Client
-	DeviceDial       device.Dialer
-	RecordStore      *RecordStore
+	Target                      ToolTarget
+	LocalIPAPath                string // required for TargetCustomIPA, optional override otherwise
+	RecoveryBundleID            string // update this installed LiveContainer bundle in place
+	SkipExtensions              bool   // sign only the main app, leaving out app extensions
+	DisableIncreasedMemoryLimit bool   // opt out of increased-memory-limit entitlement (enabled by default)
+	CustomDisplayName           string // optional CFBundleDisplayName override before signing
+	EnableFileSharing           bool   // enable iTunes / Files app document sharing before signing
+	CacheDir                    string
+	Device                      device.Device
+	DeviceInfo                  device.Info
+	Accounts                    account.Manager
+	OnMaxCerts                  devportal.MaxCertsHandler
+	OnProgress                  Progress
+	HTTPClient                  *http.Client
+	DeviceDial                  device.Dialer
+	RecordStore                 *RecordStore
 }
 
 // InstallResult summarizes a completed direct install.
@@ -209,7 +212,9 @@ func InstallDirect(ctx context.Context, req InstallRequest) (InstallResult, erro
 			report(29, "signing")
 			return cert, nil
 		},
-		IncreasedMemoryLimit:  true,
+		IncreasedMemoryLimit:  !req.DisableIncreasedMemoryLimit,
+		CustomDisplayName:     req.CustomDisplayName,
+		EnableFileSharing:     req.EnableFileSharing,
 		RegisterAllExtensions: !req.SkipExtensions,
 		RecoveryBundleID:      req.RecoveryBundleID,
 		OnProgress: func(pct float64, stage string) {

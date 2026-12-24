@@ -878,5 +878,17 @@
   "helpGuideVPNConnect": "Подключитесь к Wi-Fi. Откройте LocalDevVPN, нажмите Connect и при запросе разрешите добавить конфигурацию VPN.",
   "helpGuideVPNCheck": "Перед установкой или обновлением в SideStore убедитесь, что LocalDevVPN показывает Connected. Если вместо него подключён другой VPN, снова подключите LocalDevVPN.",
   "helpGuideLiveInstall": "В разделе «Устройство» выберите отдельный LiveContainer или объединённую версию. Если SideStore встроен, завершите его настройку.",
-  "helpGuideLiveImport": "На iPhone откройте LiveContainer, нажмите «+» и выберите IPA в «Файлах». После импорта проверьте запуск приложения."
+  "helpGuideLiveImport": "На iPhone откройте LiveContainer, нажмите «+» и выберите IPA в «Файлах». После импорта проверьте запуск приложения.",
+  "accountReauthBtn": "Повторный вход",
+  "accountReauthTitle": "Обновить сеанс разработчика",
+  "accountReauthDesc": "Войдите снова как {email}, чтобы обновить токен сеанса Apple без удаления локальных сертификатов и записей приложений.",
+  "accountReauthSubmitBtn": "Обновить сеанс",
+  "directOptsTitle": "Дополнительные параметры подписи",
+  "directOptsHighMem": "Включить расширенный лимит памяти (Increased Memory Limit)",
+  "directOptsFileSharing": "Включить доступ в «Файлах» (UIFileSharingEnabled)",
+  "directOptsCustomName": "Пользовательское имя (необязательно)",
+  "directOptsCustomNamePlaceholder": "Оставьте пустым для исходного имени",
+  "deviceAppsRenewAllBtn": "Продлить все ({count})",
+  "deviceAppsRenewAllDone": "Продлены профили для {ok} прил.",
+  "deviceAppsRenewAllPartial": "Продлено {ok}, ошибок {failed}: {detail}"
 }

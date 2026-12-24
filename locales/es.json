@@ -724,5 +724,17 @@
   "helpGuideVPNConnect": "Conéctate al Wi-Fi. Abre LocalDevVPN, pulsa Conectar y permite que iOS añada la configuración VPN si lo pide.",
   "helpGuideVPNCheck": "Comprueba que LocalDevVPN indique Connected antes de instalar o renovar en SideStore. Si se conecta otra VPN en su lugar, reconecta LocalDevVPN antes de reintentar.",
   "helpGuideLiveInstall": "Elige el host independiente o la edición combinada en Dispositivo. Sigue la configuración de la edición combinada si SideStore está integrado.",
-  "helpGuideLiveImport": "Abre LiveContainer en el iPhone, pulsa + y selecciona un IPA desde Archivos. Ejecuta la app importada una vez para comprobar que abre."
+  "helpGuideLiveImport": "Abre LiveContainer en el iPhone, pulsa + y selecciona un IPA desde Archivos. Ejecuta la app importada una vez para comprobar que abre.",
+  "accountReauthBtn": "Reautenticar",
+  "accountReauthTitle": "Renovar sesión de desarrollador",
+  "accountReauthDesc": "Vuelve a iniciar sesión como {email} para renovar tu sesión de Apple manteniendo los certificados locales y los registros de apps.",
+  "accountReauthSubmitBtn": "Renovar sesión",
+  "directOptsTitle": "Opciones avanzadas de firma",
+  "directOptsHighMem": "Activar límite de memoria ampliado (Increased Memory Limit)",
+  "directOptsFileSharing": "Activar compartir en Archivos (UIFileSharingEnabled)",
+  "directOptsCustomName": "Nombre visible personalizado (opcional)",
+  "directOptsCustomNamePlaceholder": "Déjalo vacío para mantener el original",
+  "deviceAppsRenewAllBtn": "Renovar todas ({count})",
+  "deviceAppsRenewAllDone": "Perfiles renovados para {ok} app(s) gestionada(s)",
+  "deviceAppsRenewAllPartial": "Renovadas {ok}, {failed} con error: {detail}"
 }

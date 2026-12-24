@@ -820,5 +820,17 @@
   "helpGuideVPNConnect": "Connect to Wi-Fi. Open LocalDevVPN, tap Connect, and allow iOS to add the VPN configuration if asked.",
   "helpGuideVPNCheck": "Check that LocalDevVPN says Connected before installing or refreshing in SideStore. If another VPN connects in its place, reconnect LocalDevVPN before trying again.",
   "helpGuideLiveInstall": "Choose the standalone host or the combined edition in Device. Follow the combined edition setup if SideStore is built in.",
-  "helpGuideLiveImport": "Open LiveContainer on iPhone, tap +, and select an IPA from Files. Run the imported app once to check that it opens."
+  "helpGuideLiveImport": "Open LiveContainer on iPhone, tap +, and select an IPA from Files. Run the imported app once to check that it opens.",
+  "accountReauthBtn": "Re-authenticate",
+  "accountReauthTitle": "Refresh Developer Session",
+  "accountReauthDesc": "Sign in again as {email} to refresh your Apple session token while keeping local signing certificates and managed app records intact.",
+  "accountReauthSubmitBtn": "Refresh Session",
+  "directOptsTitle": "Advanced Signing Options",
+  "directOptsHighMem": "Enable Increased Memory Limit",
+  "directOptsFileSharing": "Enable Files App Sharing (UIFileSharingEnabled)",
+  "directOptsCustomName": "Custom Display Name (Optional)",
+  "directOptsCustomNamePlaceholder": "Leave blank to keep original",
+  "deviceAppsRenewAllBtn": "Renew All ({count})",
+  "deviceAppsRenewAllDone": "Renewed profiles for {ok} managed app(s)",
+  "deviceAppsRenewAllPartial": "Renewed {ok}, {failed} failed: {detail}"
 }

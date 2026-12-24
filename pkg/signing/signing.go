@@ -82,6 +82,8 @@ type PortalSignOptions struct {
 	Portal                *devportal.Session
 	EnsureCertificate     func(context.Context) (*devportal.CertificateIdentity, error)
 	IncreasedMemoryLimit  bool
+	CustomDisplayName     string // optional override for CFBundleDisplayName before signing
+	EnableFileSharing     bool   // enables UIFileSharingEnabled and LSSupportsOpeningDocumentsInPlace
 	RegisterAllExtensions bool
 	RecoveryBundleID      string // require the combined app to sign with this exact identifier
 	OnProgress            func(pct float64, stage string)
@@ -198,6 +200,7 @@ func SignIPAWithPortal(ctx context.Context, opts PortalSignOptions) (Result, err
 			_ = writePlistDict(extInfoPath, extDict)
 		}
 	}
+	appName = applyPreSignPlistCustomization(mainPlist, opts)
 	if err := writePlistDict(mainInfoPath, mainPlist); err != nil {
 		return Result{}, err
 	}
@@ -683,6 +686,23 @@ func writePlistDict(path string, dict map[string]any) error {
 		return err
 	}
 	return os.WriteFile(path, raw, 0o644)
+}
+
+func applyPreSignPlistCustomization(mainPlist map[string]any, opts PortalSignOptions) string {
+	if name := strings.TrimSpace(opts.CustomDisplayName); name != "" {
+		mainPlist["CFBundleDisplayName"] = name
+	}
+	if opts.EnableFileSharing {
+		mainPlist["UIFileSharingEnabled"] = true
+		mainPlist["LSSupportsOpeningDocumentsInPlace"] = true
+	}
+	if name, _ := mainPlist["CFBundleDisplayName"].(string); strings.TrimSpace(name) != "" {
+		return strings.TrimSpace(name)
+	}
+	if name, _ := mainPlist["CFBundleName"].(string); strings.TrimSpace(name) != "" {
+		return strings.TrimSpace(name)
+	}
+	return "KoiSideApp"
 }
 
 func cloneEntitlements(src map[string]any) map[string]any {

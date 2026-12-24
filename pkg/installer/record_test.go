@@ -264,4 +264,24 @@ func TestRefreshProfilesWorkflow(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "device:") {
 		t.Fatalf("expected dialer reached after portal verification, got %v", err)
 	}
+
+	// 5. RefreshAllProfiles continues past individual app failures and records each error.
+	batchRes, batchErr := RefreshAllProfiles(
+		context.Background(),
+		device.Device{ID: 1, UDID: "UDID-1"},
+		testDialer,
+		mgr,
+		[]Record{badTeamRec, badAppIDRec, rec},
+		store,
+		nil,
+	)
+	if batchErr != nil {
+		t.Fatalf("RefreshAllProfiles returned unexpected fatal error: %v", batchErr)
+	}
+	if len(batchRes.Failed) != 3 {
+		t.Fatalf("expected 3 failed records in batch result, got %d (%+v)", len(batchRes.Failed), batchRes.Failed)
+	}
+	if len(batchRes.Succeeded) != 0 {
+		t.Fatalf("expected 0 succeeded records with failing mock dialer, got %d", len(batchRes.Succeeded))
+	}
 }

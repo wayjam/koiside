@@ -187,6 +187,12 @@ type Model struct {
 	directErr          *ui.Signal[string]
 	directDoneMsg      *ui.Signal[string]
 	skipExtensionsFor  *ui.Signal[string]
+	reauthOpen         *ui.Signal[bool]
+	reauthPassword     *ui.Signal[string]
+	showDirectOpts     *ui.Signal[bool]
+	directHighMem      *ui.Signal[bool]
+	directFileSharing  *ui.Signal[bool]
+	directCustomName   *ui.Signal[string]
 	lcContainerPick    *ui.Signal[map[string]string]
 	skipToolExtensions *ui.Signal[bool]
 
@@ -363,6 +369,12 @@ func New(services app.Services) *Model {
 		directErr:               ui.NewSignal(""),
 		directDoneMsg:           ui.NewSignal(""),
 		skipExtensionsFor:       ui.NewSignal(""),
+		reauthOpen:              ui.NewSignal(false),
+		reauthPassword:          ui.NewSignal(""),
+		showDirectOpts:          ui.NewSignal(false),
+		directHighMem:           ui.NewSignal(true),
+		directFileSharing:       ui.NewSignal(false),
+		directCustomName:        ui.NewSignal(""),
 		lcContainerPick:         ui.NewSignalFunc(map[string]string{}, nil),
 		skipToolExtensions:      ui.NewSignal(false),
 		storeLoginEmail:         ui.NewSignal(""),

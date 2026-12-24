@@ -917,7 +917,44 @@ func (m *Model) renderDeviceApps(msg locales.Messages) {
 				if !queried {
 					ui.Text(msg.DeviceInstalledAppsEmpty()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 				} else {
-					ui.Text(msg.DeviceAppsSummary(len(allApps), len(sideloaded))).Style(s.FontSize(12), s.FontWeight(s.Bold), s.TextColor(accentInkColor))
+					var managedRecords []installer.Record
+					for _, a := range sideloaded {
+						if rec, ok := managedMap[a.BundleID]; ok {
+							managedRecords = append(managedRecords, rec)
+						}
+					}
+					ui.Row().Style(s.Width(s.Fill), s.Gap(10), s.Align(s.Center)).Children(func() {
+						ui.Text(msg.DeviceAppsSummary(len(allApps), len(sideloaded))).Style(s.FontSize(12), s.FontWeight(s.Bold), s.TextColor(accentInkColor), s.Grow(1))
+						if len(managedRecords) > 0 {
+							recs := managedRecords
+							m.deviceBtn(msg, "renew-all-btn", msg.DeviceAppsRenewAllBtn(len(recs)), false, m.toolInstalling).OnClick(func() {
+								m.renewAllManagedProfiles(recs)
+							})
+						}
+					})
+					ui.Show(func() bool {
+						return m.toolInstalling.Get() || m.toolInstallMsg.Get() != "" || m.toolInstallErr.Get() != ""
+					}, func() {
+						ui.Column().Key("device-apps-renew-status").Style(s.Width(s.Fill), s.Gap(4)).Children(func() {
+							localizedStage := func() string { return progressStageLabel(msg, m.toolInstallMsg.Get()) }
+							ui.Show(m.toolInstalling, func() {
+								deliveryProgress("apps-renew-progress", localizedStage, func() float64 {
+									return float64(m.toolInstallPct.Get()) / 100
+								}, func() bool { return false }).Style(s.Width(s.Fill))
+								ui.Text(func() string {
+									return msg.ToolInstallRunning(localizedStage(), m.toolInstallPct.Get())
+								}).Style(s.FontSize(11), s.TextColor(accentInkColor))
+							}, func() {
+								ui.Show(func() bool { return m.toolInstallErr.Get() != "" }, func() {
+									ui.Text(func() string { return msg.ToolInstallFailed(friendlyError(msg, m.toolInstallErr.Get())) }).Key("apps-renew-err").Role(ui.RoleStatus).Style(s.FontSize(11), s.TextColor(s.Hex("#EF4444")))
+								}, func() {
+									ui.Show(func() bool { return m.toolInstallMsg.Get() != "" }, func() {
+										ui.Text(localizedStage).Key("apps-renew-done").Role(ui.RoleStatus).Style(s.FontSize(11), s.FontWeight(s.Bold), s.TextColor(successInkColor))
+									})
+								})
+							})
+						})
+					})
 					ui.Row().Style(s.Width(s.Fill), s.Gap(10), s.Align(s.Center)).Children(func() {
 						ui.Row().Style(s.Grow(1), s.Gap(8), s.Align(s.Center), s.Padding(0, 10, 0, 0)).Children(func() {
 							ui.Icon(phSearch).Style(s.Width(15), s.Height(15), s.TextColor(s.Palette.TextMuted))
@@ -925,16 +962,10 @@ func (m *Model) renderDeviceApps(msg locales.Messages) {
 								Placeholder(msg.DeviceAppsSearchPlaceholder()).Key("device-app-search").
 								Style(s.Width(s.Fill)).Label(msg.DeviceAppsSearchPlaceholder())
 						})
-						managedCount := 0
-						for _, a := range sideloaded {
-							if _, ok := managedMap[a.BundleID]; ok {
-								managedCount++
-							}
-						}
 						ui.Segmented(m.appFilter,
 							msg.DeviceAppsFilterAll(len(allApps)),
 							msg.DeviceAppsFilterSideloaded(len(sideloaded)),
-							msg.DeviceAppsFilterManaged(managedCount),
+							msg.DeviceAppsFilterManaged(len(managedRecords)),
 						).Key("device-app-filter").
 							Style(s.Cursor(s.CursorPointer)).Label(msg.DeviceInstalledAppsTitle())
 					})
@@ -1367,26 +1398,36 @@ func (m *Model) transferView(msg locales.Messages, compact bool) {
 						if !hasFile || m.directInstallOn.Get() {
 							return
 						}
-						extCount := extensionCount(file)
-						if extCount <= 0 {
-							return
-						}
-						skip := ui.NewSignal(m.skipExtensionsFor.Peek() == file.path)
-						ui.Watch(func() bool { return m.skipExtensionsFor.Get() == file.path }, func(v, _ bool) {
-							skip.Set(v)
-						})
-						ui.Column().Style(s.Width(s.Fill), s.Padding(6, 0, 0, 0), s.Gap(3)).Children(func() {
-							ui.Text(msg.TransferExtensionsNote(extCount)).Key("direct-ext-note").
-								Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
-							chk := ui.Checkbox(skip, msg.TransferSkipExtensions()).Key("direct-skip-ext").
-								Style(s.Cursor(s.CursorPointer))
-							chk.OnChange(func() {
-								if skip.Peek() {
-									m.skipExtensionsFor.Set(file.path)
-								} else {
-									m.skipExtensionsFor.Set("")
-								}
+						if extCount := extensionCount(file); extCount > 0 {
+							skip := ui.NewSignal(m.skipExtensionsFor.Peek() == file.path)
+							ui.Watch(func() bool { return m.skipExtensionsFor.Get() == file.path }, func(v, _ bool) {
+								skip.Set(v)
 							})
+							ui.Column().Style(s.Width(s.Fill), s.Padding(6, 0, 0, 0), s.Gap(3)).Children(func() {
+								ui.Text(msg.TransferExtensionsNote(extCount)).Key("direct-ext-note").
+									Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+								chk := ui.Checkbox(skip, msg.TransferSkipExtensions()).Key("direct-skip-ext").
+									Style(s.Cursor(s.CursorPointer))
+								chk.OnChange(func() {
+									if skip.Peek() {
+										m.skipExtensionsFor.Set(file.path)
+									} else {
+										m.skipExtensionsFor.Set("")
+									}
+								})
+							})
+						}
+						ui.Column().Style(s.Width(s.Fill), s.Padding(6, 0, 0, 0), ui.Animate(heightTransition)).Children(func() {
+							ui.Collapsible(msg.DirectOptsTitle(), m.showDirectOpts, func() {
+								ui.Column().Style(s.Width(s.Fill), s.Padding(6, 0, 2, 0), s.Gap(6)).Children(func() {
+									ui.Checkbox(m.directHighMem, msg.DirectOptsHighMem()).Key("direct-opt-highmem").Style(s.Cursor(s.CursorPointer))
+									ui.Checkbox(m.directFileSharing, msg.DirectOptsFileSharing()).Key("direct-opt-filesharing").Style(s.Cursor(s.CursorPointer))
+									ui.Text(msg.DirectOptsCustomName()).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+									ui.TextInput(m.directCustomName).
+										Placeholder(msg.DirectOptsCustomNamePlaceholder()).Key("direct-opt-custom-name").
+										Style(s.Width(s.Fill)).Label(msg.DirectOptsCustomName())
+								})
+							}).Key("direct-opts-collapsible").Style(s.Cursor(s.CursorPointer))
 						})
 					})
 				})
@@ -1897,6 +1938,9 @@ func (m *Model) renewAppProfile(rec installer.Record) {
 		})
 		m.onUI(func() {
 			curMsg := m.msgPeek()
+			m.mu.Lock()
+			m.cachedManagedMap = nil
+			m.mu.Unlock()
 			m.toolInstalling.Set(false)
 			if err != nil {
 				m.toolInstallErr.Set(err.Error())
@@ -1904,7 +1948,69 @@ func (m *Model) renewAppProfile(rec installer.Record) {
 				m.toolInstallPct.Set(100)
 				m.toolInstallDone.Set(true)
 				m.toolInstallMsg.Set(curMsg.ToolInstallSucceeded(res.InstalledID))
+				m.deviceApps.Set(append([]device.InstalledApp(nil), m.deviceApps.Peek()...))
 			}
+		})
+	}()
+}
+
+func (m *Model) renewAllManagedProfiles(records []installer.Record) {
+	if len(records) == 0 || m.toolInstalling.Peek() {
+		return
+	}
+	msg := m.msgPeek()
+	if !m.hasConnectedDevicePeek() {
+		m.toolInstallErr.Set(msg.ToolInstallNeedDevice())
+		return
+	}
+	if m.services.Accounts == nil || !m.services.Accounts.Developer().SignedIn() {
+		m.toolInstallErr.Set(msg.ToolInstallNeedLogin())
+		m.navigateToAccountForLogin("device", m.section.Peek(), m.taskStage.Peek())
+		return
+	}
+	dev := m.devices.Peek()[0]
+	recs := append([]installer.Record(nil), records...)
+	m.toolInstallPct.Set(5)
+	m.toolInstallMsg.Set("certificate")
+	m.toolInstalling.Set(true)
+	m.toolInstallErr.Set("")
+	m.toolInstallDone.Set(false)
+	m.addLog(fmt.Sprintf("batch profile renewal started (%d apps)", len(recs)))
+
+	go func() {
+		res, err := installer.RefreshAllProfiles(context.Background(), dev, nil, m.services.Accounts, recs, m.recordStore(), func(pct int, stage string) {
+			m.onUI(func() {
+				m.toolInstallPct.Set(pct)
+				m.toolInstallMsg.Set(stage)
+			})
+		})
+		m.onUI(func() {
+			curMsg := m.msgPeek()
+			m.mu.Lock()
+			m.cachedManagedMap = nil
+			m.mu.Unlock()
+			m.toolInstalling.Set(false)
+			if err != nil {
+				m.toolInstallErr.Set(err.Error())
+				m.addLog("batch profile renewal failed: " + err.Error())
+				return
+			}
+			if len(res.Failed) > 0 {
+				var details []string
+				for id, fErr := range res.Failed {
+					details = append(details, fmt.Sprintf("%s (%s)", id, friendlyError(curMsg, fErr.Error())))
+				}
+				summary := curMsg.DeviceAppsRenewAllPartial(len(res.Succeeded), len(res.Failed), strings.Join(details, "; "))
+				m.toolInstallErr.Set(summary)
+				m.addLog("batch profile renewal partial: " + summary)
+			} else {
+				m.toolInstallPct.Set(100)
+				m.toolInstallDone.Set(true)
+				summary := curMsg.DeviceAppsRenewAllDone(len(res.Succeeded))
+				m.toolInstallMsg.Set(summary)
+				m.addLog("batch profile renewal done: " + summary)
+			}
+			m.deviceApps.Set(append([]device.InstalledApp(nil), m.deviceApps.Peek()...))
 		})
 	}()
 }
@@ -2019,6 +2125,9 @@ func (m *Model) directInstallSelected() {
 	dev := m.devices.Peek()[0]
 	info := m.deviceInfo.Peek()
 	skipExt := m.skipExtensionsFor.Peek() == file.path
+	disableHighMem := !m.directHighMem.Peek()
+	fileSharing := m.directFileSharing.Peek()
+	customName := strings.TrimSpace(m.directCustomName.Peek())
 	m.directInstallOn.Set(true)
 	m.directPct.Set(5)
 	m.directStage.Set("preparing")
@@ -2027,12 +2136,15 @@ func (m *Model) directInstallSelected() {
 
 	go func() {
 		res, err := installer.InstallDirect(context.Background(), installer.InstallRequest{
-			Target:         installer.TargetCustomIPA,
-			LocalIPAPath:   targetIPA,
-			SkipExtensions: skipExt,
-			Device:         dev,
-			DeviceInfo:     info,
-			Accounts:       m.services.Accounts,
+			Target:                      installer.TargetCustomIPA,
+			LocalIPAPath:                targetIPA,
+			SkipExtensions:              skipExt,
+			DisableIncreasedMemoryLimit: disableHighMem,
+			CustomDisplayName:           customName,
+			EnableFileSharing:           fileSharing,
+			Device:                      dev,
+			DeviceInfo:                  info,
+			Accounts:                    m.services.Accounts,
 			RecordStore:    m.recordStore(),
 			OnMaxCerts:     m.promptMaxCerts,
 			OnProgress: func(pct int, stage string) {

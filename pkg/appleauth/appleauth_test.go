@@ -538,3 +538,77 @@ func TestGrandSlamPlistRequestIncludesPreviewOnRawHTMLError(t *testing.T) {
 		t.Fatalf("expected error containing 502 and html preview, got %v", err)
 	}
 }
+
+func TestRemoteV3AnisetteFailover(t *testing.T) {
+	var primaryHits atomic.Int32
+	failingSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		primaryHits.Add(1)
+		w.WriteHeader(http.StatusServiceUnavailable)
+		_, _ = w.Write([]byte("service unavailable"))
+	}))
+	defer failingSrv.Close()
+
+	var secondaryHits atomic.Int32
+	healthySrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		secondaryHits.Add(1)
+		switch r.URL.Path {
+		case "/v3/client_info":
+			_ = json.NewEncoder(w).Encode(DefaultMacClientInfo)
+		case "/v3/get_headers":
+			_ = json.NewEncoder(w).Encode(map[string]string{
+				"X-Apple-I-MD":       "backup-otp",
+				"X-Apple-I-MD-M":     "backup-mid",
+				"X-Apple-I-MD-RINFO": "17106176",
+			})
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer healthySrv.Close()
+
+	// 1. GetClientInfo fails over from 503 primary to healthy fallback and promotes active URL.
+	store := NewMemoryStorage()
+	prov := NewRemoteV3AnisetteProvider(failingSrv.URL, store)
+	prov.SetClientInfoOverride(nil)
+	prov.SetFallbackURLs([]string{healthySrv.URL})
+
+	info, err := prov.GetClientInfo(t.Context())
+	if err != nil {
+		t.Fatalf("GetClientInfo failover failed: %v", err)
+	}
+	if info.ClientInfo != DefaultMacClientInfo.ClientInfo {
+		t.Fatalf("unexpected client info %+v", info)
+	}
+	if prov.URL() != healthySrv.URL {
+		t.Fatalf("expected promoted URL %q, got %q", healthySrv.URL, prov.URL())
+	}
+	if primaryHits.Load() != 1 || secondaryHits.Load() != 1 {
+		t.Fatalf("unexpected hit counts primary=%d secondary=%d", primaryHits.Load(), secondaryHits.Load())
+	}
+
+	// 2. GetAnisetteData fails over on /v3/get_headers when primary returns 503.
+	st, err := newAnisetteState()
+	if err != nil {
+		t.Fatal(err)
+	}
+	st.ADIPB = []byte("mock-adi")
+	rawState, err := plist.Marshal(st, plist.XMLFormat)
+	if err != nil {
+		t.Fatal(err)
+	}
+	store2 := NewMemoryStorage()
+	_ = store2.Set(AnisetteStateKey, rawState)
+
+	prov2 := NewRemoteV3AnisetteProvider(failingSrv.URL, store2)
+	prov2.SetFallbackURLs([]string{healthySrv.URL})
+	data, err := prov2.GetAnisetteData(t.Context(), nil)
+	if err != nil {
+		t.Fatalf("GetAnisetteData failover failed: %v", err)
+	}
+	if data.OneTimePassword != "backup-otp" || data.MachineID != "backup-mid" {
+		t.Fatalf("unexpected anisette data: %+v", data)
+	}
+	if prov2.URL() != healthySrv.URL {
+		t.Fatalf("expected promoted URL %q after get_headers failover, got %q", healthySrv.URL, prov2.URL())
+	}
+}

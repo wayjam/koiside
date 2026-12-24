@@ -253,3 +253,57 @@ func RefreshProfiles(ctx context.Context, dev device.Device, dial device.Dialer,
 		ProfilesCount: len(profilesToInstall),
 	}, nil
 }
+
+// BatchRefreshResult summarizes a batch profile-only renewal across multiple managed apps.
+type BatchRefreshResult struct {
+	Succeeded []RefreshResult
+	Failed    map[string]error
+}
+
+// RefreshAllProfiles refreshes provisioning profiles for every record in records
+// without re-signing or altering installed app versions. Individual app failures are
+// recorded in BatchRefreshResult.Failed so remaining apps still complete.
+func RefreshAllProfiles(ctx context.Context, dev device.Device, dial device.Dialer, accounts account.Manager, records []Record, store *RecordStore, onProgress Progress) (BatchRefreshResult, error) {
+	res := BatchRefreshResult{
+		Failed: map[string]error{},
+	}
+	if len(records) == 0 {
+		return res, nil
+	}
+	if accounts == nil || !accounts.Developer().SignedIn() {
+		return res, errors.New("installer: Apple Developer account not signed in")
+	}
+	if dev.ID == 0 || dev.UDID == "" {
+		return res, errors.New("installer: no connected iPhone selected")
+	}
+
+	total := len(records)
+	for i, rec := range records {
+		if err := ctx.Err(); err != nil {
+			return res, err
+		}
+		basePct := (i * 100) / total
+		span := 100 / total
+		if span < 1 {
+			span = 1
+		}
+		r, err := RefreshProfiles(ctx, dev, dial, accounts, rec, store, func(pct int, stage string) {
+			if onProgress != nil {
+				overall := basePct + (pct*span)/100
+				if overall > 99 && i < total-1 {
+					overall = 99
+				}
+				onProgress(overall, stage)
+			}
+		})
+		if err != nil {
+			res.Failed[rec.InstalledID] = err
+			continue
+		}
+		res.Succeeded = append(res.Succeeded, r)
+	}
+	if onProgress != nil {
+		onProgress(100, "complete")
+	}
+	return res, nil
+}
