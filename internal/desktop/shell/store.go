@@ -20,9 +20,9 @@ var storeRegionPresets = []string{"US", "CN", "JP", "HK", "TW", "GB", "SG"}
 
 func (m *Model) storeView(msg locales.Messages, compact bool) {
 	c := ui.Current()
-	ui.Column().Style(s.Width(s.Fill), s.Gap(4)).Children(func() {
-		ui.Text(msg.StoreTitle()).Style(s.FontSize(26), s.FontWeight(s.Bold))
-		ui.Text(msg.StoreSubtitle()).Style(s.TextColor(s.Palette.TextMuted))
+	ui.Column().Style(s.Width(s.Fill), s.Gap(6)).Children(func() {
+		ui.Text(msg.StoreTitle()).Style(typoPageTitle)
+		ui.Text(msg.StoreSubtitle()).Style(typoPageSubtitle)
 	})
 
 	mgr := m.services.Accounts
@@ -349,12 +349,12 @@ func (m *Model) storeDetailCard(msg locales.Messages, sw appstore.Software, sign
 	}
 	card.Children(func() {
 		// App identity header
-		ui.Column().Style(s.Width(s.Fill), s.Gap(3)).Children(func() {
+		ui.Column().Style(s.Width(s.Fill), s.Gap(4)).Children(func() {
 			ui.Row().Style(s.Width(s.Fill), s.Gap(8), s.Align(s.Center)).Children(func() {
-				ui.Text(sw.Name).Style(s.FontSize(18), s.FontWeight(s.Bold), s.Grow(1))
+				ui.Text(sw.Name).Style(typoCardTitle, s.Grow(1))
 				if sw.FormattedPrice != "" {
 					ui.Row().Style(s.NoShrink(true), s.Padding(2, 8), s.Radius(6), s.Background(s.Palette.Selection)).Children(func() {
-						ui.Text(sw.FormattedPrice).Style(s.FontSize(11), s.FontWeight(s.Bold), s.TextColor(accentInkColor), s.SingleLine(true))
+						ui.Text(sw.FormattedPrice).Style(typoBadge, s.TextColor(accentInkColor))
 					})
 				}
 			})
@@ -537,7 +537,7 @@ func (m *Model) storeDetailCard(msg locales.Messages, sw appstore.Software, sign
 				desc = string([]rune(desc)[:240]) + "…"
 			}
 			ui.Divider()
-			ui.Text(desc).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+			ui.Text(desc).Style(typoCaption)
 		}
 	})
 }

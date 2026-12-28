@@ -613,7 +613,7 @@ func (m *Model) pickIPAToDevice() {
 
 func (m *Model) deviceView(msg locales.Messages) {
 	ui.Column().Style(s.Width(s.Fill), s.Gap(4)).Children(func() {
-		ui.Text(msg.DeviceTitle()).Style(s.FontSize(26), s.FontWeight(s.Bold))
+		ui.Text(msg.DeviceTitle()).Style(typoPageTitle)
 		ui.Text(msg.DeviceSubtitle()).Style(s.TextColor(s.Palette.TextMuted))
 	})
 
@@ -625,7 +625,7 @@ func (m *Model) deviceView(msg locales.Messages) {
 			ui.Animate(sharedCardTransition("device", "primary")),
 		).Children(func() {
 			ui.Image(phDeviceSlashDuotone).Style(s.Width(56), s.Height(56), s.TextColor(s.Palette.TextMuted))
-			ui.Text(msg.DeviceDisconnectedTitle()).Style(s.FontSize(18), s.FontWeight(s.Bold))
+			ui.Text(msg.DeviceDisconnectedTitle()).Style(typoCardTitle)
 			ui.Text(func() string { return m.deviceStatusText(msg) }).Key("device-page-status").Style(s.FontSize(13), s.TextColor(s.Palette.TextMuted))
 			ui.Text(msg.DeviceNoIPhoneHint()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 			ui.Row().Style(s.Gap(10)).Children(func() {
@@ -655,7 +655,7 @@ func (m *Model) deviceView(msg locales.Messages) {
 						return msg.DeviceCardTitle()
 					}
 					ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
-						ui.Text(title).Style(s.FontWeight(s.Bold), s.FontSize(18))
+						ui.Text(title).Style(typoCardTitle)
 						ui.Row().Style(s.Width(8), s.Height(8), s.Radius(4), s.Background(s.Hex("#10B981")))
 					})
 					ui.Text(func() string { return m.deviceStatusText(msg) }).Key("device-page-status").Style(s.FontSize(14), s.TextColor(s.Palette.TextMuted))
@@ -924,7 +924,7 @@ func (m *Model) renderDeviceApps(msg locales.Messages) {
 						}
 					}
 					ui.Row().Style(s.Width(s.Fill), s.Gap(10), s.Align(s.Center)).Children(func() {
-						ui.Text(msg.DeviceAppsSummary(len(allApps), len(sideloaded))).Style(s.FontSize(12), s.FontWeight(s.Bold), s.TextColor(accentInkColor), s.Grow(1))
+						ui.Text(msg.DeviceAppsSummary(len(allApps), len(sideloaded))).Style(s.FontSize(12), s.FontWeight(s.Semibold), s.TextColor(accentInkColor), typoNumeric, s.Grow(1))
 						if len(managedRecords) > 0 {
 							recs := managedRecords
 							m.deviceBtn(msg, "renew-all-btn", msg.DeviceAppsRenewAllBtn(len(recs)), false, m.toolInstalling).OnClick(func() {
@@ -1188,7 +1188,7 @@ func (m *Model) transferView(msg locales.Messages, compact bool) {
 	m.taskHeaderAndSteps(msg, 4)
 
 	ui.Column().Style(s.Width(s.Fill), s.Gap(4)).Children(func() {
-		ui.Text(msg.HandoffStageTitle()).Style(s.FontSize(26), s.FontWeight(s.Bold))
+		ui.Text(msg.HandoffStageTitle()).Style(typoPageTitle)
 		ui.Text(msg.HandoffStageSubtitle()).Style(s.TextColor(s.Palette.TextMuted))
 	})
 
@@ -1603,7 +1603,7 @@ func (m *Model) maintainView(msg locales.Messages, _ bool) {
 
 	ui.Show(m.recoveryMode, func() {
 		ui.Column().Style(s.Width(s.Fill), s.Gap(4)).Children(func() {
-			ui.Text(msg.MaintainRecoveryTitle()).Style(s.FontSize(26), s.FontWeight(s.Bold))
+			ui.Text(msg.MaintainRecoveryTitle()).Style(typoPageTitle)
 			ui.Text(msg.MaintainRecoverySubtitle()).Style(s.TextColor(s.Palette.TextMuted))
 		})
 		insetGroup("recovery-branches-group", func() {
@@ -1625,12 +1625,12 @@ func (m *Model) maintainView(msg locales.Messages, _ bool) {
 		ui.Show(m.userConfirmed, func() {
 			ui.Row().Style(s.Gap(12), s.Align(s.Center)).Children(func() {
 				brandLogoBadge(42)
-				ui.Text(msg.MaintainTitle()).Style(s.FontSize(26), s.FontWeight(s.Bold))
+				ui.Text(msg.MaintainTitle()).Style(typoPageTitle)
 			})
 		})
 		ui.Column().Style(s.Width(s.Fill), s.Gap(4)).Children(func() {
 			ui.Show(func() bool { return !m.userConfirmed.Get() }, func() {
-				ui.Text(msg.MaintainTitle()).Style(s.FontSize(26), s.FontWeight(s.Bold))
+				ui.Text(msg.MaintainTitle()).Style(typoPageTitle)
 			})
 			ui.Text(msg.MaintainSubtitle()).Style(s.TextColor(s.Palette.TextMuted))
 			ui.Show(func() bool { return m.maintainApp.Get() != "" }, func() {
@@ -1800,7 +1800,7 @@ func (m *Model) toolInstallConfirmModal(msg locales.Messages) {
 			toolName = string(target)
 		}
 
-		ui.Text(msg.ToolConfirmTitle(toolName)).Style(s.FontWeight(s.Bold), s.FontSize(16))
+		ui.Text(msg.ToolConfirmTitle(toolName)).Style(typoModalTitle)
 		ui.Text(body).Style(s.FontSize(12))
 		if conflict != "" {
 			ui.Row().Style(s.Width(s.Fill), s.Padding(10, 12), s.Gap(8), s.Radius(8), s.Background(s.Palette.SurfaceHover), s.BorderWidth(1), s.BorderColor(s.Hex("#F59E0B")), s.Align(s.Start)).Children(func() {

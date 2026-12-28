@@ -107,46 +107,47 @@ func (m *Model) serverSettings(msg locales.Messages) {
 		return s.saved.Get() == s.currentDraft() && s.connected.Get()
 	}
 
-	ui.Text(msg.SettingsServer()).Style(style.FontWeight(style.Bold), style.FontSize(13), style.TextColor(style.Palette.TextMuted))
-	insetGroup("settings-server-group", func() {
-		ui.Column().Style(style.Width(style.Fill), style.Padding(14, 18), style.Gap(10)).Children(func() {
-			ui.Column().Style(style.Width(style.Fill), style.Gap(4)).Children(func() {
-				ui.Text(msg.SettingsServerURL()).Style(style.FontSize(12), style.TextColor(style.Palette.TextMuted))
-				ui.TextInput(s.draftURL).
-					Placeholder("https://server.example.com").Key("settings-server-url").Style(style.Width(style.Fill)).Disabled(busy).
-					Label(msg.SettingsServerURL())
-			})
-			ui.Column().Style(style.Width(style.Fill), style.Gap(4)).Children(func() {
-				ui.Text(msg.SettingsServerToken()).Style(style.FontSize(12), style.TextColor(style.Palette.TextMuted))
-				ui.TextInput(s.draftToken).Password(true).Key("settings-server-token").Style(style.Width(style.Fill)).Disabled(busy).
-					Label(msg.SettingsServerToken())
-			})
-			ui.Text(msg.SettingsServerDetails()).Style(style.Width(style.Fill), style.FontSize(12), style.TextColor(style.Palette.TextMuted))
-			label := func() string {
-				sv := s.saved.Get()
-				if sv == s.currentDraft() && sv.URL != "" {
-					return msg.SettingsServerRecheck()
+	sectionGroup(msg.SettingsServer(), nil, func() {
+		insetGroup("settings-server-group", func() {
+			ui.Column().Style(style.Width(style.Fill), style.Padding(16, 18), style.Gap(12)).Children(func() {
+				ui.Column().Style(style.Width(style.Fill), style.Gap(4)).Children(func() {
+					ui.Text(msg.SettingsServerURL()).Style(typoCaption)
+					ui.TextInput(s.draftURL).
+						Placeholder("https://server.example.com").Key("settings-server-url").Style(style.Width(style.Fill)).Disabled(busy).
+						Label(msg.SettingsServerURL())
+				})
+				ui.Column().Style(style.Width(style.Fill), style.Gap(4)).Children(func() {
+					ui.Text(msg.SettingsServerToken()).Style(typoCaption)
+					ui.TextInput(s.draftToken).Password(true).Key("settings-server-token").Style(style.Width(style.Fill)).Disabled(busy).
+						Label(msg.SettingsServerToken())
+				})
+				ui.Text(msg.SettingsServerDetails()).Style(style.Width(style.Fill), typoCaption)
+				label := func() string {
+					sv := s.saved.Get()
+					if sv == s.currentDraft() && sv.URL != "" {
+						return msg.SettingsServerRecheck()
+					}
+					return msg.SettingsServerCheck()
 				}
-				return msg.SettingsServerCheck()
-			}
-			ui.Row().Style(style.Width(style.Fill), style.Gap(8), style.Wrap(true)).Children(func() {
-				uiBtn("settings-server-check", label).
-					Disabled(func() bool { return busy() || s.draftURL.Get() == "" || s.draftToken.Get() == "" }).
-					OnClick(func() {
-						m.checkServerConnection()
-					})
-				uiPrimaryBtn("settings-server-sync", msg.SettingsServerSync()).
-					Disabled(func() bool { return busy() || !connected() || !s.status.Get().SyncEnabled || !signedIn() }).
-					OnClick(func() {
-						m.syncServerSession()
-					})
-			})
-			status := func() string { return s.statusText(msg, connected()) }
-			ui.Show(func() bool { return status() != "" }, func() {
-				ui.Text(status).Role(ui.RoleStatus).Style(style.Width(style.Fill), style.FontSize(12), style.TextColor(style.Palette.TextMuted))
-			})
-			ui.Show(func() bool { return connected() && s.status.Get().SyncEnabled && !signedIn() && !busy() }, func() {
-				ui.Text(msg.SettingsServerSignin()).Style(style.Width(style.Fill), style.FontSize(12), style.TextColor(style.Palette.TextMuted))
+				ui.Row().Style(style.Width(style.Fill), style.Gap(8), style.Wrap(true)).Children(func() {
+					uiBtn("settings-server-check", label).
+						Disabled(func() bool { return busy() || s.draftURL.Get() == "" || s.draftToken.Get() == "" }).
+						OnClick(func() {
+							m.checkServerConnection()
+						})
+					uiPrimaryBtn("settings-server-sync", msg.SettingsServerSync()).
+						Disabled(func() bool { return busy() || !connected() || !s.status.Get().SyncEnabled || !signedIn() }).
+						OnClick(func() {
+							m.syncServerSession()
+						})
+				})
+				status := func() string { return s.statusText(msg, connected()) }
+				ui.Show(func() bool { return status() != "" }, func() {
+					ui.Text(status).Role(ui.RoleStatus).Style(style.Width(style.Fill), typoCaption)
+				})
+				ui.Show(func() bool { return connected() && s.status.Get().SyncEnabled && !signedIn() && !busy() }, func() {
+					ui.Text(msg.SettingsServerSignin()).Style(style.Width(style.Fill), typoCaption)
+				})
 			})
 		})
 	})

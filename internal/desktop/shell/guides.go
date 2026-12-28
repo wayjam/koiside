@@ -64,9 +64,9 @@ func (m *Model) guides(msg locales.Messages) []toolGuide {
 func (m *Model) tools(msg locales.Messages) {
 	c := ui.Current()
 	ui.Row().Style(s.Width(s.Fill), s.Align(s.Center)).Children(func() {
-		ui.Column().Style(s.Grow(1), s.Gap(4)).Children(func() {
-			ui.Text(msg.HelpHubTitle()).Style(s.FontSize(26), s.FontWeight(s.Bold))
-			ui.Text(msg.HelpHubSubtitle()).Style(s.TextColor(s.Palette.TextMuted))
+		ui.Column().Style(s.Grow(1), s.Gap(6)).Children(func() {
+			ui.Text(msg.HelpHubTitle()).Style(typoPageTitle)
+			ui.Text(msg.HelpHubSubtitle()).Style(typoPageSubtitle)
 		})
 		ui.Show(func() bool { return m.lastTaskSection.Get() != "" }, func() {
 			uiBtn("help-back-to-task", msg.BackToTask()).OnClick(func() {
@@ -79,7 +79,7 @@ func (m *Model) tools(msg locales.Messages) {
 		topicRow := func(id string, icon *ui.SVG, title, desc string) {
 			row := ui.ButtonBase().Key("help-topic-"+id).Group().Style(
 				s.Width(s.Fill),
-				s.Padding(14, 18),
+				s.Padding(15, 18),
 				s.Background(s.Palette.Surface),
 				s.Hover(s.Background(s.Palette.SurfaceHover)),
 				s.Cursor(s.CursorPointer),
@@ -88,9 +88,9 @@ func (m *Model) tools(msg locales.Messages) {
 			row.Children(func() {
 				ui.Row().Style(s.Width(s.Fill), s.Gap(12), s.Align(s.Center)).Children(func() {
 					ui.Icon(icon).Style(s.Width(20), s.Height(20), s.TextColor(accentInkColor))
-					ui.Column().Style(s.Grow(1), s.Gap(2)).Children(func() {
-						ui.Text(title).Style(s.FontWeight(s.Bold), s.FontSize(14))
-						ui.Text(desc).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+					ui.Column().Style(s.Grow(1), s.Gap(4)).Children(func() {
+						ui.Text(title).Style(typoRowTitle)
+						ui.Text(desc).Style(typoCaption)
 					})
 					rowCaret(15)
 				})
@@ -101,19 +101,16 @@ func (m *Model) tools(msg locales.Messages) {
 		}
 
 		topicRow("connect", phUSB, msg.HelpTopicConnectTitle(), msg.HelpTopicConnectDesc())
-		ui.Divider()
 		topicRow("setup", phCompass, msg.HelpTopicSetupTitle(), msg.HelpTopicSetupDesc())
-		ui.Divider()
 		topicRow("missing", phFolderOpen, msg.HelpTopicMissingFileTitle(), msg.HelpTopicMissingFileDesc())
-		ui.Divider()
 		topicRow("refresh", phRefresh, msg.HelpTopicRefreshTitle(), msg.HelpTopicRefreshDesc())
 	})
 
 	m.shortcutsPanel(msg)
 
-	ui.Column().Style(s.Width(s.Fill), s.Gap(3)).Children(func() {
-		ui.Text(msg.ToolsTitle()).Style(s.FontSize(16), s.FontWeight(s.Bold))
-		ui.Text(msg.ToolsDetectedNote()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+	ui.Column().Style(s.Width(s.Fill), s.Margin(6, 0, 0, 0), s.Gap(4)).Children(func() {
+		ui.Text(msg.ToolsTitle()).Style(typoModalTitle)
+		ui.Text(msg.ToolsDetectedNote()).Style(typoCaption)
 	})
 
 	winSize := c.Size()
@@ -204,29 +201,29 @@ func (m *Model) guide(msg locales.Messages) {
 		msg.GuideStep3Tab(),
 	}, func(n int) { m.guideStep.Set(n) })
 
-	ui.Text(func() string { return msg.GuideStepOf(stepFn(), 3) }).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+	ui.Text(func() string { return msg.GuideStepOf(stepFn(), 3) }).Style(typoCaption, typoNumeric)
 
 	ui.DynamicOn(stepFn, func(step int) {
 		switch step {
 		case 1:
-			ui.Text(msg.GuideStep1Title()).Style(s.FontSize(26), s.FontWeight(s.Bold))
-			ui.Text(msg.GuideStep1Desc()).Style(s.TextColor(s.Palette.TextMuted))
+			ui.Text(msg.GuideStep1Title()).Style(typoPageTitle)
+			ui.Text(msg.GuideStep1Desc()).Style(typoPageSubtitle)
 
 			surfaceCard("guide-device-card").Style(s.Padding(24, 24), s.Gap(14), s.Align(s.Center)).Children(func() {
 				ui.Image(phDeviceDuotone).Style(s.Width(58), s.Height(58), s.TextColor(accentInkColor))
 				ui.Show(m.hasConnectedDevice, func() {
 					ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
 						ui.Row().Style(s.Width(8), s.Height(8), s.Radius(4), s.Background(s.Hex("#10B981")))
-						ui.Text(msg.GuideStep1Connected()).Style(s.FontWeight(s.Bold), s.FontSize(15))
+						ui.Text(msg.GuideStep1Connected()).Style(s.FontWeight(s.Semibold), s.FontSize(15))
 					})
 				}, func() {
 					ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
 						ui.Spinner().Label(msg.GuideStep1Waiting())
-						ui.Text(msg.GuideStep1Waiting()).Style(s.FontWeight(s.Bold), s.FontSize(15))
+						ui.Text(msg.GuideStep1Waiting()).Style(s.FontWeight(s.Semibold), s.FontSize(15))
 					})
 				})
-				ui.Text(func() string { return m.deviceStatusText(msg) }).Key("guide-device").Style(s.FontSize(13), s.TextColor(s.Palette.TextMuted))
-				ui.Text(msg.GuideStep1CableHint()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+				ui.Text(func() string { return m.deviceStatusText(msg) }).Key("guide-device").Style(typoBody, s.TextColor(s.Palette.TextMuted))
+				ui.Text(msg.GuideStep1CableHint()).Style(typoCaption)
 				uiBtn("guide-retry", msg.GuideRetry()).OnClick(func() {
 					m.detectDevices()
 				})
@@ -245,15 +242,15 @@ func (m *Model) guide(msg locales.Messages) {
 			})
 
 		case 2:
-			ui.Text(msg.GuideStep2Title()).Style(s.FontSize(26), s.FontWeight(s.Bold))
-			ui.Text(msg.GuideStep2Desc()).Style(s.TextColor(s.Palette.TextMuted))
+			ui.Text(msg.GuideStep2Title()).Style(typoPageTitle)
+			ui.Text(msg.GuideStep2Desc()).Style(typoPageSubtitle)
 
 			surfaceCard("guide-ipa-card").Style(s.Padding(24, 24), s.Gap(12), s.Align(s.Center)).Children(func() {
 				ui.Image(phPackageDuotone).Style(s.Width(58), s.Height(58), s.TextColor(accentInkColor))
 				ui.Show(func() bool { return len(m.archives()) > 0 }, func() {
-					ui.Text(func() string { return msg.GuideStep2Ready(len(m.archives())) }).Style(s.FontSize(14), s.FontWeight(s.Bold))
+					ui.Text(func() string { return msg.GuideStep2Ready(len(m.archives())) }).Style(typoRowTitle, typoNumeric)
 				}, func() {
-					ui.Text(msg.GuideStep2Empty()).Style(s.FontSize(13), s.TextColor(s.Palette.TextMuted))
+					ui.Text(msg.GuideStep2Empty()).Style(typoBody, s.TextColor(s.Palette.TextMuted))
 				})
 				uiBtn("guide-import-ipa", msg.ImportIPA()).OnClick(func() {
 					m.pickIPA()
@@ -273,24 +270,23 @@ func (m *Model) guide(msg locales.Messages) {
 			})
 
 		case 3:
-			ui.Text(msg.GuideStep3Title()).Style(s.FontSize(26), s.FontWeight(s.Bold))
-			ui.Text(msg.GuideStep3Desc()).Style(s.TextColor(s.Palette.TextMuted))
+			ui.Text(msg.GuideStep3Title()).Style(typoPageTitle)
+			ui.Text(msg.GuideStep3Desc()).Style(typoPageSubtitle)
 
 			surfaceCard("guide-transfer-card").Style(s.Padding(20, 24), s.Gap(10)).Children(func() {
 				ui.Row().Style(s.Gap(10), s.Align(s.Center)).Children(func() {
 					ui.Image(phPaperPlaneTiltDuotone).Style(s.Width(28), s.Height(28), s.TextColor(accentInkColor))
-					ui.Text(msg.PostInstallChecklistTitle()).Style(s.FontWeight(s.Bold), s.FontSize(15))
+					ui.Text(msg.PostInstallChecklistTitle()).Style(s.FontWeight(s.Semibold), s.FontSize(15))
 				})
-				ui.Text(msg.PostInstallStepDevMode()).Style(s.FontSize(13))
-				ui.Text(msg.PostInstallStepTrust()).Style(s.FontSize(13))
-				ui.Text(msg.PostInstallStepRefresh()).Style(s.FontSize(13))
-				ui.Text(msg.PostInstallStepLCSS()).Style(s.FontSize(13))
-				ui.Divider()
-				ui.Text(msg.TransferNextSteps()).Style(s.FontWeight(s.Bold), s.FontSize(14))
-				ui.Text(msg.TransferNextStep1()).Style(s.FontSize(12))
-				ui.Text(msg.TransferNextStep2()).Style(s.FontSize(12))
-				ui.Text(msg.TransferNextStep3()).Style(s.FontSize(12))
-				ui.Text(msg.GuideStep3Note()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+				ui.Text(msg.PostInstallStepDevMode()).Style(typoBody)
+				ui.Text(msg.PostInstallStepTrust()).Style(typoBody)
+				ui.Text(msg.PostInstallStepRefresh()).Style(typoBody)
+				ui.Text(msg.PostInstallStepLCSS()).Style(typoBody)
+				ui.Text(msg.TransferNextSteps()).Style(typoRowTitle, s.Margin(8, 0, 0, 0))
+				ui.Text(msg.TransferNextStep1()).Style(typoCaption, s.TextColor(s.Palette.Text))
+				ui.Text(msg.TransferNextStep2()).Style(typoCaption, s.TextColor(s.Palette.Text))
+				ui.Text(msg.TransferNextStep3()).Style(typoCaption, s.TextColor(s.Palette.Text))
+				ui.Text(msg.GuideStep3Note()).Style(typoCaption)
 				ui.Show(func() bool {
 					_ = m.accountsTick.Get()
 					return m.services.Accounts != nil && !m.services.Accounts.Developer().SignedIn()

@@ -498,7 +498,7 @@ func (m *Model) view() {
 		}
 	})
 	vibrancy := c.Vibrancy()
-	c.Root().Style(s.When(vibrancy.Get, s.Background(s.Transparent)))
+	c.Root().Style(typoRoot, s.When(vibrancy.Get, s.Background(s.Transparent)))
 
 	m.shortcuts()
 
@@ -663,8 +663,8 @@ func (m *Model) openPathDialog(msg locales.Messages) {
 			}
 		}
 
-		ui.Text(msg.OpenPathTitle()).Style(s.FontWeight(s.Bold), s.FontSize(16))
-		ui.Text(msg.OpenPathDesc()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+		ui.Text(msg.OpenPathTitle()).Style(typoModalTitle)
+		ui.Text(msg.OpenPathDesc()).Style(typoCaption)
 		ui.Show(func() bool { return m.openPathErr.Get() != "" }, func() {
 			ui.Text(m.openPathErr).Key("open-path-err").Role(ui.RoleStatus).Style(s.FontSize(11), s.TextColor(s.Hex("#EF4444")), feedbackBannerAttr)
 		})
@@ -707,7 +707,7 @@ func (m *Model) compactTopBar(msg locales.Messages) {
 	).Children(func() {
 		ui.Row().Style(s.Width(s.Fill), s.Align(s.Center), s.Gap(8)).DragWindow().Children(func() {
 			brandLogoBadge(28)
-			ui.Text(msg.AppTitle()).Style(s.FontWeight(s.Bold), s.FontSize(15), s.Grow(1))
+			ui.Text(msg.AppTitle()).Style(s.FontWeight(s.Semibold), s.FontSize(15), s.LetterSpacing(-0.2), s.Grow(1))
 			ui.Show(func() bool {
 				sec := m.section.Get()
 				return (m.isTaskSection(sec) && m.narrowDetail.Get()) || (sec == "商店" && m.storeNarrowDetail.Get())
@@ -882,7 +882,7 @@ func (m *Model) sidebarView(msg locales.Messages) {
 		}, func() {
 			ui.Row().Key("sidebar-header-row").Style(topPadAttr, s.Gap(10), s.Align(s.Center)).DragWindow().Children(func() {
 				brandLogoBadge(32)
-				ui.Text(msg.AppTitle()).Style(s.FontWeight(s.Bold), s.FontSize(15), s.Grow(1))
+				ui.Text(msg.AppTitle()).Style(s.FontWeight(s.Semibold), s.FontSize(15), s.LetterSpacing(-0.2), s.Grow(1))
 				tog := ui.ButtonBase().Key("sidebar-collapse-btn").Style(
 					s.Padding(4, 6),
 					s.Radius(6),
@@ -1130,9 +1130,9 @@ func (m *Model) workspace(msg locales.Messages, compact bool) {
 }
 
 func (m *Model) home(msg locales.Messages) {
-	ui.Column().Style(s.Width(s.Fill), s.Gap(4)).Children(func() {
-		ui.Text(msg.HomeHeroTitle()).Style(s.FontSize(28), s.FontWeight(s.Bold), s.Balance(true))
-		ui.Text(msg.HomeHeroSubtitle()).Style(s.FontSize(13), s.TextColor(s.Palette.TextMuted))
+	ui.Column().Style(s.Width(s.Fill), s.Gap(6)).Children(func() {
+		ui.Text(msg.HomeHeroTitle()).Style(typoHeroTitle)
+		ui.Text(msg.HomeHeroSubtitle()).Style(typoPageSubtitle)
 	})
 
 	m.deviceCard(msg)
@@ -1141,7 +1141,7 @@ func (m *Model) home(msg locales.Messages) {
 		primaryActionButton("import", msg.HomeStartNew(), phImport).OnClick(func() {
 			m.pickIPA()
 		})
-		ui.Text(msg.HomeImportDragHint()).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+		ui.Text(msg.HomeImportDragHint()).Style(typoHint)
 	})
 
 	// Continue active task card if any IPA is loaded
@@ -1156,36 +1156,36 @@ func (m *Model) home(msg locales.Messages) {
 			name = baseName
 		}
 		stageLabel := func() string { return m.currentStageSummary(msg) }
-		ui.Row().Style(s.Width(s.Fill), s.Margin(2, 0, 0, 0), s.Align(s.Center)).Children(func() {
-			ui.Text(msg.HomeContinueTask()).Style(s.FontWeight(s.Bold), s.FontSize(14), s.TextColor(s.Palette.TextMuted), s.Grow(1))
+		sectionGroup(msg.HomeContinueTask(), func() {
 			ui.Show(func() bool { return len(m.archives()) == 1 }, func() {
 				uiBtn("files", msg.SeeAll()).OnClick(func() {
 					m.goTaskSection("文件", 1)
 				})
 			})
-		})
-		insetGroup("home-continue-group", func() {
-			row := groupRow("home-continue-row", name+" · "+m.currentStageSummary(msg), func() {
-				appIconBadgeHero(file, 36)
-				ui.Column().Style(s.Grow(1), s.Gap(2)).Children(func() {
-					ui.Text(name).Style(s.FontWeight(s.Bold), s.FontSize(14))
-					ui.Text(stageLabel).Style(s.FontSize(12), s.TextColor(accentInkColor))
+		}, func() {
+			insetGroup("home-continue-group", func() {
+				row := groupRow("home-continue-row", name+" · "+m.currentStageSummary(msg), func() {
+					appIconBadgeHero(file, 36)
+					ui.Column().Style(s.Grow(1), s.Gap(3)).Children(func() {
+						ui.Text(name).Style(typoRowTitle)
+						ui.Text(stageLabel).Style(s.FontSize(12), s.TextColor(accentInkColor))
+					})
+				}, func() {
+					ui.Text(msg.GuideContinue()).Style(s.FontSize(12), s.FontWeight(s.Semibold), s.TextColor(accentInkColor))
+					ui.Icon(phCaretRight).Style(s.Width(14), s.Height(14), s.TextColor(accentInkColor))
 				})
-			}, func() {
-				ui.Text(msg.GuideContinue()).Style(s.FontSize(12), s.FontWeight(s.Bold), s.TextColor(accentInkColor))
-				ui.Icon(phCaretRight).Style(s.Width(14), s.Height(14), s.TextColor(accentInkColor))
-			})
-			if file.path != "" {
-				row.Style(s.Radius(12), ui.Animate(sharedCardTransition("archive", file.path)))
-			}
-			row.OnClick(func() {
-				last := m.lastTaskSection.Peek()
-				if m.isTaskSection(last) {
-					m.section.Set(last)
-				} else {
-					m.section.Set("文件")
+				if file.path != "" {
+					row.Style(s.Radius(12), ui.Animate(sharedCardTransition("archive", file.path)))
 				}
-				m.narrowDetail.Set(true)
+				row.OnClick(func() {
+					last := m.lastTaskSection.Peek()
+					if m.isTaskSection(last) {
+						m.section.Set(last)
+					} else {
+						m.section.Set("文件")
+					}
+					m.narrowDetail.Set(true)
+				})
 			})
 		})
 	})
@@ -1198,34 +1198,33 @@ func (m *Model) home(msg locales.Messages) {
 		if len(sideloaded) == 0 {
 			return
 		}
-		ui.Row().Style(s.Width(s.Fill), s.Margin(4, 0, 0, 0), s.Align(s.Center)).Children(func() {
-			ui.Text(msg.HomeSideloadedMaintain()).Style(s.FontWeight(s.Bold), s.FontSize(14), s.TextColor(s.Palette.TextMuted), s.Grow(1))
-		})
-		insetGroup("home-maintain-group", func() {
-			limit := len(sideloaded)
-			if limit > 3 {
-				limit = 3
-			}
-			for idx, a := range sideloaded[:limit] {
-				idx, a := idx, a
-				row := groupRow(fmt.Sprintf("home-maint-%d", idx), valueOrUnknown(msg, a.Name)+" ("+a.BundleID+")", func() {
-					ui.Row().Style(s.Width(32), s.Height(32), s.Radius(8), s.Background(s.Palette.Selection), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-						ui.Icon(phRefresh).Style(s.Width(16), s.Height(16), s.TextColor(accentInkColor))
-					})
-					ui.Column().Style(s.Grow(1), s.Gap(2)).Children(func() {
-						ui.Text(valueOrUnknown(msg, a.Name)).Style(s.FontWeight(s.Bold), s.FontSize(13))
-						monoText(a.BundleID+" · v"+valueOrUnknown(msg, a.Version)).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
-					})
-				}, nil)
-				row.OnClick(func() {
-					m.maintainApp.Set(valueOrUnknown(msg, a.Name))
-					m.recoveryMode.Set(false)
-					m.goTaskSection("维护", 5)
-				})
-				if idx < limit-1 {
-					ui.Divider()
+		sectionGroup(msg.HomeSideloadedMaintain(), nil, func() {
+			insetGroup("home-maintain-group", func() {
+				limit := len(sideloaded)
+				if limit > 3 {
+					limit = 3
 				}
-			}
+				for idx, a := range sideloaded[:limit] {
+					idx, a := idx, a
+					row := groupRow(fmt.Sprintf("home-maint-%d", idx), valueOrUnknown(msg, a.Name)+" ("+a.BundleID+")", func() {
+						ui.Row().Style(s.Width(32), s.Height(32), s.Radius(8), s.Background(s.Palette.Selection), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
+							ui.Icon(phRefresh).Style(s.Width(16), s.Height(16), s.TextColor(accentInkColor))
+						})
+						ui.Column().Style(s.Grow(1), s.Gap(3)).Children(func() {
+							ui.Text(valueOrUnknown(msg, a.Name)).Style(typoRowTitleCompact)
+							monoText(a.BundleID+" · v"+valueOrUnknown(msg, a.Version)).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+						})
+					}, nil)
+					row.OnClick(func() {
+						m.maintainApp.Set(valueOrUnknown(msg, a.Name))
+						m.recoveryMode.Set(false)
+						m.goTaskSection("维护", 5)
+					})
+					if idx < limit-1 {
+						ui.Divider()
+					}
+				}
+			})
 		})
 	})
 
@@ -1233,12 +1232,12 @@ func (m *Model) home(msg locales.Messages) {
 	insetGroup("home-help-group", func() {
 		row := groupRow("home-open-help", msg.HomeHelpSummaryTitle(), func() {
 			ui.Icon(phQuestion).Style(s.Width(20), s.Height(20), s.TextColor(accentInkColor))
-			ui.Column().Style(s.Grow(1), s.Gap(2)).Children(func() {
-				ui.Text(msg.HomeHelpSummaryTitle()).Style(s.FontWeight(s.Bold), s.FontSize(14))
-				ui.Text(msg.HomeHelpSummaryDesc()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+			ui.Column().Style(s.Grow(1), s.Gap(4)).Children(func() {
+				ui.Text(msg.HomeHelpSummaryTitle()).Style(typoRowTitle)
+				ui.Text(msg.HomeHelpSummaryDesc()).Style(typoCaption)
 			})
 		}, func() {
-			ui.Text(msg.HomeOpenHelp()).Style(s.FontSize(12), s.FontWeight(s.Bold), s.TextColor(accentInkColor))
+			ui.Text(msg.HomeOpenHelp()).Style(s.FontSize(12), s.FontWeight(s.Semibold), s.TextColor(accentInkColor))
 			ui.Icon(phCaretRight).Style(s.Width(14), s.Height(14), s.TextColor(accentInkColor))
 		})
 		row.OnClick(func() {
@@ -1319,7 +1318,7 @@ func (m *Model) deviceCard(msg locales.Messages) {
 			ui.Image(phoneBadgeSVG).Style(s.Width(32), s.Height(54))
 			ui.Column().Style(s.Grow(1), s.Gap(4)).Children(func() {
 				ui.Row().Style(s.Gap(8), s.Align(s.Center)).Children(func() {
-					ui.Text(cardTitle).Style(s.FontWeight(s.Bold), s.FontSize(16))
+					ui.Text(cardTitle).Style(typoModalTitle)
 					statusDot("home-dev-dot", 8, targetDot, m.hasConnectedDevice, func() bool { return m.deviceProbing.Get() })
 				})
 				ui.Row().Style(s.Width(s.Fill), s.Wrap(true), s.Gap(6), s.Align(s.Center)).Children(func() {
@@ -1343,69 +1342,69 @@ func (m *Model) recentFiles(msg locales.Messages) {
 			// Already shown in "Continue Current Task" right above; avoid repeating the exact same item.
 			return
 		}
-		ui.Row().Style(s.Width(s.Fill), s.Margin(4, 0, 0, 0), s.Align(s.Center)).Children(func() {
-			ui.Text(msg.RecentFiles()).Style(s.FontWeight(s.Bold), s.FontSize(14), s.TextColor(s.Palette.TextMuted), s.Grow(1))
+		sectionGroup(msg.RecentFiles(), func() {
 			uiBtn("files", msg.SeeAll()).OnClick(func() {
 				m.goTaskSection("文件", 1)
 			})
-		})
-		if len(files) == 0 {
-			insetGroup("recent-empty-group", func() {
-				ui.Row().Style(s.Width(s.Fill), s.Padding(14, 16), s.Gap(10), s.Align(s.Center)).Children(func() {
-					ui.Image(phPackageDuotone).Style(s.Width(22), s.Height(22), s.TextColor(s.Palette.TextMuted))
-					ui.Text(msg.NoRecentFiles()).Style(s.TextColor(s.Palette.TextMuted), s.FontSize(13))
-				})
-			})
-			return
-		}
-		limit := len(files)
-		if limit > 3 {
-			limit = 3
-		}
-		selFile, hasSel := m.selectedArchive()
-		seenPaths := map[string]bool{}
-		if hasSel {
-			seenPaths[selFile.path] = true
-		}
-		insetGroup("recent-files-group", func() {
-			for i := 0; i < limit; i++ {
-				i, file := i, files[i]
-				baseName := filepath.Base(file.path)
-				name := file.report.DisplayName
-				if name == "" {
-					name = baseName
-				}
-				sub := msg.LibraryFileInfo(baseName, valueOrUnknown(msg, file.report.Version))
-				if file.sizeBytes > 0 {
-					sub = sub + " · " + formatBytes(file.sizeBytes)
-				}
-				canMatch := file.path != "" && !seenPaths[file.path]
-				if canMatch {
-					seenPaths[file.path] = true
-				}
-				row := groupRow(fmt.Sprintf("recent-%d", i), name, func() {
-					if canMatch {
-						appIconBadgeHero(file, 36)
-					} else {
-						appIconBadge(file, 36)
-					}
-					ui.Column().Style(s.Grow(1), s.Gap(2)).Children(func() {
-						ui.Text(name).Style(s.FontWeight(s.Bold), s.FontSize(14))
-						monoText(sub).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+		}, func() {
+			if len(files) == 0 {
+				insetGroup("recent-empty-group", func() {
+					ui.Row().Style(s.Width(s.Fill), s.Padding(14, 16), s.Gap(10), s.Align(s.Center)).Children(func() {
+						ui.Image(phPackageDuotone).Style(s.Width(22), s.Height(22), s.TextColor(s.Palette.TextMuted))
+						ui.Text(msg.NoRecentFiles()).Style(s.TextColor(s.Palette.TextMuted), s.FontSize(13))
 					})
-				}, nil).Description(sub)
-				if canMatch {
-					row.Style(s.Radius(12), ui.Animate(sharedCardTransition("archive", file.path)))
-				}
-				row.OnClick(func() {
-					m.selectArchiveIndex(i)
-					m.goTaskSection("文件", 1)
-					m.narrowDetail.Set(true)
 				})
-				if i < limit-1 {
-					ui.Divider()
-				}
+				return
 			}
+			limit := len(files)
+			if limit > 3 {
+				limit = 3
+			}
+			selFile, hasSel := m.selectedArchive()
+			seenPaths := map[string]bool{}
+			if hasSel {
+				seenPaths[selFile.path] = true
+			}
+			insetGroup("recent-files-group", func() {
+				for i := 0; i < limit; i++ {
+					i, file := i, files[i]
+					baseName := filepath.Base(file.path)
+					name := file.report.DisplayName
+					if name == "" {
+						name = baseName
+					}
+					sub := msg.LibraryFileInfo(baseName, valueOrUnknown(msg, file.report.Version))
+					if file.sizeBytes > 0 {
+						sub = sub + " · " + formatBytes(file.sizeBytes)
+					}
+					canMatch := file.path != "" && !seenPaths[file.path]
+					if canMatch {
+						seenPaths[file.path] = true
+					}
+					row := groupRow(fmt.Sprintf("recent-%d", i), name, func() {
+						if canMatch {
+							appIconBadgeHero(file, 36)
+						} else {
+							appIconBadge(file, 36)
+						}
+						ui.Column().Style(s.Grow(1), s.Gap(3)).Children(func() {
+							ui.Text(name).Style(typoRowTitle)
+							monoText(sub).Style(s.FontSize(11), s.TextColor(s.Palette.TextMuted))
+						})
+					}, nil).Description(sub)
+					if canMatch {
+						row.Style(s.Radius(12), ui.Animate(sharedCardTransition("archive", file.path)))
+					}
+					row.OnClick(func() {
+						m.selectArchiveIndex(i)
+						m.goTaskSection("文件", 1)
+						m.narrowDetail.Set(true)
+					})
+					if i < limit-1 {
+						ui.Divider()
+					}
+				}
+			})
 		})
 	})
 }
@@ -1481,8 +1480,8 @@ func (m *Model) risk(msg locales.Messages) {
 	})
 	ui.Dialog(open, func(panel ui.Element) {
 		panel.Key("risk-dialog")
-		ui.Text(msg.RiskTitle()).Style(s.FontWeight(s.Bold))
-		ui.Text(msg.RiskBody())
+		ui.Text(msg.RiskTitle()).Style(typoModalTitle)
+		ui.Text(msg.RiskBody()).Style(typoBody)
 		uiPrimaryBtn("risk-ok", msg.RiskAck()).OnClick(func() {
 			open.Set(false)
 			m.section.Set("准备")

@@ -379,7 +379,7 @@ func (m *Model) filesView(msg locales.Messages, compact bool) {
 		}, func() {
 			ui.Show(func() bool { return len(m.archives()) == 0 }, func() {
 				ui.Column().Style(style.Width(style.Fill), style.Gap(4)).Children(func() {
-					ui.Text(msg.LibraryTitle()).Style(style.FontSize(26), style.FontWeight(style.Bold))
+					ui.Text(msg.LibraryTitle()).Style(typoPageTitle)
 					ui.Text(func() string { return m.deviceStatusText(msg) }).Key("device").Style(style.FontSize(13), style.TextColor(style.Palette.TextMuted))
 				})
 				dragOver := ui.NewSignal(false)
@@ -407,7 +407,7 @@ func (m *Model) filesView(msg locales.Messages, compact bool) {
 				})
 				emptyCard.Children(func() {
 					ui.Image(phPackageDuotone).Style(style.Width(56), style.Height(56), style.TextColor(accentInkColor))
-					ui.Text(msg.LibraryEmptyTitle()).Style(style.FontSize(18), style.FontWeight(style.Bold))
+					ui.Text(msg.LibraryEmptyTitle()).Style(typoCardTitle)
 					ui.Text(msg.LibraryEmptySubtitle()).Style(style.TextColor(style.Palette.TextMuted), style.FontSize(13))
 					ui.Row().Style(style.Gap(10)).Children(func() {
 						uiPrimaryBtn("empty-import", msg.ImportIPA()).OnClick(func() {
@@ -430,7 +430,7 @@ func (m *Model) filesView(msg locales.Messages, compact bool) {
 				default:
 					// Stage 1: Check & Summary (single focused task, no duplicate handoff box)
 					ui.Column().Style(style.Width(style.Fill), style.Gap(4)).Children(func() {
-						ui.Text(msg.LibraryTitle()).Style(style.FontSize(26), style.FontWeight(style.Bold))
+						ui.Text(msg.LibraryTitle()).Style(typoPageTitle)
 						ui.Row().Style(style.Width(style.Fill), style.Gap(10), style.Align(style.Center)).Children(func() {
 							ui.Text(func() string { return m.deviceStatusText(msg) }).Key("device").Style(style.FontSize(13), style.TextColor(style.Palette.TextMuted), style.Grow(1))
 							ui.Text(msg.LibrarySubtitle()).Style(style.FontSize(12), style.TextColor(style.Palette.TextMuted))
@@ -481,7 +481,7 @@ func (m *Model) checkingCard(msg locales.Messages) {
 	card := surfaceCard("checking-ipa-card").Style(style.Padding(28, 24), style.Gap(16), style.Align(style.Center))
 	card.Children(func() {
 		ui.Image(phMagnifyingGlassDuotone).Style(style.Width(56), style.Height(56), style.TextColor(accentInkColor))
-		ui.Text(msg.LibraryCheckingTitle()).Style(style.FontSize(18), style.FontWeight(style.Bold))
+		ui.Text(msg.LibraryCheckingTitle()).Style(typoCardTitle)
 		ui.Show(func() bool { return m.inspectName.Get() != "" }, func() {
 			monoText(m.inspectName).Style(style.FontSize(13), style.FontWeight(style.Bold), style.TextColor(accentInkColor))
 		})
@@ -710,7 +710,7 @@ func (m *Model) archiveSummary(msg locales.Messages) {
 				cardMatch,
 			).Children(func() {
 				ui.Image(phLockKeyDuotone).Style(style.Width(56), style.Height(56), style.TextColor(style.Hex("#F59E0B")))
-				ui.Text(msg.LibraryEncryptedTitle()).Style(style.FontSize(18), style.FontWeight(style.Bold))
+				ui.Text(msg.LibraryEncryptedTitle()).Style(typoCardTitle)
 				ui.Text(msg.LibraryEncryptedSubtitle()).Style(style.FontSize(13), style.TextColor(style.Palette.TextMuted))
 				ui.Row().Style(style.Gap(10)).Children(func() {
 					uiPrimaryBtn("choose-another-ipa", msg.LibraryChooseAnother()).OnClick(func() {
@@ -737,7 +737,7 @@ func (m *Model) archiveSummary(msg locales.Messages) {
 			ui.Row().Style(style.Gap(14), style.Align(style.Center)).Children(func() {
 				appIconBadgeHero(file, 48)
 				ui.Column().Style(style.Grow(1), style.Gap(3)).Children(func() {
-					ui.Text(name).Style(style.FontSize(18), style.FontWeight(style.Bold))
+					ui.Text(name).Style(typoCardTitle)
 					monoText(msg.LibraryFileInfo(baseName, valueOrUnknown(msg, file.report.Version))).Style(style.FontSize(12), style.TextColor(style.Palette.TextMuted))
 				})
 			})
@@ -906,7 +906,7 @@ func (m *Model) archiveSummary(msg locales.Messages) {
 func (m *Model) routeView(msg locales.Messages, compact bool) {
 	c := ui.Current()
 	ui.Column().Style(style.Width(style.Fill), style.Gap(4)).Children(func() {
-		ui.Text(msg.RouteTitle()).Style(style.FontSize(26), style.FontWeight(style.Bold))
+		ui.Text(msg.RouteTitle()).Style(typoPageTitle)
 		ui.Text(msg.RouteSubtitle()).Style(style.TextColor(style.Palette.TextMuted))
 	})
 
@@ -1310,7 +1310,7 @@ func (m *Model) routePrecheckGroup(msg locales.Messages) {
 func (m *Model) prepareChoiceView(msg locales.Messages, compact bool) {
 	c := ui.Current()
 	ui.Column().Style(style.Width(style.Fill), style.Gap(4)).Children(func() {
-		ui.Text(msg.PrepareTitle()).Style(style.FontSize(26), style.FontWeight(style.Bold))
+		ui.Text(msg.PrepareTitle()).Style(typoPageTitle)
 		ui.Text(msg.PrepareSubtitle()).Style(style.TextColor(style.Palette.TextMuted))
 	})
 
@@ -1526,7 +1526,7 @@ func (m *Model) diffView(msg locales.Messages, compact bool) {
 	m.taskHeaderAndSteps(msg, 3)
 
 	ui.Column().Style(style.Width(style.Fill), style.Gap(4)).Children(func() {
-		ui.Text(msg.DiffTitle()).Style(style.FontSize(26), style.FontWeight(style.Bold))
+		ui.Text(msg.DiffTitle()).Style(typoPageTitle)
 		ui.Text(msg.DiffSubtitle()).Style(style.FontSize(13), style.TextColor(style.Palette.TextMuted))
 	})
 

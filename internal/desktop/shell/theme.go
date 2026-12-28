@@ -486,8 +486,120 @@ func accentInk(t *ui.Theme) style.Color {
 	return style.Hex(accentLight)
 }
 
+// Typography tokens following optical hierarchy, size-adapted line height & tracking,
+// balanced headings, orphan-resistant body text, and tabular numerals.
+var (
+	typoRoot = style.Of(
+		style.LineHeight(1.52),
+	)
+	typoHeroTitle = style.Of(
+		style.FontSize(28),
+		style.FontWeight(style.Bold),
+		style.LineHeight(1.18),
+		style.LetterSpacing(-0.7),
+		style.Balance(true),
+	)
+	typoPageTitle = style.Of(
+		style.FontSize(26),
+		style.FontWeight(style.Bold),
+		style.LineHeight(1.22),
+		style.LetterSpacing(-0.6),
+		style.Balance(true),
+	)
+	typoPageSubtitle = style.Of(
+		style.FontSize(13),
+		style.FontWeight(style.Regular),
+		style.LineHeight(1.55),
+		style.TextColor(style.Palette.TextMuted),
+		style.Pretty(true),
+		style.MaxWidth(style.Px(640)),
+	)
+	typoCardTitle = style.Of(
+		style.FontSize(18),
+		style.FontWeight(style.Semibold),
+		style.LineHeight(1.28),
+		style.LetterSpacing(-0.3),
+		style.Balance(true),
+	)
+	typoModalTitle = style.Of(
+		style.FontSize(16),
+		style.FontWeight(style.Semibold),
+		style.LineHeight(1.32),
+		style.LetterSpacing(-0.2),
+		style.Balance(true),
+	)
+	typoSectionHeading = style.Of(
+		style.FontSize(13),
+		style.FontWeight(style.Semibold),
+		style.LineHeight(1.35),
+		style.LetterSpacing(0.2),
+		style.TextColor(style.Palette.TextMuted),
+	)
+	typoRowTitle = style.Of(
+		style.FontSize(14),
+		style.FontWeight(style.Semibold),
+		style.LineHeight(1.38),
+		style.LetterSpacing(-0.1),
+	)
+	typoRowTitleCompact = style.Of(
+		style.FontSize(13),
+		style.FontWeight(style.Semibold),
+		style.LineHeight(1.38),
+	)
+	typoBody = style.Of(
+		style.FontSize(13),
+		style.FontWeight(style.Regular),
+		style.LineHeight(1.60),
+		style.Pretty(true),
+		style.MaxWidth(style.Px(640)),
+	)
+	typoCaption = style.Of(
+		style.FontSize(12),
+		style.FontWeight(style.Regular),
+		style.LineHeight(1.55),
+		style.TextColor(style.Palette.TextMuted),
+		style.Pretty(true),
+		style.MaxWidth(style.Px(640)),
+	)
+	typoHint = style.Of(
+		style.FontSize(11),
+		style.FontWeight(style.Regular),
+		style.LineHeight(1.50),
+		style.TextColor(style.Palette.TextMuted),
+		style.Pretty(true),
+	)
+	typoBadge = style.Of(
+		style.FontSize(11),
+		style.FontWeight(style.Semibold),
+		style.LineHeight(1.25),
+		style.LetterSpacing(0.25),
+		style.FontFeatures("tnum"),
+		style.SingleLine(true),
+	)
+	typoNumeric = style.Of(
+		style.FontFeatures("tnum"),
+	)
+)
+
+// sectionGroup pairs a section heading closely with its content (proximity: tight inside, roomy outside).
+func sectionGroup(heading string, trailing func(), content func()) {
+	ui.Column().Style(style.Width(style.Fill), style.Margin(6, 0, 0, 0), style.Gap(7)).Children(func() {
+		if trailing != nil {
+			ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Gap(8)).Children(func() {
+				ui.Text(heading).Style(typoSectionHeading, style.Grow(1))
+				trailing()
+			})
+		} else {
+			ui.Text(heading).Style(typoSectionHeading)
+		}
+		if content != nil {
+			content()
+		}
+	})
+}
+
 func monoText[V ui.StringValue](s V) ui.Element {
-	return ui.Text(s).Style(style.Font("monospace"), style.FontFeatures("tnum"))
+	return ui.Text(s).Style(style.Font("monospace"), style.FontSize(11.5), style.LineHeight(1.45), style.FontFeatures("tnum"))
 }
 
 func uiBtn[V ui.StringValue](key string, label V) ui.Element {
@@ -880,7 +992,8 @@ func stepIndicatorBar(activeFn func() int, steps []string, onSelect func(int)) {
 					})
 					ui.Text(label).Style(
 						style.FontSize(12),
-						style.FontWeight(style.Bold),
+						style.FontWeight(style.Semibold),
+						style.FontFeatures("tnum"),
 						style.SingleLine(true),
 						style.TextColor(func() style.Color {
 							if isActive() {

@@ -81,19 +81,19 @@ func (m *Model) helpGuideModal(msg locales.Messages) {
 			ui.Box().Style(s.Width(42), s.Height(42), s.NoShrink(true), s.Radius(12), s.Background(s.Palette.Selection), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
 				ui.Icon(helpGuideIcon(topic)).Style(s.Width(23), s.Height(23), s.TextColor(accentInkColor)).AccessHidden(true)
 			})
-			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(2)).Children(func() {
+			ui.Column().Style(s.Grow(1), s.MinWidth(0), s.Gap(3)).Children(func() {
 				ui.Text(func() string {
 					return stepsMeta.Get().title
-				}).Role(ui.RoleHeading).Style(s.FontWeight(s.Bold), s.FontSize(19))
+				}).Role(ui.RoleHeading).Style(s.FontWeight(s.Semibold), s.FontSize(19), s.LineHeight(1.25), s.LetterSpacing(-0.35), s.Balance(true))
 				ui.Row().Style(s.Gap(6), s.Align(s.Center)).Children(func() {
 					ui.Box().Style(s.Width(6), s.Height(6), s.Radius(3), s.Background(accentInkColor), s.NoShrink(true))
 					ui.Text(func() string {
 						return stepsMeta.Get().steps[curStep()].label
-					}).Style(s.FontWeight(s.Bold), s.FontSize(12), s.TextColor(accentInkColor))
+					}).Style(s.FontWeight(s.Semibold), s.FontSize(12), s.TextColor(accentInkColor))
 					ui.Text("·").Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 					ui.Text(func() string {
 						return msg.GuideStepOf(curStep()+1, len(stepsMeta.Get().steps))
-					}).Role(ui.RoleStatus).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+					}).Role(ui.RoleStatus).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted), typoNumeric)
 				})
 			})
 		})
@@ -143,9 +143,9 @@ func (m *Model) helpGuideModal(msg locales.Messages) {
 								for idx, paragraph := range steps[step].body {
 									ui.Row().Key(idx).Style(s.Width(s.Fill), s.Gap(8), s.Align(s.Start)).Children(func() {
 										ui.Box().Style(s.Width(18), s.Height(18), s.Radius(9), s.Background(s.Palette.Selection), s.NoShrink(true), s.Align(s.Center), s.Justify(s.Center)).Children(func() {
-											ui.Text(strconv.Itoa(idx+1)).Style(s.FontWeight(s.Bold), s.FontSize(10), s.TextColor(accentInkColor))
+											ui.Text(strconv.Itoa(idx+1)).Style(s.FontWeight(s.Semibold), s.FontSize(10), s.TextColor(accentInkColor), typoNumeric)
 										})
-										ui.Text(paragraph).Style(s.FontSize(13), s.Grow(1))
+										ui.Text(paragraph).Style(typoBody, s.Grow(1))
 									})
 								}
 							})

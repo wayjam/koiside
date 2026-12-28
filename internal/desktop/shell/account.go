@@ -77,7 +77,7 @@ func (m *Model) RestoreAccountSessions(ctx context.Context) {
 
 func (m *Model) accountView(msg locales.Messages) {
 	ui.Column().Style(s.Width(s.Fill), s.Gap(4)).Children(func() {
-		ui.Text(msg.AccountTitle()).Style(s.FontSize(26), s.FontWeight(s.Bold))
+		ui.Text(msg.AccountTitle()).Style(typoPageTitle)
 		ui.Text(msg.AccountSubtitle()).Style(s.TextColor(s.Palette.TextMuted))
 	})
 
@@ -317,7 +317,7 @@ func (m *Model) renderDeveloperAccountTab(msg locales.Messages) {
 
 		if busy || awaitingCode || restoring {
 			surfaceCard("account-signin-card").Style(s.Padding(18, 20), s.Gap(12)).Children(func() {
-				ui.Text(msg.AccountSignInTitle()).Style(s.FontWeight(s.Bold), s.FontSize(16))
+				ui.Text(msg.AccountSignInTitle()).Style(typoModalTitle)
 				if awaitingCode {
 					m.loginVerificationRow(msg, "developer-verification", msg.Account2FATitle(), verifyDeveloper)
 				} else if restoring {
@@ -478,7 +478,7 @@ func (m *Model) renderDeveloperAccountTab(msg locales.Messages) {
 		}
 
 		surfaceCard("account-signin-card").Style(s.Padding(18, 20), s.Gap(12)).Children(func() {
-			ui.Text(msg.AccountSignInTitle()).Style(s.FontWeight(s.Bold), s.FontSize(16))
+			ui.Text(msg.AccountSignInTitle()).Style(typoModalTitle)
 			ui.Text(msg.AccountEmailLabel()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 			ui.TextInput(m.loginEmail).
 				Placeholder(msg.AccountEmailPlaceholder()).Key("acc-email-input").
@@ -735,7 +735,7 @@ func (m *Model) revokeCertConfirmModal(msg locales.Messages) {
 		devSess := m.services.Accounts.Developer()
 		hasLocal := devSess != nil && devSess.SignedIn() && devportal.HasLocalRSAKeyForCert(devSess.Email(), *cert, m.services.Accounts.Storage())
 
-		ui.Text(msg.AccountRevokeConfirmTitle()).Style(s.FontWeight(s.Bold), s.FontSize(16))
+		ui.Text(msg.AccountRevokeConfirmTitle()).Style(typoModalTitle)
 		ui.Text(msg.AccountRevokeConfirmDesc(cert.SerialNumber, valueOrUnknown(msg, cert.MachineName))).Style(s.FontSize(12))
 		if hasLocal {
 			ui.Row().Style(s.Width(s.Fill), s.Padding(10, 12), s.Gap(8), s.Radius(8), s.Background(s.Palette.SurfaceHover), s.BorderWidth(1), s.BorderColor(s.Hex("#F59E0B")), s.Align(s.Start)).Children(func() {
@@ -773,7 +773,7 @@ func (m *Model) accountModals(msg locales.Messages) {
 		})
 		ui.Dialog(open, func(panel ui.Element) {
 			panel.Key("two-factor-modal").Style(s.Width(360), s.Gap(12))
-			ui.Text(msg.Account2FATitle()).Style(s.FontWeight(s.Bold), s.FontSize(16))
+			ui.Text(msg.Account2FATitle()).Style(typoModalTitle)
 			if tfa.SMS && tfa.SelectedNumberID != nil {
 				digits := "****"
 				for _, n := range tfa.Numbers {
@@ -838,7 +838,7 @@ func (m *Model) accountModals(msg locales.Messages) {
 		})
 		ui.Dialog(open, func(panel ui.Element) {
 			panel.Key("max-certs-modal").Style(s.Width(420), s.Gap(12))
-			ui.Text(msg.AccountMaxCertsTitle()).Style(s.FontWeight(s.Bold), s.FontSize(16))
+			ui.Text(msg.AccountMaxCertsTitle()).Style(typoModalTitle)
 			ui.Text(msg.AccountMaxCertsDesc()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 			selMap := m.maxCertsSelected.Peek()
 			for idx, cert := range maxCerts {
@@ -902,7 +902,7 @@ func (m *Model) accountModals(msg locales.Messages) {
 		})
 		ui.Dialog(open, func(panel ui.Element) {
 			panel.Key("store-two-factor-modal").Style(s.Width(360), s.Gap(12))
-			ui.Text(msg.Store2FATitle()).Style(s.FontWeight(s.Bold), s.FontSize(16))
+			ui.Text(msg.Store2FATitle()).Style(typoModalTitle)
 			ui.Text(msg.Store2FADesc(store2FAEmail)).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 			ui.TextInput(m.store2FACode).
 				Placeholder(msg.Account2FACodePlaceholder()).Key("store-tfa-code-input").
@@ -927,8 +927,8 @@ func (m *Model) accountModals(msg locales.Messages) {
 			return
 		}
 		email := devSess.Email()
-		ui.Text(msg.AccountReauthTitle()).Style(s.FontWeight(s.Bold), s.FontSize(16))
-		ui.Text(msg.AccountReauthDesc(email)).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
+		ui.Text(msg.AccountReauthTitle()).Style(typoModalTitle)
+		ui.Text(msg.AccountReauthDesc(email)).Style(typoCaption)
 		ui.TextInput(m.reauthPassword).
 			Password(true).Placeholder(msg.AccountPasswordPlaceholder()).Key("reauth-password-input").
 			Style(s.Width(s.Fill)).AutoFocus().Label(msg.AccountPasswordLabel())
@@ -1168,7 +1168,7 @@ func (m *Model) renderStoreAccountTab(msg locales.Messages) {
 			awaiting := m.store2FAAwaiting.Get()
 			restoring := m.storeRestoring.Get()
 			surfaceCard("store-signin-card").Style(s.Padding(18, 20), s.Gap(12)).Children(func() {
-				ui.Text(msg.StoreAccountSignInTitle()).Style(s.FontWeight(s.Bold), s.FontSize(16))
+				ui.Text(msg.StoreAccountSignInTitle()).Style(typoModalTitle)
 				if awaiting {
 					m.loginVerificationRow(msg, "store-verification", msg.Store2FATitle(), verifyStore)
 				} else if restoring {
@@ -1247,7 +1247,7 @@ func (m *Model) renderStoreAccountTab(msg locales.Messages) {
 		})
 
 		surfaceCard("store-signin-card").Style(s.Padding(18, 20), s.Gap(12)).Children(func() {
-			ui.Text(msg.StoreAccountSignInTitle()).Style(s.FontWeight(s.Bold), s.FontSize(16))
+			ui.Text(msg.StoreAccountSignInTitle()).Style(typoModalTitle)
 			ui.Text(msg.AccountEmailLabel()).Style(s.FontSize(12), s.TextColor(s.Palette.TextMuted))
 			ui.TextInput(m.storeLoginEmail).
 				Placeholder(msg.AccountEmailPlaceholder()).Key("store-email-input").

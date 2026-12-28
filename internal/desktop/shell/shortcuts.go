@@ -33,39 +33,37 @@ func isShortcutGuide(topic string) bool {
 }
 
 func (m *Model) shortcutsPanel(msg locales.Messages) {
-	ui.Text(msg.ShortcutsTitle()).Style(s.FontSize(16), s.FontWeight(s.Bold))
-	insetGroup("iphone-shortcuts-group", func() {
-		items := []struct {
-			topic, label string
-			icon         *ui.SVG
-		}{
-			{helpShortcutRefresh, msg.HelpGuideRefreshShortcut(), phRefresh},
-			{helpShortcutLaunch, msg.HelpGuideLaunchShortcut(), phDevice},
-		}
-		for i, item := range items {
-			item := item
-			if i != 0 {
-				ui.Divider()
+	sectionGroup(msg.ShortcutsTitle(), nil, func() {
+		insetGroup("iphone-shortcuts-group", func() {
+			items := []struct {
+				topic, label string
+				icon         *ui.SVG
+			}{
+				{helpShortcutRefresh, msg.HelpGuideRefreshShortcut(), phRefresh},
+				{helpShortcutLaunch, msg.HelpGuideLaunchShortcut(), phDevice},
 			}
-			row := ui.ButtonBase().Key("help-open-"+item.topic).Group().Style(
-				s.Width(s.Fill),
-				s.Padding(10, 18),
-				s.Background(s.Palette.Surface),
-				s.Hover(s.Background(s.Palette.SurfaceHover)),
-				s.Cursor(s.CursorPointer),
-				pressPoseAttr(0.992),
-			).Label(item.label)
-			row.Children(func() {
-				ui.Row().Style(s.Width(s.Fill), s.Gap(10), s.Align(s.Center)).Children(func() {
-					ui.Icon(item.icon).Style(s.Width(19), s.Height(19), s.TextColor(accentInkColor)).AccessHidden(true)
-					ui.Text(item.label).Style(s.Grow(1), s.MinWidth(0), s.FontSize(13), s.FontWeight(s.Bold))
-					rowCaret(14)
+			for _, item := range items {
+				item := item
+				row := ui.ButtonBase().Key("help-open-"+item.topic).Group().Style(
+					s.Width(s.Fill),
+					s.Padding(12, 18),
+					s.Background(s.Palette.Surface),
+					s.Hover(s.Background(s.Palette.SurfaceHover)),
+					s.Cursor(s.CursorPointer),
+					pressPoseAttr(0.992),
+				).Label(item.label)
+				row.Children(func() {
+					ui.Row().Style(s.Width(s.Fill), s.Gap(10), s.Align(s.Center)).Children(func() {
+						ui.Icon(item.icon).Style(s.Width(19), s.Height(19), s.TextColor(accentInkColor)).AccessHidden(true)
+						ui.Text(item.label).Style(s.Grow(1), s.MinWidth(0), typoRowTitleCompact)
+						rowCaret(14)
+					})
 				})
-			})
-			row.OnClick(func() {
-				m.startHelpGuide(item.topic)
-			})
-		}
+				row.OnClick(func() {
+					m.startHelpGuide(item.topic)
+				})
+			}
+		})
 	})
 }
 
