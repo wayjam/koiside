@@ -430,6 +430,8 @@ func TestDiffViewShowsBeforeAfterComparisonAndAdvancedRemoval(t *testing.T) {
 	if !tt.HasText("修改后需要重新签名") || !tt.HasText("移除") {
 		t.Fatalf("diff view missing warning or removal item: %q", tt.Texts())
 	}
+	tt.Scroll(ui.Point{X: 400, Y: 400}, 0, 200)
+	tt.Frame()
 	if err := tt.Click("返回"); err != nil {
 		t.Fatal(err)
 	}

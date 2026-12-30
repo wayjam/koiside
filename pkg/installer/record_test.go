@@ -237,6 +237,7 @@ func TestRefreshProfilesWorkflow(t *testing.T) {
 
 	// 1. Team mismatch fails
 	badTeamRec := rec
+	badTeamRec.InstalledID = "com.example.badteam.TEAM1"
 	badTeamRec.TeamID = "OTHER_TEAM"
 	if _, err := RefreshProfiles(context.Background(), device.Device{ID: 1, UDID: "UDID-1"}, nil, mgr, badTeamRec, store, nil); err == nil {
 		t.Fatal("expected error on team mismatch, got nil")
@@ -251,6 +252,7 @@ func TestRefreshProfilesWorkflow(t *testing.T) {
 
 	// 3. App ID missing from portal fails
 	badAppIDRec := rec
+	badAppIDRec.InstalledID = "com.example.missing.TEAM1"
 	badAppIDRec.IDs = map[string]string{".": "com.example.missing.TEAM1"}
 	if _, err := RefreshProfiles(context.Background(), device.Device{ID: 1, UDID: "UDID-1"}, nil, mgr, badAppIDRec, store, nil); err == nil || !strings.Contains(err.Error(), "expired") {
 		t.Fatalf("expected missing App ID error, got %v", err)
